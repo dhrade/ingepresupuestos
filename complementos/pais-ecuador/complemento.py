@@ -133,16 +133,22 @@ def reporte_apu(p):
     if not partidas:
         raise api.ErrorComplemento("El presupuesto no contiene partidas para analizar.")
 
-    # Los ajustes son específicos de este proyecto y del complemento.
-    # El reporte obtiene los ajustes a través de la instancia de contexto solo
-    # en acciones; el informe mantiene el cálculo independiente y no inventa
-    # valores por defecto.
+    # Presupuesto.ajustes contiene los datos guardados por ESTE complemento
+    # para el proyecto abierto (API 2), también dentro de un reporte.
+    meta = _ajustes(p.ajustes)
+    modalidad = "Obra pública" if meta["tipo_obra"] == "publica" else "Obra privada"
     bloques = [
         api.Parrafo(
             "Documento de análisis basado en los recursos, precios y rendimientos "
             "registrados en este proyecto. No constituye una tabla oficial de "
             "salarios, precios ni rendimientos del Ecuador."
-        )
+        ),
+        api.Campos([
+            ("Modalidad", modalidad),
+            ("Fuente de rendimientos", meta["fuente_rendimiento"] or "No indicada"),
+            ("Fecha base de referencia", meta["fecha_referencia"] or "No indicada"),
+            ("Observaciones", meta["observaciones"] or "—"),
+        ]),
     ]
     columnas = [
         api.Columna("Código", 9),
