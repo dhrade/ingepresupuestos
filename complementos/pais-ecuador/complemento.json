@@ -1,0 +1,57 @@
+{
+  "esquema": 1,
+  "id": "pais-ecuador",
+  "nombre": "Ecuador — Construcción y Presupuestos",
+  "version": "1.0.0",
+  "autor": "IngePresupuestos — adaptación comunitaria Ecuador",
+  "licencia": "GPL-3.0-or-later",
+  "descripcion": "Complemento de adaptación para presupuestos y obras públicas y privadas en Ecuador. Añade el perfil Ecuador, vocabulario APU, declaración del índice IPCO del INEC para importar series oficiales y un reporte APU que muestra rendimientos y consumo diario de recursos. No incorpora precios, salarios, rendimientos ni índices oficiales inventados: se alimenta con datos del proyecto y fuentes que indique el usuario.",
+  "api_version": 2,
+  "codigo": "complemento.py",
+  "categorias": [
+    "paises",
+    "reportes",
+    "revision"
+  ],
+  "paises": [
+    {
+      "iso": "EC",
+      "nombre": "Ecuador",
+      "moneda": "Dólares",
+      "identificacion": "RUC",
+      "impuesto": {
+        "nombre": "IVA",
+        "pct": 15
+      },
+      "centro": [-0.1807, -78.4678]
+    }
+  ],
+  "vocabulario": [
+    {
+      "idioma": "es",
+      "pais": "EC",
+      "textos": {
+        "ACU": "APU",
+        "Análisis de Costos Unitarios": "Análisis de Precios Unitarios",
+        "Análisis de costo unitario": "Análisis de precio unitario",
+        "Costo Unitario": "Precio Unitario",
+        "Costo unitario": "Precio unitario",
+        "Costo Directo": "Costo Directo",
+        "Índices INEI": "Índices IPCO — INEC"
+      }
+    }
+  ],
+  "indices": [
+    {
+      "clave": "IPCO",
+      "nombre": "Índice de Precios de la Construcción (IPCO) — INEC",
+      "valores": []
+    }
+  ],
+  "traducciones": {
+    "en": {
+      "nombre": "Ecuador — Construction and Cost Estimates",
+      "descripcion": "Ecuador country profile, APU vocabulary, an IPCO index slot for official INEC series imports, and an APU report showing productivity and daily resource consumption. No official prices, wages, productivity rates or index values are fabricated."
+    }
+  }
+}
