@@ -319,7 +319,7 @@ def incorporar_mano_obra_apu_ecuador(ctx):
         raise api.ErrorComplemento(
             "La partida contiene subpartidas o recursos porcentuales. No se modificó para evitar pérdidas."
         )
-    rendimiento = _numero(respuesta.get("rendimiento"), 0.0001, 1_000_000)
+    rendimiento = modulo._num(respuesta.get("rendimiento"), "rendimiento", 0.0001, 1_000_000)
     lineas = respuesta.get("lineas") or []
     if not isinstance(lineas, list) or not lineas:
         ctx.avisar("Añade al menos una categoría laboral y su cuadrilla. No se modificó el APU.")
@@ -353,7 +353,7 @@ def incorporar_mano_obra_apu_ecuador(ctx):
         if codigo in vistos:
             raise api.ErrorComplemento(f"La categoría {trabajador['codigo']} está repetida; usa una sola fila con la cuadrilla total.")
         vistos.add(codigo)
-        cuadrilla = _numero(fila.get("cuadrilla"), 0.0001, 1000)
+        cuadrilla = modulo._num(fila.get("cuadrilla"), "cuadrilla", 0.0001, 1000)
         antiguedad = bool(fila.get("antiguedad"))
         calculo = modulo.calcular(
             trabajador["remuneracion_mensual"],
