@@ -259,11 +259,11 @@ def test_valor_csv_acepta_decimal_coma_y_punto_y_rechaza_ambiguos():
         complemento._valor_csv("1.234,56")
 
 
-def test_manifiesto_declara_api4_y_version_actual_del_complemento():
+def test_manifiesto_declara_api6_y_version_actual_del_complemento():
     ruta = RAIZ / "complementos" / "pais-ecuador" / "complemento.json"
     manifiesto = json.loads(ruta.read_text(encoding="utf-8"))
     assert manifiesto["api_version"] == 6
-    assert manifiesto["version"] == "1.9.0"
+    assert manifiesto["version"] == "2.0.0"
 
 
 def test_gestion_base_consulta_catalogo_local_y_filtros():
