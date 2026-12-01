@@ -32,14 +32,12 @@
     {
       "clave": "IPCO",
       "nombre": "Índice de Precios de la Construcción (IPCO) — INEC",
-      "valores": [],
-      "fuente": "INEC"
+      "valores": []
     },
     {
       "clave": "IPC",
       "nombre": "Índice de Precios al Consumidor — INEC",
-      "valores": [],
-      "fuente": "INEC"
+      "valores": []
     }
   ],
   "traducciones": {
