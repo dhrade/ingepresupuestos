@@ -756,3 +756,4 @@ def test_reajuste_ecuador_registra_accion_de_importacion_de_indices():
     app = api.Aplicacion("pais-ecuador")
     complemento.registrar(app)
     assert ("accion", "gestionar-reajuste-precios-ecuador") in {(r.clase, r.clave) for r in app._registros}
+    assert ("accion", "configurar-formula-contractual-ecuador") in {(r.clase, r.clave) for r in app._registros}
