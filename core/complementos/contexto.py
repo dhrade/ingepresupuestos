@@ -644,7 +644,7 @@ class ContextoReal(api.Contexto):
                         "AND COALESCE(es_titulo,0)=0 AND COALESCE(es_subanalisis,0)=0 "
                         "ORDER BY item,id", (self._pid,))]
                     planillas = [dict(x) for x in conn.execute(
-                        "SELECT id,periodo_desde,periodo_hasta,estado FROM valorizaciones "
+                        "SELECT id,periodo_hasta,estado FROM valorizaciones "
                         "WHERE proyecto_id=? ORDER BY id DESC", (self._pid,))]
                     return {"partidas": partidas, "planillas": planillas}
                 if accion == "partida":
