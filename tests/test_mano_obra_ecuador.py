@@ -79,3 +79,22 @@ def test_recurso_mo_apu_es_hora_hh_con_cuadrilla_y_costo_horario():
     assert recurso.cantidad == 0
     assert recurso.precio == pytest.approx(calculo["costo_hora_normal"])
     assert recurso.codigo.startswith("EC-MO-")
+
+
+
+def test_cuadrilla_mo_hh_se_convierte_a_horas_por_unidad_con_jornada_del_proyecto():
+    from core.partidas_ops import cuadrilla_y_cantidad
+    cuadrilla, cantidad = cuadrilla_y_cantidad(
+        "MO", "hh", cuad=2, cant=0, rend=10, jornada=8, es_global=False
+    )
+    assert cuadrilla == 2
+    assert cantidad == pytest.approx(1.6)
+
+
+def test_partida_global_no_deriva_cantidad_por_cuadrilla():
+    from core.partidas_ops import cuadrilla_y_cantidad
+    cuadrilla, cantidad = cuadrilla_y_cantidad(
+        "MO", "hh", cuad=2, cant=0, rend=10, jornada=8, es_global=True
+    )
+    assert cuadrilla == 0
+    assert cantidad == 0
