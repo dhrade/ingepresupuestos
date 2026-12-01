@@ -895,15 +895,13 @@ def gestionar_expediente_contractual_ecuador(ctx):
         return
     ctx.avisar("El expediente contractual Ecuador se guardó en la base de datos del proyecto. No se ha inferido responsabilidad ni se ha cambiado automáticamente el cálculo de reajuste.")
 
-
+def registrar(app):
     app.accion(
         "gestionar-expediente-contractual-ecuador",
         "Gestionar expediente contractual, cronograma y planillas Ecuador…",
         gestionar_expediente_contractual_ecuador,
         ayuda="Registra cronograma contractual, fechas por partida, reprogramaciones, hitos de presentación/pago y criterios revisados de reajuste; conserva soportes y no infiere responsabilidades.",
     )
-
-def registrar(app):
     app.accion(
         "configurar-formula-contractual-ecuador",
         "Configurar fórmula contractual y anticipo Ecuador…",
