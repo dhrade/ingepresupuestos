@@ -262,7 +262,7 @@ def test_valor_csv_acepta_decimal_coma_y_punto_y_rechaza_ambiguos():
 def test_manifiesto_declara_api4_y_version_actual_del_complemento():
     ruta = RAIZ / "complementos" / "pais-ecuador" / "complemento.json"
     manifiesto = json.loads(ruta.read_text(encoding="utf-8"))
-    assert manifiesto["api_version"] == 5
+    assert manifiesto["api_version"] == 6
     assert manifiesto["version"] == "1.9.0"
 
 
@@ -481,8 +481,8 @@ def test_aplicar_catalogo_apu_cancelado_no_modifica_precios():
     assert "No se modificaron" in ctx.mensajes[-1]
 
 
-def test_api5_expone_operaciones_transaccionales_de_apu_y_pie():
-    assert api.API_VERSION == 5
+def test_api6_conserva_operaciones_transaccionales_de_apu_pie_y_expediente():
+    assert api.API_VERSION == 6
     assert hasattr(api.Editor, "reemplazar_apu")
     assert hasattr(api.Editor, "reemplazar_pie")
     assert api.RubroPie("GG", "Gastos generales", "pct_cd", 8).pct == 8
