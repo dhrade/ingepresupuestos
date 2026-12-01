@@ -584,7 +584,7 @@ def test_aplicar_comercial_al_pie_genera_lineas_reales_y_conserva_snapshot():
         ("SUB_CD_IND", "subtotal", 0.0),
         ("UTIL", "pct_sub", 10.0),
         ("SUB", "subtotal", 0.0),
-        ("IGV", "pct_sub", 15.0),
+        ("IVA", "pct_sub", 15.0),
     ]
     assert ajustes["pie_ecuador_aplicado"] == "1"
     assert "reemplazarán las líneas actuales" in ctx.confirmacion
