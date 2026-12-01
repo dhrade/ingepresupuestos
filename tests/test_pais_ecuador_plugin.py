@@ -32,6 +32,7 @@ def test_registra_accion_reporte_y_validador_apu():
     assert registros == {
         ("accion", "configurar-apu"),
         ("accion", "configurar-comercial"),
+        ("accion", "configurar-formula-contractual-ecuador"),
         ("accion", "gestionar-reajuste-precios-ecuador"),
         ("accion", "aplicar-comercial-al-pie-ecuador"),
         ("accion", "gestionar-base-ecuador"),
