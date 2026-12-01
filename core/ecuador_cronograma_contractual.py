@@ -63,7 +63,7 @@ def _id(valor, campo):
 
 def asegurar_esquema(conn: sqlite3.Connection):
     """Crea las tablas aditivas; no altera cronogramas ni planillas existentes."""
-    conn.executescript("""
+    script = """
         CREATE TABLE IF NOT EXISTS ecuador_cronograma_contrato (
             proyecto_id INTEGER PRIMARY KEY,
             fecha_inicio TEXT NOT NULL DEFAULT '',
@@ -132,7 +132,10 @@ def asegurar_esquema(conn: sqlite3.Connection):
             ON ecuador_reprogramaciones(proyecto_id, partida_id, revision);
         CREATE INDEX IF NOT EXISTS idx_ecuador_reajuste_proyecto
             ON ecuador_reajuste_partida_criterio(proyecto_id, valorizacion_id);
-    """)
+    """
+    for sentencia in script.split(";"):
+        if sentencia.strip():
+            conn.execute(sentencia)
 
 
 def _proyecto_partida(conn, proyecto_id, partida_id):
