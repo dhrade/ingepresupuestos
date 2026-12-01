@@ -11,6 +11,7 @@ import csv
 import io
 import json
 import re
+import types
 from ingepresupuestos import api
 
 
@@ -70,6 +71,146 @@ def _ajustes(ajustes, presupuesto=None):
         "fuente_rendimiento": _texto(ajustes.get("fuente_rendimiento"), 300),
         "observaciones": _texto(ajustes.get("observaciones"), 2000),
     }
+
+
+def _modulo_biblioteca(ctx):
+    """Carga el validador incluido en el ZIP, sin depender de paquetes externos."""
+    modulo = types.ModuleType("biblioteca_rubros_ec")
+    codigo = ctx.recurso("biblioteca_rubros.py")
+    if isinstance(codigo, bytes):
+        codigo = codigo.decode("utf-8")
+    exec(compile(codigo, "biblioteca_rubros.py", "exec"), modulo.__dict__)
+    return modulo
+
+
+def _biblioteca_actual(ctx, modulo):
+    contenido = ctx.leer_datos("biblioteca_rubros.json")
+    if not contenido:
+        return {"pais_iso": "EC", "esquema": 1, "rubros": []}
+    return modulo.leer_json(contenido)
+
+
+def gestionar_biblioteca_rubros(ctx):
+    """Consulta, importa y conserva la biblioteca compuesta en datos privados."""
+    modulo = _modulo_biblioteca(ctx)
+    actual = _biblioteca_actual(ctx, modulo)
+    ruta = ctx.pedir_archivo((".json",))
+    if ruta is None:
+        ctx.avisar(
+            f"Biblioteca Ecuador: {len(actual['rubros'])} rubros guardados. "
+            "No se modificaron datos."
+        )
+        return
+    try:
+        with open(ruta, "rb") as archivo:
+            contenido = archivo.read(modulo.MAX_JSON + 1)
+    except OSError as exc:
+        raise api.ErrorComplemento(f"No se pudo leer el archivo seleccionado: {exc}") from None
+    importada = modulo.leer_json(contenido.decode("utf-8-sig") if len(contenido) <= modulo.MAX_JSON else contenido)
+    combinada = modulo.combinar_biblioteca(actual, importada)
+    nuevos = len(combinada["rubros"]) - len(actual["rubros"])
+    if not ctx.preguntar(
+        f"Rubros actuales: {len(actual['rubros'])}. "
+        f"Rubros en archivo: {len(importada['rubros'])}. "
+        f"Rubros nuevos: {nuevos if nuevos > 0 else 0}. "
+        "Los códigos coincidentes se actualizarán; los demás se conservarán. "
+        "¿Importar esta biblioteca?"
+    ):
+        ctx.avisar("No se modificó la biblioteca Ecuador.")
+        return
+    serializado = json.dumps(combinada, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    ctx.guardar_datos("biblioteca_rubros.json", serializado)
+    ctx.avisar(
+        f"Biblioteca Ecuador guardada: {len(combinada['rubros'])} rubros. "
+        "Los datos quedan dentro del almacenamiento privado del complemento."
+    )
+
+
+def aplicar_rubro_biblioteca(ctx):
+    """Traslada una composición guardada a una partida con snapshot verificable."""
+    p = ctx.presupuesto
+    if p.moneda.nombre != "Dólares":
+        ctx.avisar("La biblioteca está expresada en USD. Cambia la moneda del proyecto a Dólares; no se realizará conversión automática.")
+        return
+    modulo = _modulo_biblioteca(ctx)
+    base = _biblioteca_actual(ctx, modulo)
+    if not base["rubros"]:
+        ctx.avisar("La biblioteca está vacía. Importa primero un archivo JSON de rubros Ecuador.")
+        return
+    partidas = p.hojas()
+    if not partidas:
+        ctx.avisar("El presupuesto no contiene partidas.")
+        return
+    por_codigo = {f"{r['codigo']} — {r['descripcion']} [{r['clasificacion']}]": r for r in base["rubros"]}
+    opciones_rubros = tuple(por_codigo)
+    por_partida = {f"{x.id} — {x.item} — {x.descripcion}": x for x in partidas}
+    opciones_partidas = tuple(por_partida)
+    respuesta = ctx.pedir_datos(
+        "Aplicar rubro de la biblioteca Ecuador",
+        [
+            api.Dato("rubro", "Rubro compuesto", "opcion", valor=opciones_rubros[0], opciones=opciones_rubros),
+            api.Dato("partida", "Partida de destino", "opcion", valor=opciones_partidas[0], opciones=opciones_partidas),
+        ],
+        texto="Se reemplazará la composición APU de la partida seleccionada por todos los componentes del rubro. Revisa el código, rendimiento, fuentes, vigencias y clasificación antes de confirmar."
+    )
+    if respuesta is None:
+        return
+    rubro = por_codigo.get(respuesta.get("rubro"))
+    partida = por_partida.get(respuesta.get("partida"))
+    if rubro is None or partida is None:
+        raise api.ErrorComplemento("La selección ya no está disponible. Vuelve a ejecutar la acción.")
+    if any(i.es_subpartida or i.es_porcentaje for i in partida.acu):
+        raise api.ErrorComplemento(
+            "La partida contiene subpartidas o recursos porcentuales. "
+            "No se reemplazó para evitar perder componentes que esta acción no puede reconstruir."
+        )
+    recursos = modulo.recursos_api(rubro)
+    snapshot = modulo.snapshot_rubro(rubro)
+    resumen = [
+        f"Rubro: {rubro['codigo']} — {rubro['descripcion']}",
+        f"Unidad: {rubro['unidad']}",
+        f"Rendimiento: {rubro['rendimiento']:g} unidades por jornada de {rubro['jornada_horas']:g} horas",
+        f"Componentes: {len(recursos)}",
+        f"Fuente del rendimiento: {rubro['fuente']} | Vigencia: {rubro['vigencia']} | {rubro['clasificacion']}",
+        "",
+    ]
+    for c in snapshot["componentes"][:35]:
+        resumen.append(
+            f"{c['tipo']} | {c['codigo']} — {c['descripcion']} | "
+            f"{c['cantidad']:g} {c['unidad']} | {c['precio']:.4f} USD | "
+            f"{c['clasificacion']} | {c['vigencia']} | {c['fuente']}"
+        )
+    if len(snapshot["componentes"]) > 35:
+        resumen.append(f"… y {len(snapshot['componentes']) - 35} componentes adicionales.")
+    resumen.extend([
+        "",
+        f"Partida destino: {partida.item} — {partida.descripcion}",
+        "Se reemplazará todo el APU actual de esta partida.",
+        "El rubro completo quedará guardado como snapshot histórico del proyecto.",
+    ])
+    if not ctx.preguntar("\n".join(resumen) + "\n\n¿Confirmas aplicar este rubro?"):
+        ctx.avisar("No se modificó el APU.")
+        return
+    ajustes = dict(ctx.ajustes)
+    try:
+        historico = json.loads(ajustes.get("snapshots_rubros_ec_json", "{}"))
+    except (ValueError, TypeError, RecursionError):
+        historico = {}
+    if not isinstance(historico, dict):
+        historico = {}
+    historico[str(partida.id)] = {
+        "perfil": VERSION_PERFIL,
+        "rubro": snapshot,
+        "fecha_aplicacion": p.fecha_costos or "",
+    }
+    ajustes["snapshots_rubros_ec_json"] = json.dumps(historico, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    if len(ajustes["snapshots_rubros_ec_json"].encode("utf-8")) > 50_000:
+        raise api.ErrorComplemento("El historial de rubros supera 50 KB. Exporta una copia antes de continuar.")
+    ctx.editar.reemplazar_apu(partida.id, rubro["rendimiento"], recursos, ajustes=ajustes)
+    ctx.avisar(
+        f"Rubro {rubro['codigo']} aplicado a {partida.item}. "
+        f"Se incorporaron {len(recursos)} componentes; revisa el precio unitario recalculado."
+    )
 
 
 def registrar(app):
