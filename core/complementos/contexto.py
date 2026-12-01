@@ -360,7 +360,7 @@ class _Editor(api.Editor):
                 _escribir_ajustes(conn, self._pid, self._ops._complemento, nuevos_ajustes)
 
         self._hacer(self._ops._escribir, '', self._pid, 'presupuesto', cambio)
-    def reemplazar_pie(self, rubros):
+    def reemplazar_pie(self, rubros, *, ajustes=None):
         """Reemplaza las líneas del Pie con validación y deshacer."""
         filas = list(rubros)
         if not 1 <= len(filas) <= 40:
@@ -388,6 +388,8 @@ class _Editor(api.Editor):
                                  n - 1, tipo, int(bool(r.mostrar_pct)),
                                  int(bool(r.destacado))))
 
+        nuevos_ajustes = None if ajustes is None else _ajustes_ok(ajustes)
+
         def cambio(conn, proy):
             if not conn.execute("SELECT 1 FROM proyectos WHERE id=?", (self._pid,)).fetchone():
                 raise ErrorMCP("el proyecto ya no existe")
@@ -396,6 +398,8 @@ class _Editor(api.Editor):
                 "INSERT INTO pie_rubros (proyecto_id,codigo,nombre,pct,activo,orden,"
                 "tipo,mostrar_pct,destacado) VALUES (?,?,?,?,?,?,?,?,?)",
                 [(self._pid, *fila) for fila in normalizados])
+            if nuevos_ajustes is not None:
+                _escribir_ajustes(conn, self._pid, self._ops._complemento, nuevos_ajustes)
         self._hacer(self._ops._escribir, '', self._pid, 'presupuesto', cambio)
 
     def fijar_metrado(self, partida_id, cantidad, *, reemplazar_planilla=False):
