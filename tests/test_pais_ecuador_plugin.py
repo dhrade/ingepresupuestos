@@ -270,7 +270,9 @@ def test_gestion_base_consulta_catalogo_local_y_filtros():
             return (RAIZ / "complementos" / "pais-ecuador" / ruta).read_bytes()
 
         def guardar_datos(self, nombre, contenido):
-            raise AssertionError("Consultar no debe modificar la base")
+            # La primera consulta instala la plantilla local una sola vez.
+            assert nombre == complemento._ARCHIVO_BASE
+            assert json.loads(contenido)["datos"]["materiales"] == []
 
         def pedir_datos(self, titulo, campos, *, texto=""):
             return {"operacion": "Consultar", "categoria": "todas", "buscar": "hormigón"}
@@ -358,7 +360,9 @@ def test_gestion_base_archivo_invalido_no_guarda_parcialmente(tmp_path):
             return str(csv_path)
 
         def guardar_datos(self, nombre, contenido):
-            raise AssertionError("Un CSV inválido no debe persistirse")
+            # Solo se permite inicializar la plantilla; el CSV inválido no debe alterar el catálogo.
+            assert nombre == complemento._ARCHIVO_BASE
+            assert json.loads(contenido)["datos"]["materiales"] == []
 
         def avisar(self, texto):
             pass
