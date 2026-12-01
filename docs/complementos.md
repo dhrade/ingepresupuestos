@@ -530,3 +530,24 @@ categoría vigente para la fecha del proyecto, no ofrece valores alternativos ni
 aplica salarios caducados. Los precios existentes en el proyecto siguen la
 política de precio único del núcleo; los códigos laborales incluyen la fecha de
 vigencia para distinguir revisiones de la tabla.
+
+
+### Reajuste de precios y fórmula polinómica ecuatoriana
+
+El complemento incorpora un motor de cálculo de la fórmula polinómica contractual
+ecuatoriana y una acción para importar índices mensuales IPCO/IPC del INEC al
+almacenamiento local. El CSV requiere `codigo,periodo,ambito,valor,fuente,clasificacion`;
+el período es `YYYY-MM`. Se conservan fuente, ámbito, período y clasificación.
+No se mezclan series INEC/Ecuador con series INEI/Perú ni se inventan valores.
+
+El motor valida los arts. 380–397 del RGLOSNCP: coeficientes al milésimo y suma
+1,000; máximo diez componentes principales; X no mayor a 0,200; mano de obra
+mediante cuadrilla tipo contractual B1/Bo; X mediante IPCO no principal por
+tipología y, cuando no exista, IPC general INEC. Po descuenta la parte proporcional
+del anticipo. La fórmula y cuadrilla deben cargarse desde el contrato.
+
+La aplicación a planillas deberá respetar la fecha base contractual (índices
+vigentes treinta días antes del cierre de ofertas), períodos de pago, cronograma
+vigente y reglas de mora; calcular reajustes provisionales y reliquidación
+definitiva cuando se publiquen índices definitivos. Importar índices no modifica
+contratos ni planillas por sí solo.
