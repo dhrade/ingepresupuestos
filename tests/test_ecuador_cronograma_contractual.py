@@ -123,3 +123,23 @@ def test_fechas_invalidas_y_reprogramacion_con_fin_anterior_se_rechazan():
             conn, 1, 10, revision=1, inicio="2026-04-30",
             fin="2026-04-01",
         )
+
+
+def test_esquema_no_confirma_ni_rompe_transaccion_del_llamador():
+    conn = sqlite3.connect(":memory:")
+    conn.execute("BEGIN")
+    ec.asegurar_esquema(conn)
+    assert conn.in_transaction
+    conn.rollback()
+    tablas = conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'ecuador_%'"
+    ).fetchall()
+    assert tablas == []
+
+
+def test_periodo_de_indice_exige_mes_real():
+    conn = _db()
+    with pytest.raises(ec.ErrorContratoEcuador, match="usa AAAA-MM"):
+        ec.guardar_criterio_reajuste_partida(
+            conn, 20, 1, 10, periodo_indice_aplicado="2026-13"
+        )
