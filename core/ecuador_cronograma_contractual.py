@@ -304,7 +304,7 @@ def guardar_criterio_reajuste_partida(conn, valorizacion_id, proyecto_id,
     for campo, periodo in (("período programado", periodo_programado),
                            ("período de ejecución", periodo_ejecucion),
                            ("período de índice aplicado", periodo_indice_aplicado)):
-        if periodo and not re.fullmatch(r"\d{4}-\d{2}", periodo):
+        if periodo and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", periodo):
             raise ErrorContratoEcuador(f"{campo}: usa AAAA-MM")
     if causa_desfase not in CAUSAS:
         raise ErrorContratoEcuador("Causa de desfase no reconocida")
