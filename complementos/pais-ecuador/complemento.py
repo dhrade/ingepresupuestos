@@ -89,7 +89,7 @@ def registrar(app):
         "armar-apu-ecuador",
         "Armar / reemplazar APU desde el catálogo Ecuador…",
         armar_apu_ecuador,
-        ayuda="Incorpora materiales y equipos documentados al análisis de una partida existente; guarda fuente y vigencia del catálogo.",
+        ayuda="Incorpora materiales y equipos documentados, conserva la mano de obra y otros recursos existentes, y guarda fuente y vigencia del catálogo.",
     )
     app.accion(
         "configurar-comercial",
