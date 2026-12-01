@@ -352,7 +352,7 @@ costo_directo total`, y `hojas()` (sin títulos).
 - **API 2**: `Metrado(filas, partida_id | nueva)`, `FilaMetrado(descripcion,
   estructuras, elementos, veces, area, largo, ancho, alto, diametro, kg_m)` y
   `api.acero_kg_m("1/2\"")` (la tabla de la planilla de acero; `None` si no está)
-- **API 4**: `RecursoAPU(codigo, descripcion, tipo, unidad, precio, cantidad, cuadrilla=0)`. `editar.reemplazar_apu` acepta recursos `MAT`, `MO`, `EQ` y `SC`; no acepta insumos porcentuales, que pertenecen al pie del presupuesto. La cuadrilla y el rendimiento derivan cantidades de mano de obra/equipos por hora o día según las reglas del núcleo. Los recursos nuevos se incorporan al catálogo general del programa; los precios se guardan como foto del proyecto.
+- **API 4**: `RecursoAPU(codigo, descripcion, tipo, unidad, precio, cantidad, cuadrilla=0)`. `editar.reemplazar_apu` acepta recursos `MAT`, `MO`, `EQ` y `SC`, y puede guardar `ajustes` en la misma transacción; no acepta insumos porcentuales, que pertenecen al pie del presupuesto. La cuadrilla y el rendimiento derivan cantidades de mano de obra/equipos por hora o día según las reglas del núcleo. Los recursos nuevos se incorporan al catálogo general del programa; los precios se guardan como foto del proyecto.
 - **`from ingepresupuestos import piezas`** (API 2): `metrar` y `reporte_metrado`
   (formulario → cuentas → destino), `numero` y `texto` para leer
   ajustes, `pct`, `cuadrar`, `sumar_titulos`, `capitulos`, `recorrer`,
@@ -385,7 +385,7 @@ conservar copias de seguridad si cambia su formato.
 | `editar.fijar_precio(recurso_id, precio)` | solo en este proyecto |
 | `editar.renombrar(partida_id, texto)` | |
 | `editar.fijar_precios({recurso_id: precio})` | API 2: varios, en un solo paso de deshacer |
-| `editar.reemplazar_apu(partida_id, rendimiento, [RecursoAPU…])` | API 4: reemplaza el análisis completo en una transacción deshacible; crea o reutiliza recursos por código y conserva el precio vigente del proyecto |
+| `editar.reemplazar_apu(partida_id, rendimiento, [RecursoAPU…], ajustes=None)` | API 4: reemplaza el análisis completo en una transacción deshacible; crea o reutiliza recursos por código y conserva el precio vigente del proyecto |
 | `editar.agregar_metrados([Metrado…], ajustes=None)` | API 2: partidas nuevas, filas en las planillas (también de acero) y los ajustes, en un solo paso de deshacer. Nunca borra filas; se niega ante un metrado a mano, una planilla de otra clase o un modelo BIM |
 | `editar.simular_precios({recurso_id: precio})` | API 2: los `Totales(costo_directo, total)` que saldrían; no guarda |
 
