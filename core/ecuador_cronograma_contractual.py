@@ -141,7 +141,7 @@ def asegurar_esquema(conn: sqlite3.Connection):
 def _proyecto_partida(conn, proyecto_id, partida_id):
     fila = conn.execute(
         "SELECT 1 FROM partidas WHERE id=? AND proyecto_id=?",
-        (proyecto_id, partida_id),
+        (partida_id, proyecto_id),
     ).fetchone()
     if not fila:
         raise ErrorContratoEcuador("La partida no pertenece al proyecto indicado")
