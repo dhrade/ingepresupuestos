@@ -358,37 +358,47 @@ def reporte_oferta(p):
     if not partidas:
         raise api.ErrorComplemento("El presupuesto no contiene partidas.")
     tiene_utilidad_pie = any(x.codigo.upper() == "UTIL" and x.valor > 0 for x in p.pie)
+    en_apu = meta["modo"] == "apu"
     columnas = [
-        api.Columna("Ítem", 8), api.Columna("Descripción", 30),
-        api.Columna("Unidad", 8),
-        api.Columna("Metrado", 10, "derecha", p.decimales_metrado),
-        api.Columna("Utilidad", 10, "derecha", 2),
-        api.Columna("PU base", 12, "derecha", p.decimales),
-        api.Columna("PU simulado", 12, "derecha", p.decimales),
-        api.Columna("Parcial simulado", 12, "derecha", p.decimales),
+        api.Columna("Ítem", 8), api.Columna("Descripción", 28),
+        api.Columna("Unidad", 7),
+        api.Columna("Metrado", 9, "derecha", p.decimales_metrado),
+        api.Columna("Utilidad %", 9, "derecha", 2),
+        api.Columna("PU base", 11, "derecha", p.decimales),
+        api.Columna("PU APU/oferta", 12, "derecha", p.decimales),
+        api.Columna("Parcial base", 11, "derecha", p.decimales),
+        api.Columna("Parcial mostrado", 12, "derecha", p.decimales),
     ]
-    filas, total_base, total_simulado = [], 0.0, 0.0
+    filas, total_base, utilidad_total = [], 0.0, 0.0
     for x in partidas:
         pct = meta["partida_pct"] if meta["partida_id"] == str(x.id) else meta["general_pct"]
-        pu_sim = x.precio_unitario * (1 + pct / 100)
-        parcial_base = p.importe(x, x.precio_unitario)
-        parcial_sim = p.importe(x, pu_sim)
+        pu = x.precio_unitario
+        parcial_base = p.importe(x, pu)
+        utilidad_partida = api.redondear(parcial_base * pct / 100, p.decimales)
+        if en_apu:
+            pu_mostrado = api.redondear(pu * (1 + pct / 100), p.decimales)
+            parcial_mostrado = p.importe(x, pu_mostrado)
+            utilidad_total += parcial_mostrado - parcial_base
+        else:
+            pu_mostrado = pu
+            parcial_mostrado = parcial_base
+            utilidad_total += utilidad_partida
         total_base += parcial_base
-        total_simulado += parcial_sim
         filas.append([x.item, x.descripcion, x.unidad, x.metrado, pct,
-                      x.precio_unitario, api.redondear(pu_sim, p.decimales), parcial_sim])
+                      pu, pu_mostrado, parcial_base, parcial_mostrado])
+    utilidad_total = api.redondear(utilidad_total, p.decimales)
+    total_con_utilidad = api.redondear(total_base + utilidad_total, p.decimales)
     bloques = [
-        api.Parrafo("Documento comparativo de simulación. No modifica los APU, precios unitarios, pie ni total oficial del proyecto."),
+        api.Parrafo("Simulación comercial independiente. No modifica los APU, precios unitarios, pie ni total oficial guardado en el proyecto."),
         api.Campos([
-            ("Ubicación de utilidad", "Dentro del APU (simulado)" if meta["modo"] == "apu" else "En presentación de oferta (simulado)"),
+            ("Ubicación de utilidad", "Dentro del APU (precio unitario simulado)" if en_apu else "En la oferta (línea adicional después de los rubros)"),
             ("Utilidad general", f'{meta["general_pct"]:.2f} %'),
             ("Rubro con excepción", meta["partida_id"] or "Ninguno"),
             ("Utilidad particular", f'{meta["partida_pct"]:.2f} %'),
             ("Costos indirectos", "Se conservan según el Pie del presupuesto"),
-            ("Utilidad ya configurada en el Pie", "Sí; revisar para evitar duplicación" if tiene_utilidad_pie else "No detectada"),
-            ("Total base de partidas", _fmt(p, total_base, p.decimales)),
-            ("Total simulado de partidas", _fmt(p, total_simulado, p.decimales)),
-            ("Diferencia simulada", _fmt(p, total_simulado-total_base, p.decimales)),
+            ("Costo base de partidas", _fmt(p, total_base, p.decimales)),
+            ("Utilidad simulada", _fmt(p, utilidad_total, p.decimales)),
+            ("Subtotal de partidas con utilidad", _fmt(p, total_con_utilidad, p.decimales)),
             ("Total oficial actual del proyecto", _fmt(p, p.total, p.decimales)),
         ]),
         api.Tabla(columnas, filas),
@@ -396,7 +406,11 @@ def reporte_oferta(p):
     if tiene_utilidad_pie:
         bloques.insert(1, api.Parrafo(
             "ATENCIÓN: el Pie del presupuesto ya contiene una línea de utilidad. "
-            "La simulación agrega el porcentaje configurado sobre el PU y no "
-            "descuenta esa utilidad existente; no sumes ambos resultados en una oferta.",
+            "Esta simulación agrega otra utilidad por porcentaje de rubro. "
+            "No sumes ambos resultados; revisa y desactiva una de las dos aplicaciones.",
             negrita=True))
+    if not en_apu:
+        bloques.append(api.Parrafo(
+            "En esta modalidad, los precios unitarios permanecen sin cambios y "
+            "la utilidad se presenta como una línea adicional de oferta."))
     return api.Documento("Simulación de utilidad y oferta — Ecuador", bloques)
