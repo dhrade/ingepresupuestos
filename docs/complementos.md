@@ -499,3 +499,32 @@ no incluye automáticamente contribuciones adicionales, seguros, indemnizaciones
 ni regímenes especiales, y todavía no inserta automáticamente el costo horario
 en las líneas MO del APU: primero se debe verificar la correspondencia de
 unidades, cuadrillas y rendimiento con el motor de cálculo del núcleo.
+
+
+### Integración de mano de obra ecuatoriana en el APU
+
+La acción **Incorporar mano de obra al APU Ecuador** conecta el catálogo laboral
+importado con el motor APU del programa:
+
+1. Exige que el proyecto esté en Dólares y tenga fecha de costos.
+2. Solo ofrece categorías cuya vigencia incluya la fecha de costos del proyecto.
+   Las fechas deben estar en formato ISO `YYYY-MM-DD`.
+3. Permite seleccionar la partida, su rendimiento y una o varias categorías con
+   el tamaño de cada cuadrilla y la condición de fondo de reserva.
+4. Calcula el costo horario con la remuneración mensual y los parámetros del
+   perfil laboral; crea recursos tipo `MO`, unidad `hh`, precio igual al costo
+   horario cargado y cuadrilla igual al número de trabajadores.
+5. El núcleo deriva las horas por unidad mediante
+   `cuadrilla / rendimiento × jornada del proyecto`; no se introduce a mano
+   una cantidad horaria duplicada.
+6. Reemplaza las líneas MO anteriores de la partida seleccionada, conserva
+   materiales, equipos y subcontratos, y se niega a modificar partidas con
+   subpartidas o componentes porcentuales que no pueda reconstruir.
+7. Guarda el detalle salarial, fuente, vigencia, jornada, rendimiento y costo
+   horario en el snapshot del proyecto dentro de la misma transacción del APU.
+
+La acción requiere confirmación antes de escribir. Si la tabla no tiene una
+categoría vigente para la fecha del proyecto, no ofrece valores alternativos ni
+aplica salarios caducados. Los precios existentes en el proyecto siguen la
+política de precio único del núcleo; los códigos laborales incluyen la fecha de
+vigencia para distinguir revisiones de la tabla.
