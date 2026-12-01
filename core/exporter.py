@@ -2594,9 +2594,10 @@ def exportar_valorizacion(val_id):
         if not reajuste.get('aplica'):
             wr.append(["Motivo", reajuste.get('motivo', 'Faltan datos')])
         wr.append([])
+        fila_cabecera = wr.max_row + 1
         wr.append(["Código", "Componente", "Tipo", "Coeficiente",
                    "Índice base", "Índice período", "Relación", "Aporte", "Fuente"])
-        for cell in wr[wr.max_row]:
+        for cell in wr[fila_cabecera]:
             cell.font = Font(name='Inter', size=9, bold=True, color='FFFFFF')
             cell.fill = PatternFill('solid', fgColor=C_HEAD)
             cell.alignment = Alignment(horizontal='center', wrap_text=True)
@@ -2608,11 +2609,15 @@ def exportar_valorizacion(val_id):
             ])
         for col, width in zip("ABCDEFGHI", [16, 30, 16, 14, 16, 16, 16, 16, 38]):
             wr.column_dimensions[col].width = width
-        for row in wr.iter_rows(min_row=2):
+        for row in wr.iter_rows(min_row=2, max_row=fila_cabecera - 1):
             for cell in row:
                 cell.font = Font(name='Inter', size=9, color='1F2A38')
                 cell.alignment = Alignment(vertical='top', wrap_text=True)
-        wr.freeze_panes = "A12"
+        for row in wr.iter_rows(min_row=fila_cabecera + 1):
+            for cell in row:
+                cell.font = Font(name='Inter', size=9, color='1F2A38')
+                cell.alignment = Alignment(vertical='top', wrap_text=True)
+        wr.freeze_panes = f"A{fila_cabecera + 1}"
 
     buf = io.BytesIO(); _guardar_libro(wb, buf); buf.seek(0)
     return buf
