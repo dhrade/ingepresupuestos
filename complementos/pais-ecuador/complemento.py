@@ -7,6 +7,7 @@ cambian silenciosamente salarios, impuestos, precios ni cálculos del núcleo.
 """
 from __future__ import annotations
 
+import json
 import re
 from ingepresupuestos import api
 
@@ -287,69 +288,157 @@ def validar_apu(p):
 
 
 # ── Costos indirectos y utilidad comercial ────────────────────────────────────
-# El pie del núcleo ya calcula los gastos generales, utilidad e impuestos y
-# debe seguir siendo la fuente del total oficial del presupuesto. La API v2 es
-# deliberadamente de solo lectura para estos campos; por eso este complemento
-# guarda una política de simulación por proyecto y nunca presenta una
-# simulación como si hubiera cambiado los precios reales del núcleo.
+# El núcleo mantiene el cálculo oficial del Pie. Esta herramienta prepara una
+# simulación paralela por partida, sin escribir precios ni alterar el total.
+_CATEGORIAS_INDIRECTOS = (
+    ("ind_admin_pct", "Administración y oficina"),
+    ("ind_tecnico_pct", "Personal técnico y administrativo"),
+    ("ind_seguro_pct", "Seguros y garantías"),
+    ("ind_financiero_pct", "Costos financieros"),
+    ("ind_logistica_pct", "Movilización y logística"),
+    ("ind_otros_pct", "Otros indirectos"),
+)
+
+
+def _filas_personalizadas(ajustes):
+    crudo = ajustes.get("ajustes_partidas_json", "[]")
+    try:
+        datos = json.loads(crudo) if isinstance(crudo, str) else []
+    except (ValueError, TypeError, RecursionError):
+        datos = []
+    salida = {}
+    if not isinstance(datos, list):
+        return salida
+    for fila in datos[:2000]:
+        if not isinstance(fila, dict):
+            continue
+        pid = _texto(fila.get("partida_id"), 30)
+        if not pid.isdigit():
+            continue
+        salida[pid] = {
+            "utilidad_pct": _numero(fila.get("utilidad_pct"), 0.0, 0.0, 100.0),
+            "indirectos_pct": _numero(fila.get("indirectos_pct"), 0.0, 0.0, 100.0),
+        }
+    return salida
+
 
 def _politica_comercial(ajustes):
     modo = ajustes.get("utilidad_modo", "oferta")
     if modo not in ("apu", "oferta"):
         modo = "oferta"
-    pct = _numero(ajustes.get("utilidad_general_pct"), 0.0, 0.0, 100.0)
-    rubro = _texto(ajustes.get("utilidad_partida_id"), 30)
-    pct_rubro = _numero(ajustes.get("utilidad_partida_pct"), pct, 0.0, 100.0)
-    return {"modo": modo, "general_pct": pct,
-            "partida_id": rubro, "partida_pct": pct_rubro}
+    categorias = {
+        clave: _numero(ajustes.get(clave), 0.0, 0.0, 100.0)
+        for clave, _ in _CATEGORIAS_INDIRECTOS
+    }
+    return {
+        "modo": modo,
+        "utilidad_general_pct": _numero(ajustes.get("utilidad_general_pct"), 0.0, 0.0, 100.0),
+        "indirectos_general_pct": _numero(ajustes.get("indirectos_general_pct"), 0.0, 0.0, 100.0),
+        "categorias": categorias,
+        "partidas": _filas_personalizadas(ajustes),
+    }
 
 
 def configurar_comercial(ctx):
     p = ctx.presupuesto
     v = _politica_comercial(ctx.ajustes)
-    opciones = tuple(f"{x.id} — {x.item} {x.descripcion}"[:120] for x in p.hojas())
-    if not opciones:
+    partidas = p.hojas()
+    if not partidas:
         raise api.ErrorComplemento("El presupuesto no contiene partidas.")
-    ids = {f"{x.id} — {x.item} {x.descripcion}"[:120]: str(x.id)
-           for x in p.hojas()}
-    actual = next((k for k, val in ids.items() if val == v["partida_id"]), opciones[0])
+    filas_actuales = []
+    for x in partidas:
+        pid = str(x.id)
+        actual = v["partidas"].get(pid, {})
+        filas_actuales.append({
+            "partida_id": pid,
+            "utilidad_pct": actual.get("utilidad_pct", v["utilidad_general_pct"]),
+            "indirectos_pct": actual.get("indirectos_pct", v["indirectos_general_pct"]),
+        })
+    columnas = (
+        api.Dato("partida_id", "ID de partida", "texto"),
+        api.Dato("utilidad_pct", "Utilidad %", "numero", minimo=0, maximo=100, decimales=2),
+        api.Dato("indirectos_pct", "Indirectos %", "numero", minimo=0, maximo=100, decimales=2),
+    )
+    campos = [
+        api.Dato("utilidad_modo", "Presentación de la utilidad", "opcion",
+                 valor=v["modo"], opciones=("apu", "oferta"),
+                 ayuda="APU: indirectos y utilidad se muestran dentro del PU simulado. Oferta: se muestran como componentes separados."),
+        api.Dato("indirectos_general_pct", "Indirectos generales por partida",
+                 "numero", valor=v["indirectos_general_pct"], minimo=0, maximo=100,
+                 decimales=2, sufijo="%"),
+        api.Dato("utilidad_general_pct", "Utilidad general por partida",
+                 "numero", valor=v["utilidad_general_pct"], minimo=0, maximo=100,
+                 decimales=2, sufijo="%"),
+    ]
+    for clave, titulo in _CATEGORIAS_INDIRECTOS:
+        campos.append(api.Dato(clave, titulo + " (% del costo directo)",
+                               "numero", valor=v["categorias"][clave],
+                               minimo=0, maximo=100, decimales=2, sufijo="%"))
+    campos.append(api.Dato(
+        "ajustes_partidas", "Porcentajes particulares por rubro", "tabla",
+        valor=filas_actuales, columnas=columnas,
+        ayuda="Cada fila identifica una partida y permite sustituir sus porcentajes generales. No se cambian los APU originales."
+    ))
     r = ctx.pedir_datos(
-        "Indirectos y utilidad comercial — Ecuador",
-        [
-            api.Dato("utilidad_modo", "Dónde aplicar la utilidad (simulación)",
-                     "opcion", valor=v["modo"], opciones=("apu", "oferta"),
-                     ayuda="apu: se muestra dentro del precio unitario simulado. oferta: se muestra como recargo en la presentación de la oferta."),
-            api.Dato("utilidad_general_pct", "Porcentaje general de utilidad",
-                     "numero", valor=v["general_pct"], minimo=0, maximo=100,
-                     decimales=2, sufijo="%"),
-            api.Dato("utilidad_partida", "Rubro con porcentaje particular",
-                     "opcion", valor=actual, opciones=opciones,
-                     ayuda="Selecciona una partida para asignarle un porcentaje distinto."),
-            api.Dato("utilidad_partida_pct", "Utilidad del rubro seleccionado",
-                     "numero", valor=v["partida_pct"], minimo=0, maximo=100,
-                     decimales=2, sufijo="%"),
-        ],
-        texto=("Los costos indirectos (administración, seguros, garantías, "
-               "financieros, logística, etc.) se administran en el Pie del "
-               "presupuesto del programa. Esta ficha configura únicamente la "
-               "utilidad adicional de presentación y su simulación. No modifica "
-               "el pie, los APU ni los totales guardados. Comprueba que la "
-               "utilidad no esté incluida ya en el Pie.")
+        "Costos indirectos y utilidad — Ecuador",
+        campos,
+        texto=(
+            "Los porcentajes de indirectos desglosados se suman y se aplican "
+            "sobre el costo directo de cada partida. La utilidad se calcula "
+            "sobre costo directo más indirectos. Los porcentajes particulares "
+            "de la tabla sustituyen los generales para esa partida. "
+            "Esta es una simulación: no modifica el Pie oficial, precios, APU "
+            "ni totales. Si el Pie ya contiene gastos generales o utilidad, "
+            "no sumes esta simulación sin revisar la duplicación."
+        ),
     )
     if r is None:
         return
     modo = r.get("utilidad_modo", "oferta")
     if modo not in ("apu", "oferta"):
         modo = "oferta"
+    # Solo se aceptan IDs de partidas que existen en este presupuesto.
+    ids_validos = {str(x.id) for x in partidas}
+    personalizadas = []
+    filas = r.get("ajustes_partidas", [])
+    if isinstance(filas, list):
+        for fila in filas[:2000]:
+            if not isinstance(fila, dict):
+                continue
+            pid = _texto(fila.get("partida_id"), 30)
+            if pid in ids_validos:
+                personalizadas.append({
+                    "partida_id": pid,
+                    "utilidad_pct": _numero(fila.get("utilidad_pct"), 0.0, 0.0, 100.0),
+                    "indirectos_pct": _numero(fila.get("indirectos_pct"), 0.0, 0.0, 100.0),
+                })
     nuevos = dict(ctx.ajustes)
     nuevos.update({
         "utilidad_modo": modo,
         "utilidad_general_pct": _numero(r.get("utilidad_general_pct"), 0.0, 0.0, 100.0),
-        "utilidad_partida_id": ids.get(r.get("utilidad_partida", ""), ""),
-        "utilidad_partida_pct": _numero(r.get("utilidad_partida_pct"), 0.0, 0.0, 100.0),
+        "indirectos_general_pct": _numero(r.get("indirectos_general_pct"), 0.0, 0.0, 100.0),
+        "ajustes_partidas_json": json.dumps(personalizadas, ensure_ascii=False, separators=(",", ":")),
     })
+    for clave, _ in _CATEGORIAS_INDIRECTOS:
+        nuevos[clave] = _numero(r.get(clave), 0.0, 0.0, 100.0)
     ctx.guardar_ajustes(nuevos)
-    ctx.avisar("Se guardó la política de utilidad para este proyecto. Es una simulación; los precios y totales originales no cambiaron.")
+    ctx.avisar(
+        "Se guardó la estructura de indirectos y utilidad por proyecto. "
+        "El reporte resultante es una simulación independiente; el presupuesto original no cambió."
+    )
+
+
+def _tiene_indirectos_en_pie(p):
+    for linea in p.pie:
+        if linea.es_impuesto or linea.tipo == "subtotal":
+            continue
+        codigo = (linea.codigo or "").upper()
+        nombre = (linea.nombre or "").upper()
+        if codigo == "UTIL" or codigo in {"GG", "GASTOS_GENERALES", "IND"}:
+            return True
+        if any(t in nombre for t in ("UTILIDAD", "GASTOS GENERALES", "INDIRECT")):
+            return True
+    return False
 
 
 def reporte_oferta(p):
@@ -357,60 +446,88 @@ def reporte_oferta(p):
     partidas = p.hojas()
     if not partidas:
         raise api.ErrorComplemento("El presupuesto no contiene partidas.")
-    tiene_utilidad_pie = any(x.codigo.upper() == "UTIL" and x.valor > 0 for x in p.pie)
     en_apu = meta["modo"] == "apu"
+    pct_ind_global = meta["indirectos_general_pct"]
+    pct_ind_detalle = sum(meta["categorias"].values())
+    # Si el usuario desglosa categorías, ese desglose manda; de lo contrario
+    # se usa el porcentaje general para evitar sumar dos veces la misma base.
+    pct_indirectos = pct_ind_detalle if pct_ind_detalle > 0 else pct_ind_global
     columnas = [
-        api.Columna("Ítem", 8), api.Columna("Descripción", 28),
-        api.Columna("Unidad", 7),
-        api.Columna("Metrado", 9, "derecha", p.decimales_metrado),
-        api.Columna("Utilidad %", 9, "derecha", 2),
-        api.Columna("PU base", 11, "derecha", p.decimales),
-        api.Columna("PU APU/oferta", 12, "derecha", p.decimales),
-        api.Columna("Parcial base", 11, "derecha", p.decimales),
-        api.Columna("Parcial mostrado", 12, "derecha", p.decimales),
+        api.Columna("Ítem", 7), api.Columna("Descripción", 24),
+        api.Columna("Unidad", 6),
+        api.Columna("Metrado", 8, "derecha", p.decimales_metrado),
+        api.Columna("CD parcial", 10, "derecha", p.decimales),
+        api.Columna("Indirectos %", 9, "derecha", 2),
+        api.Columna("Indirectos", 10, "derecha", p.decimales),
+        api.Columna("Utilidad %", 8, "derecha", 2),
+        api.Columna("Utilidad", 10, "derecha", p.decimales),
+        api.Columna("PU mostrado", 11, "derecha", p.decimales),
+        api.Columna("Total mostrado", 12, "derecha", p.decimales),
     ]
-    filas, total_base, utilidad_total = [], 0.0, 0.0
+    filas = []
+    total_cd = total_indirectos = total_utilidad = total_mostrado = 0.0
     for x in partidas:
-        pct = meta["partida_pct"] if meta["partida_id"] == str(x.id) else meta["general_pct"]
-        pu = x.precio_unitario
-        parcial_base = p.importe(x, pu)
-        utilidad_partida = api.redondear(parcial_base * pct / 100, p.decimales)
+        override = meta["partidas"].get(str(x.id), {})
+        pct_ind = override.get("indirectos_pct", pct_indirectos)
+        pct_util = override.get("utilidad_pct", meta["utilidad_general_pct"])
+        cd = p.importe(x, x.precio_unitario)
+        indirectos = api.redondear(cd * pct_ind / 100, p.decimales)
+        base_utilidad = cd + indirectos
+        utilidad = api.redondear(base_utilidad * pct_util / 100, p.decimales)
+        total_partida = cd + indirectos + utilidad
         if en_apu:
-            pu_mostrado = api.redondear(pu * (1 + pct / 100), p.decimales)
-            parcial_mostrado = p.importe(x, pu_mostrado)
-            utilidad_total += parcial_mostrado - parcial_base
+            pu_mostrado = api.redondear(
+                x.precio_unitario * (1 + pct_ind / 100) * (1 + pct_util / 100),
+                p.decimales)
+            total_fila = p.importe(x, pu_mostrado)
         else:
-            pu_mostrado = pu
-            parcial_mostrado = parcial_base
-            utilidad_total += utilidad_partida
-        total_base += parcial_base
-        filas.append([x.item, x.descripcion, x.unidad, x.metrado, pct,
-                      pu, pu_mostrado, parcial_base, parcial_mostrado])
-    utilidad_total = api.redondear(utilidad_total, p.decimales)
-    total_con_utilidad = api.redondear(total_base + utilidad_total, p.decimales)
+            pu_mostrado = x.precio_unitario
+            total_fila = cd
+        total_cd += cd
+        total_indirectos += indirectos
+        total_utilidad += utilidad
+        total_mostrado += total_fila
+        filas.append([
+            x.item, x.descripcion, x.unidad, x.metrado, cd, pct_ind,
+            indirectos, pct_util, utilidad, pu_mostrado, total_fila,
+        ])
+    total_cd = api.redondear(total_cd, p.decimales)
+    total_indirectos = api.redondear(total_indirectos, p.decimales)
+    total_utilidad = api.redondear(total_utilidad, p.decimales)
+    total_con_componentes = api.redondear(total_cd + total_indirectos + total_utilidad, p.decimales)
+    if not en_apu:
+        filas.append(["", "TOTAL COSTO DIRECTO", "", "", total_cd, "", "", "", "", "", total_cd])
+        filas.append(["", "TOTAL INDIRECTOS", "", "", "", "", total_indirectos, "", "", "", total_indirectos])
+        filas.append(["", "TOTAL UTILIDAD", "", "", "", "", "", "", total_utilidad, "", total_utilidad])
+        total_mostrado = total_con_componentes
     bloques = [
-        api.Parrafo("Simulación comercial independiente. No modifica los APU, precios unitarios, pie ni total oficial guardado en el proyecto."),
+        api.Parrafo(
+            "Simulación independiente. Los indirectos se calculan sobre el costo "
+            "directo de cada partida; la utilidad se calcula sobre costo directo "
+            "más indirectos. No modifica el APU, el Pie ni el total oficial."
+        ),
         api.Campos([
-            ("Ubicación de utilidad", "Dentro del APU (precio unitario simulado)" if en_apu else "En la oferta (línea adicional después de los rubros)"),
-            ("Utilidad general", f'{meta["general_pct"]:.2f} %'),
-            ("Rubro con excepción", meta["partida_id"] or "Ninguno"),
-            ("Utilidad particular", f'{meta["partida_pct"]:.2f} %'),
-            ("Costos indirectos", "Se conservan según el Pie del presupuesto"),
-            ("Costo base de partidas", _fmt(p, total_base, p.decimales)),
-            ("Utilidad simulada", _fmt(p, utilidad_total, p.decimales)),
-            ("Subtotal de partidas con utilidad", _fmt(p, total_con_utilidad, p.decimales)),
+            ("Presentación", "Dentro del PU (simulado)" if en_apu else "Componentes separados en la oferta"),
+            ("Indirectos por categorías", f"{pct_ind_detalle:.2f} %" if pct_ind_detalle else "No desglosados"),
+            ("Indirectos generales", f"{pct_ind_global:.2f} %"),
+            ("Base de utilidad", "Costo directo + indirectos"),
+            ("Costo directo", _fmt(p, total_cd, p.decimales)),
+            ("Total de indirectos simulados", _fmt(p, total_indirectos, p.decimales)),
+            ("Total de utilidad simulada", _fmt(p, total_utilidad, p.decimales)),
+            ("Subtotal simulado sin impuestos", _fmt(p, total_con_componentes, p.decimales)),
             ("Total oficial actual del proyecto", _fmt(p, p.total, p.decimales)),
         ]),
         api.Tabla(columnas, filas),
     ]
-    if tiene_utilidad_pie:
+    if _tiene_indirectos_en_pie(p):
         bloques.insert(1, api.Parrafo(
-            "ATENCIÓN: el Pie del presupuesto ya contiene una línea de utilidad. "
-            "Esta simulación agrega otra utilidad por porcentaje de rubro. "
-            "No sumes ambos resultados; revisa y desactiva una de las dos aplicaciones.",
+            "ADVERTENCIA DE DOBLE CONTEO: el Pie del presupuesto ya contiene "
+            "utilidad o gastos generales. La simulación vuelve a calcular esos "
+            "componentes por separado. No sumes el subtotal simulado al total "
+            "oficial hasta revisar y retirar una de las aplicaciones.",
             negrita=True))
     if not en_apu:
         bloques.append(api.Parrafo(
-            "En esta modalidad, los precios unitarios permanecen sin cambios y "
-            "la utilidad se presenta como una línea adicional de oferta."))
+            "En modalidad oferta, los precios unitarios permanecen iguales; "
+            "indirectos y utilidad aparecen como componentes separados."))
     return api.Documento("Simulación de utilidad y oferta — Ecuador", bloques)
