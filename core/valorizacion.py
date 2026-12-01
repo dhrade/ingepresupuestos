@@ -271,6 +271,107 @@ def get_valorizacion_detalle(val_id: int) -> tuple[list[dict], dict]:
     return filas, resumen
 
 
+def _reajuste_ecuador_del_periodo(proyecto_id: int, periodo: str, monto: float):
+    """Calcula el reajuste ecuatoriano si el proyecto tiene fórmula contractual configurada.
+
+    La fórmula y la base son snapshots del contrato; los índices del período
+    se leen de la base privada importada por el complemento Ecuador. No usa
+    índices peruanos ni modifica la planilla.
+    """
+    import json
+    import re
+    from pathlib import Path
+    from core.database import get_db
+
+    conn = get_db()
+    try:
+        fila = conn.execute(
+            "SELECT complementos_ajustes FROM proyectos WHERE id=?", (proyecto_id,)
+        ).fetchone()
+    finally:
+        conn.close()
+    try:
+        todos = json.loads((fila["complementos_ajustes"] if fila else "") or "{}")
+        ajustes = todos.get("pais-ecuador", {}) if isinstance(todos, dict) else {}
+        contrato = json.loads(ajustes.get("reajuste_ecuador_contrato_json", "{}"))
+    except (TypeError, ValueError, AttributeError, RecursionError):
+        return None
+    if not isinstance(contrato, dict) or not contrato.get("activo"):
+        return None
+    if contrato.get("pais_iso") != "EC" or contrato.get("modalidad") != "precios_unitarios":
+        return {"aplica": False, "k": None, "monto": monto, "reajuste": 0.0,
+                "motivo": "El reajuste Ecuador requiere un contrato por precios unitarios."}
+    if not re.fullmatch(r"\d{4}-\d{2}", str(periodo or "")):
+        return {"aplica": False, "k": None, "monto": monto, "reajuste": 0.0,
+                "motivo": "La planilla no tiene un período YYYY-MM válido."}
+
+    try:
+        from core.complementos import gestor
+        ruta = Path(gestor.raiz()) / "datos" / "pais-ecuador" / "base" / "indices_ipco_ecuador.json"
+        base = json.loads(ruta.read_text(encoding="utf-8"))
+        indices = base.get("indices", [])
+        spec = Path(__file__).resolve().parents[1] / "complementos" / "pais-ecuador" / "reajuste_precios_ecuador.py"
+        import importlib.util
+        modulo_spec = importlib.util.spec_from_file_location("reajuste_precios_ecuador_runtime", spec)
+        modulo = importlib.util.module_from_spec(modulo_spec)
+        modulo_spec.loader.exec_module(modulo)
+        ambito = str(contrato.get("ambito") or "").strip()
+        periodo = str(periodo)
+        cuadrilla_codigo = str(contrato.get("cuadrilla_codigo") or "B1").upper()
+        componentes = []
+        cuadrilla_periodo = None
+        fuentes_clasificacion = []
+        for dato in contrato.get("componentes", []):
+            codigo = str(dato.get("codigo") or "").upper()
+            tipo = str(dato.get("tipo") or "principal")
+            if tipo == "mano_obra":
+                candidatos = [x for x in indices if str(x.get("codigo", "")).upper() == cuadrilla_codigo
+                              and x.get("periodo") == periodo
+                              and (not ambito or x.get("ambito") == ambito)]
+                if len(candidatos) != 1:
+                    raise ValueError(f"Falta un índice único {cuadrilla_codigo} para {periodo} y ámbito {ambito or 'sin especificar'}.")
+                cuadrilla_periodo = candidatos[0]["valor"]
+                fuentes_clasificacion.append(candidatos[0].get("clasificacion", ""))
+                componentes.append(modulo.Componente(
+                    codigo, dato.get("nombre", "Mano de obra"), dato.get("coeficiente"),
+                    "mano_obra"))
+            else:
+                candidatos = [x for x in indices if str(x.get("codigo", "")).upper() == codigo
+                              and x.get("periodo") == periodo
+                              and (not ambito or x.get("ambito") == ambito)]
+                if len(candidatos) != 1:
+                    raise ValueError(f"Falta un índice único {codigo} para {periodo} y ámbito {ambito or 'sin especificar'}.")
+                actual = candidatos[0]
+                fuentes_clasificacion.append(actual.get("clasificacion", ""))
+                componentes.append(modulo.Componente(
+                    codigo, dato.get("nombre", codigo), dato.get("coeficiente"),
+                    tipo, dato.get("indice_base"), actual.get("valor"),
+                    actual.get("fuente", ""), dato.get("vigencia_base", ""),
+                    actual.get("periodo", "")))
+        anticipo_pct = modulo.D(contrato.get("anticipo_pct", 0), "Porcentaje de anticipo")
+        if anticipo_pct < 0 or anticipo_pct > 1:
+            raise ValueError("El anticipo debe estar entre 0 y 1.")
+        anticipo = modulo.D(monto, "Monto de planilla") * anticipo_pct
+        resultado = modulo.calcular_reajuste(
+            monto, componentes, anticipo_proporcional=anticipo,
+            cuadrilla_base=contrato.get("cuadrilla_base"),
+            cuadrilla_periodo=cuadrilla_periodo)
+        return {
+            "aplica": True, "k": float(resultado.factor),
+            "monto": float(monto), "po": float(resultado.po),
+            "pr": float(resultado.pr), "reajuste": float(resultado.reajuste),
+            "periodo": periodo, "fecha_base": contrato.get("fecha_base", ""),
+            "ambito": ambito, "detalle": list(resultado.detalle),
+            "normativa": resultado.normativa,
+            "clasificacion_indices": sorted(set(fuentes_clasificacion)),
+            "estado": "provisional",
+            "motivo": "Cálculo provisional; debe revisarse contra el cronograma contractual y los índices definitivos del INEC.",
+        }
+    except (OSError, KeyError, TypeError, ValueError, ImportError) as exc:
+        return {"aplica": False, "k": None, "monto": monto, "reajuste": 0.0,
+                "motivo": f"Reajuste Ecuador no calculado: {exc}"}
+
+
 def _reajuste_del_periodo(proyecto_id: int, periodo_hasta: str,
                           monto: float, por_sub: dict | None = None) -> dict:
     """Reajuste por fórmula polinómica de lo valorizado en el período.
@@ -280,6 +381,9 @@ def _reajuste_del_periodo(proyecto_id: int, periodo_hasta: str,
     fórmula polinómica es de las obras por contrata— y `aplica_formula` lo
     resuelve por la modalidad del proyecto.
     """
+    ecuador = _reajuste_ecuador_del_periodo(proyecto_id, str(periodo_hasta or '').replace('/', '-')[:7], monto)
+    if ecuador is not None:
+        return ecuador
     from core.formula_polinomica import reajuste_de_valorizacion
     anio = mes = None
     try:
