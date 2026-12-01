@@ -285,6 +285,7 @@ def calcular_mano_obra_ecuador(ctx):
         fondo_reserva=bool(r.get("antiguedad")),
         fondo_reserva_pct=parametros["fondo_reserva_pct"],
         jornada_horas=r.get("jornada", 8),
+        dias_productivos_anuales=parametros["dias_productivos_anuales"],
     )
     snapshot = modulo.snapshot(trabajador, calculo, parametros)
     historial_crudo = ctx.leer_datos("snapshots_mano_obra_ec.json")
@@ -304,7 +305,7 @@ def calcular_mano_obra_ecuador(ctx):
         f"Remuneración mensual: USD {calculo['remuneracion_mensual']:.2f}\n"
         f"Décimo tercero provisionado: USD {calculo['decimo_tercero_mensual']:.2f}/mes\n"
         f"Décimo cuarto provisionado: USD {calculo['decimo_cuarto_mensual']:.2f}/mes\n"
-        f"Vacaciones provisionadas: USD {calculo['vacaciones_mensual']:.2f}/mes\n"
+        f"Vacaciones provisionadas: USD {calculo['vacaciones_mensual_informativo']:.2f}/mes\n"
         f"Aporte patronal IESS (11,15%): USD {calculo['aporte_patronal_iess_mensual']:.2f}/mes\n"
         f"Fondo de reserva: USD {calculo['fondo_reserva_mensual']:.2f}/mes\n"
         f"Costo laboral estimado: USD {calculo['costo_laboral_mensual']:.2f}/mes\n"
