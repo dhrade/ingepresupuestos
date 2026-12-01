@@ -10,6 +10,7 @@ on:
       - "tests/test_mano_obra_ecuador.py"
       - "tests/test_reajuste_ecuador_planillas.py"
       - "tests/test_ecuador_cronograma_contractual.py"
+      - "tests/test_complementos_gestor.py"
       - "core/ecuador_cronograma_contractual.py"
       - "docs/expediente-contractual-ecuador.md"
       - "core/valorizacion.py"
@@ -56,13 +57,18 @@ jobs:
       - name: Instalar herramienta de pruebas
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest werkzeug
+          python -m pip install pytest werkzeug "PySide6>=6.7,<7"
 
       - name: Comprobar sintaxis de API, motor y complemento
         run: python -m compileall -q ingepresupuestos/api.py core/complementos/contexto.py core/database.py core/valorizacion.py views/control_obra_view.py core/pdf_reports.py core/exporter.py core/ecuador_cronograma_contractual.py complementos/pais-ecuador/complemento.py complementos/pais-ecuador/biblioteca_rubros.py complementos/pais-ecuador/mano_obra_ecuador.py complementos/pais-ecuador/reajuste_precios_ecuador.py
 
       - name: Validar manifiesto y pruebas del complemento
         run: python -m pytest -q --noconftest tests/test_pais_ecuador_plugin.py tests/test_biblioteca_rubros_ecuador.py tests/test_mano_obra_ecuador.py tests/test_reajuste_ecuador_planillas.py tests/test_ecuador_cronograma_contractual.py
+
+      - name: Probar instalación, activación y desactivación visual del complemento Ecuador
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q --noconftest tests/test_complementos_gestor.py
 
       - name: Crear ZIP mediante el empaquetador oficial
         run: |
