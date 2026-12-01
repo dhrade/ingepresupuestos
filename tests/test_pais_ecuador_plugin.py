@@ -39,6 +39,7 @@ def test_registra_accion_reporte_y_validador_apu():
         ("accion", "aplicar-rubro-biblioteca-ecuador"),
         ("accion", "gestionar-catalogo-mano-obra-ecuador"),
         ("accion", "calcular-costo-mano-obra-ecuador"),
+        ("accion", "incorporar-mano-obra-apu-ecuador"),
         ("reporte", "apu-ecuador"),
         ("reporte", "simulacion-oferta-ecuador"),
         ("validador", "revision-apu-ecuador"),
