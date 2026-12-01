@@ -2573,7 +2573,8 @@ def exportar_valorizacion(val_id):
     reajuste = resumen.get('reajuste') or {}
     if (reajuste.get('normativa', '').startswith('RGLOSNCP')
             or reajuste.get('snapshot')
-            or str(reajuste.get('motivo', '')).startswith('Reajuste Ecuador')):
+            or str(reajuste.get('motivo', '')).startswith('Reajuste Ecuador')
+            or reajuste.get('estado') == 'snapshot_invalido'):
         wr = wb.create_sheet("Reajuste Ecuador")
         wr.sheet_view.showGridLines = False
         wr.append(["REAJUSTE CONTRACTUAL — ECUADOR"])
