@@ -828,7 +828,13 @@ class _ValorizacionesPanel(QWidget):
             tooltip += "\n" + tr("Cálculo provisional. Revisar cronograma, ámbito y publicación definitiva de índices.")
             self.lbl_resumen.setToolTip(tooltip)
         else:
-            self.lbl_resumen.setToolTip(reajuste.get('motivo', '') or '')
+            mensaje = reajuste.get('motivo', '') or ''
+            if reajuste.get('snapshot'):
+                mensaje += "\n" + tr("Snapshot congelado: {fecha}").format(
+                    fecha=reajuste.get('snapshot_fecha', '—'))
+                mensaje += "\n" + tr("Huella SHA-256: {hash}").format(
+                    hash=reajuste.get('snapshot_hash', '—'))
+            self.lbl_resumen.setToolTip(mensaje)
         self.lbl_resumen.setText(texto)
         self._sync_botones(resumen.get('estado'))
 
