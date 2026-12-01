@@ -419,7 +419,8 @@ class Editor:
         raise NotImplementedError
 
     def reemplazar_apu(self, partida_id: int, rendimiento: float,
-                       recursos: Sequence[RecursoAPU]) -> None:
+                       recursos: Sequence[RecursoAPU], *,
+                       ajustes: Mapping[str, Any] | None = None) -> None:
         """Reemplaza el análisis de una partida en una transacción deshacible.
         Conserva el precio único por recurso dentro del proyecto. (API 4)"""
         raise NotImplementedError
