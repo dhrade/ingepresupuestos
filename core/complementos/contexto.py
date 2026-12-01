@@ -279,7 +279,7 @@ class _Editor(api.Editor):
                         sub_presupuesto_id, precios)
         return [x['item_id'] for x in r['added']]
 
-    def reemplazar_apu(self, partida_id, rendimiento, recursos):
+    def reemplazar_apu(self, partida_id, rendimiento, recursos, *, ajustes=None):
         """Reemplaza el análisis completo en una sola transacción."""
         self._propia(partida_id)
         from ingepresupuestos.api import RecursoAPU
@@ -290,6 +290,7 @@ class _Editor(api.Editor):
         rend = _numero(rendimiento, "rendimiento")
         if rend <= 0:
             raise api.ErrorComplemento("el rendimiento debe ser mayor que cero")
+        nuevos_ajustes = None if ajustes is None else _ajustes_ok(ajustes)
         vistos = set()
         for n, r in enumerate(filas, 1):
             if not isinstance(r, RecursoAPU):
@@ -355,6 +356,8 @@ class _Editor(api.Editor):
                     conn.execute("UPDATE acu_items SET precio=? WHERE id=?",
                                  (float(r.precio), rid))
             partidas_ops._recalcular_pu(conn, partida_id)
+            if nuevos_ajustes is not None:
+                _escribir_ajustes(conn, self._pid, self._ops._complemento, nuevos_ajustes)
 
         self._hacer(self._ops._escribir, '', self._pid, 'presupuesto', cambio)
     def fijar_metrado(self, partida_id, cantidad, *, reemplazar_planilla=False):
