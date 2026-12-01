@@ -5,26 +5,13 @@
   "version": "1.0.0",
   "autor": "IngePresupuestos — adaptación comunitaria Ecuador",
   "licencia": "GPL-3.0-or-later",
-  "descripcion": "Complemento de adaptación para presupuestos y obras públicas y privadas en Ecuador. Añade el perfil Ecuador, vocabulario APU, declaración del índice IPCO del INEC para importar series oficiales y un reporte APU que muestra rendimientos y consumo diario de recursos. No incorpora precios, salarios, rendimientos ni índices oficiales inventados: se alimenta con datos del proyecto y fuentes que indique el usuario.",
+  "descripcion": "Complemento APU para Ecuador: ficha de parámetros de referencia guardada por proyecto, trazabilidad de salarios y rendimientos, reporte de recursos y validaciones. Utiliza el perfil Ecuador que ya incorpora el núcleo del programa y deja vacíos los datos oficiales IPCO para que se importen desde fuentes del INEC verificadas. No inventa valores oficiales.",
   "api_version": 2,
   "codigo": "complemento.py",
   "categorias": [
     "paises",
     "reportes",
     "revision"
-  ],
-  "paises": [
-    {
-      "iso": "EC",
-      "nombre": "Ecuador",
-      "moneda": "Dólares",
-      "identificacion": "RUC",
-      "impuesto": {
-        "nombre": "IVA",
-        "pct": 15
-      },
-      "centro": [-0.1807, -78.4678]
-    }
   ],
   "vocabulario": [
     {
