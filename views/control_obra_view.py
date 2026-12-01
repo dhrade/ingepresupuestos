@@ -808,11 +808,20 @@ class _ValorizacionesPanel(QWidget):
             texto += tr("    ·    Reajuste provisional: {valor}").format(
                 valor=fmt_num(reajuste.get('reajuste', 0), moneda))
             detalle = reajuste.get('detalle') or []
-            self.lbl_resumen.setToolTip(
-                tr("Factor K: {k} | Período: {periodo} | Fecha base: {base} | "
-                   "Componentes: {n}. Revisar cronograma y publicación definitiva de índices.").format(
-                    k=reajuste.get('k', '—'), periodo=reajuste.get('periodo', '—'),
-                    base=reajuste.get('fecha_base', '—'), n=len(detalle)))
+            lineas_detalle = [
+                "{codigo}: p={coef} · base={base} · período={periodo} · fuente={fuente}".format(
+                    codigo=x.get('codigo', '—'), coef=x.get('coeficiente', '—'),
+                    base=x.get('base', '—'), periodo=x.get('periodo', '—'),
+                    fuente=x.get('fuente', '—'))
+                for x in detalle
+            ]
+            tooltip = tr("Factor K: {k} | Período: {periodo} | Fecha base: {base}.").format(
+                k=reajuste.get('k', '—'), periodo=reajuste.get('periodo', '—'),
+                base=reajuste.get('fecha_base', '—'))
+            if lineas_detalle:
+                tooltip += "\\n" + "\\n".join(lineas_detalle)
+            tooltip += "\\n" + tr("Cálculo provisional. Revisar cronograma, ámbito y publicación definitiva de índices.")
+            self.lbl_resumen.setToolTip(tooltip)
         else:
             self.lbl_resumen.setToolTip(reajuste.get('motivo', '') or '')
         self.lbl_resumen.setText(texto)
