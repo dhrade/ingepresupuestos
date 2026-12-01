@@ -346,7 +346,7 @@ def incorporar_mano_obra_apu_ecuador(ctx):
         f"Partida: {partida.item} — {partida.descripcion}",
         f"Fecha de costos: {p.fecha_costos}",
         f"Rendimiento: {rendimiento:g} unidades/jornada",
-        f"Jornada: {p.jornada:g} horas",
+        f"Jornada: {jornada:g} horas",
         "",
         "Líneas laborales que se incorporarán:",
     ]
@@ -369,7 +369,7 @@ def incorporar_mano_obra_apu_ecuador(ctx):
             contribuciones_adicionales_pct=modulo.PARAMETROS_2026["contribuciones_adicionales_pct"],
             fondo_reserva=antiguedad,
             fondo_reserva_pct=modulo.PARAMETROS_2026["fondo_reserva_pct"],
-            jornada_horas=p.jornada,
+            jornada_horas=jornada,
             dias_productivos_anuales=modulo.PARAMETROS_2026["dias_productivos_anuales"],
         )
         recurso = modulo.recurso_apu(trabajador, calculo, cuadrilla)
@@ -382,7 +382,7 @@ def incorporar_mano_obra_apu_ecuador(ctx):
             "recurso": {
                 "codigo": recurso.codigo, "unidad": recurso.unidad,
                 "precio_hora": recurso.precio,
-                "cantidad_derivada": cuadrilla / rendimiento * p.jornada,
+                "cantidad_derivada": cuadrilla / rendimiento * jornada,
             },
         })
         resumen.append(
@@ -414,7 +414,7 @@ def incorporar_mano_obra_apu_ecuador(ctx):
         historico = {}
     historico[str(partida.id)] = {
         "fecha_costos": p.fecha_costos,
-        "jornada_horas": p.jornada,
+        "jornada_horas": jornada,
         "rendimiento": rendimiento,
         "parametros": dict(modulo.PARAMETROS_2026),
         "lineas": filas_snapshot,
