@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import math
-import re
 from typing import Any
 
 from ingepresupuestos import api
@@ -49,7 +48,7 @@ def _numero(valor: Any, campo: str, minimo: float = 0.0,
 def validar_componente(fila: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(fila, dict):
         raise api.ErrorComplemento("Cada componente del rubro debe ser un objeto.")
-    tipo = _texto(fila.get("tipo"), 2, "tipo").upper()
+    tipo = _texto(fila.get("tipo"), 3, "tipo").upper()
     if tipo not in TIPOS_RECURSO:
         raise api.ErrorComplemento("Tipo de componente no válido; usa MAT, MO, EQ o SC.")
     clasificacion = _texto(fila.get("clasificacion"), 20, "clasificación").lower()
@@ -101,7 +100,6 @@ def validar_rubro(fila: dict[str, Any]) -> dict[str, Any]:
         "jornada_horas": _numero(fila.get("jornada_horas", 8), "jornada", 1, 24),
         "fuente": _texto(fila.get("fuente"), 500, "fuente del rendimiento"),
         "vigencia": _texto(fila.get("vigencia"), 40, "vigencia del rendimiento"),
-        "clasificacion": _texto(fila.get("clasificacion"), 20, "clasificación").lower(),
         "componentes": salida,
     } | _validar_clasificacion(fila.get("clasificacion"))
 
