@@ -482,6 +482,8 @@ def test_aplicar_catalogo_apu_cancelado_no_modifica_precios():
 def test_api5_expone_operaciones_transaccionales_de_apu_y_pie():
     assert api.API_VERSION == 5
     assert hasattr(api.Editor, "reemplazar_apu")
+    assert hasattr(api.Editor, "reemplazar_pie")
+    assert api.RubroPie("GG", "Gastos generales", "pct_cd", 8).pct == 8
     recurso = api.RecursoAPU(
         codigo="EC-MAT-TEST", descripcion="Cemento", tipo="MAT",
         unidad="saco", precio=8.5, cantidad=2.0, cuadrilla=0.0,
