@@ -480,9 +480,15 @@ año con el mismo empleador. Guarda un snapshot de la categoría y parámetros
 utilizados.
 
 Parámetros incorporados para 2026: SBU USD 482 (Acuerdo Ministerial
-MDT-2025-195) y aporte patronal IESS 11,15% (IESS). El fondo de reserva se
-modela al 8,33% desde que corresponde por antigüedad. El décimo cuarto usa el
-SBU, no el salario sectorial. Las horas suplementarias y extraordinarias se
+MDT-2025-195), aporte patronal IESS 11,15% (IESS) y contribución adicional de
+planillas 1% separada del IESS (Disposición General Décima Primera del Código
+Orgánico Monetario y Financiero). El fondo de reserva se modela al 8,33% desde
+que corresponde por antigüedad. El décimo cuarto usa el SBU, no el salario
+sectorial. El costo horario anual utiliza 234 días productivos × horas diarias,
+como referencia de la tabla CAMICON 2026; conserva este divisor en el snapshot.
+La provisión vacacional se presenta por separado y no se suma de nuevo al costo
+anual porque la remuneración anual ya incorpora el pago de los períodos de
+vacaciones y el divisor usa días productivos. Las horas suplementarias y extraordinarias se
 muestran como referencia matemática; deben revisarse las condiciones legales,
 horarios y autorizaciones aplicables.
 
