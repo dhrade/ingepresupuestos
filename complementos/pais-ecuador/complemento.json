@@ -6,7 +6,7 @@
   "autor": "IngePresupuestos — adaptación comunitaria Ecuador",
   "licencia": "GPL-3.0-or-later",
   "descripcion": "Complemento integral Ecuador con base de datos local persistente, catálogos APU, importación CSV con trazabilidad de fuente y vigencia, ficha de parámetros y reportes. La base inicial no inventa salarios, precios, rendimientos ni series oficiales; los datos importados permanecen al actualizar el complemento.",
-  "api_version": 3,
+  "api_version": 4,
   "codigo": "complemento.py",
   "categorias": [
     "paises",
