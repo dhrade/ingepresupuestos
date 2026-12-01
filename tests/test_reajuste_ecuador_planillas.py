@@ -273,6 +273,7 @@ def test_snapshot_alterado_no_se_recalcula_silenciosamente(monkeypatch, tmp_path
         "INSERT INTO valorizacion_reajuste_snapshot "
         "(valorizacion_id, proyecto_id, periodo, snapshot_json, sha256) "
         "VALUES (10, 1, '2026-02', '{\"resultado\":{}}', 'huella-incorrecta')")
+    conn.execute("UPDATE valorizaciones SET estado='cerrada' WHERE id=10")
     conn.commit()
     conn.close()
 
