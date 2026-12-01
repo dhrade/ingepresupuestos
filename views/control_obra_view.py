@@ -804,7 +804,7 @@ class _ValorizacionesPanel(QWidget):
             pct=pct, acumulado=fmt_num(resumen.get('acu_val', 0), moneda),
             saldo=fmt_num(resumen.get('sal_val', 0), moneda))
         reajuste = resumen.get('reajuste') or {}
-        if reajuste.get('aplica') and reajuste.get('reajuste') is not None:
+        if reajuste.get('aplica') and reajuste.get('estado') == 'provisional' and reajuste.get('reajuste') is not None:
             texto += tr("    ·    Reajuste provisional: {valor}").format(
                 valor=fmt_num(reajuste.get('reajuste', 0), moneda))
             detalle = reajuste.get('detalle') or []
