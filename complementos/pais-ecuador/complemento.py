@@ -94,7 +94,7 @@ def gestionar_biblioteca_rubros(ctx):
     """Consulta, importa y conserva la biblioteca compuesta en datos privados."""
     modulo = _modulo_biblioteca(ctx)
     actual = _biblioteca_actual(ctx, modulo)
-    ruta = ctx.pedir_archivo((".json",))
+    ruta = ctx.pedir_archivo(("json",))
     if ruta is None:
         ctx.avisar(
             f"Biblioteca Ecuador: {len(actual['rubros'])} rubros guardados. "
