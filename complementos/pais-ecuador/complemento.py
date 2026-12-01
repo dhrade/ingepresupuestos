@@ -215,6 +215,18 @@ def aplicar_rubro_biblioteca(ctx):
 
 def registrar(app):
     app.accion(
+        "gestionar-biblioteca-rubros-ecuador",
+        "Importar / consultar biblioteca de rubros APU Ecuador…",
+        gestionar_biblioteca_rubros,
+        ayuda="Importa archivos JSON de rubros compuestos y conserva la biblioteca en el almacenamiento privado del complemento.",
+    )
+    app.accion(
+        "aplicar-rubro-biblioteca-ecuador",
+        "Aplicar rubro completo de la biblioteca al APU…",
+        aplicar_rubro_biblioteca,
+        ayuda="Selecciona un rubro y una partida; reemplaza el APU tras mostrar todos los componentes y conservar un snapshot.",
+    )
+    app.accion(
         "gestionar-base-ecuador",
         "Consultar / importar base de datos Ecuador…",
         gestionar_base_ecuador,
