@@ -10,6 +10,8 @@ def _db_con_ajustes(monkeypatch, ajustes):
     conn.row_factory = sqlite3.Row
     conn.execute("CREATE TABLE proyectos (id INTEGER PRIMARY KEY, complementos_ajustes TEXT)")
     conn.execute("INSERT INTO proyectos VALUES (1, ?)", (json.dumps({"pais-ecuador": ajustes}),))
+    import core.database as database
+    monkeypatch.setattr(database, "get_db", lambda: conn)
     monkeypatch.setattr(valorizacion, "get_db", lambda: conn)
     return conn
 
