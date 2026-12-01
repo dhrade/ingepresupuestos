@@ -283,13 +283,27 @@ def incorporar_mano_obra_apu_ecuador(ctx):
     }
     opciones_partidas = tuple(f"{x.id} — {x.item} — {x.descripcion}" for x in partidas)
     por_partida = {f"{x.id} — {x.item} — {x.descripcion}": x for x in partidas}
+    seleccion = ctx.pedir_datos(
+        "Seleccionar partida para mano de obra Ecuador",
+        [api.Dato("partida", "Partida del presupuesto", "opcion",
+                  valor=opciones_partidas[0], opciones=opciones_partidas)],
+        texto="Primero selecciona la partida. Después se abrirá el formulario con su rendimiento actual para evitar aplicar por error el rendimiento de otra partida."
+    )
+    if seleccion is None:
+        return
+    partida = por_partida.get(seleccion.get("partida"))
+    if partida is None:
+        raise api.ErrorComplemento("La partida seleccionada ya no está disponible.")
+    if any(i.es_subpartida or i.es_porcentaje for i in partida.acu):
+        raise api.ErrorComplemento(
+            "La partida contiene subpartidas o recursos porcentuales. No se modificó para evitar pérdidas."
+        )
+    jornada = modulo._num(p.jornada, "jornada del proyecto", 1, 24)
     respuesta = ctx.pedir_datos(
-        "Incorporar mano de obra ecuatoriana al APU",
+        "Definir cuadrillas de mano de obra Ecuador",
         [
-            api.Dato("partida", "Partida del presupuesto", "opcion",
-                     valor=opciones_partidas[0], opciones=opciones_partidas),
-            api.Dato("rendimiento", "Rendimiento (unidades de partida por jornada)", "numero",
-                     valor=max(partidas[0].rendimiento, 0.0001),
+            api.Dato("rendimiento", "Rendimiento (unidades de partida por jornada)",
+                     "numero", valor=max(partida.rendimiento, 0.0001),
                      minimo=0.0001, maximo=1_000_000, decimales=4),
             api.Dato("lineas", "Cuadrillas de mano de obra", "tabla", valor=[],
                      columnas=[
@@ -302,23 +316,16 @@ def incorporar_mano_obra_apu_ecuador(ctx):
                      ]),
         ],
         texto=(
-            f"Fecha de costos: {p.fecha_costos}. Jornada del proyecto: {p.jornada:g} horas. "
+            f"Partida seleccionada: {partida.item} — {partida.descripcion}. "
+            f"Fecha de costos: {p.fecha_costos}. Jornada del proyecto: {jornada:g} horas. "
             "Solo se muestran categorías cuya vigencia incluye esa fecha. "
             "El costo por hora se convierte en un recurso MO de unidad hh; el núcleo "
-            "calcula automáticamente las horas por unidad mediante cuadrilla ÷ rendimiento × jornada. "
-            "Se reemplazarán las líneas MO existentes, pero se conservarán materiales, equipos y subcontratos. "
-            "No se permite continuar si existen subpartidas o recursos porcentuales."
+            "calcula las horas por unidad mediante cuadrilla ÷ rendimiento × jornada. "
+            "Se reemplazarán las líneas MO existentes, pero se conservarán materiales, equipos y subcontratos."
         ),
     )
     if respuesta is None:
         return
-    partida = por_partida.get(respuesta.get("partida"))
-    if partida is None:
-        raise api.ErrorComplemento("La partida seleccionada ya no está disponible.")
-    if any(i.es_subpartida or i.es_porcentaje for i in partida.acu):
-        raise api.ErrorComplemento(
-            "La partida contiene subpartidas o recursos porcentuales. No se modificó para evitar pérdidas."
-        )
     rendimiento = modulo._num(respuesta.get("rendimiento"), "rendimiento", 0.0001, 1_000_000)
     lineas = respuesta.get("lineas") or []
     if not isinstance(lineas, list) or not lineas:
