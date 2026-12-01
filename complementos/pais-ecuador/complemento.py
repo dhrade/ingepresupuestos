@@ -562,8 +562,8 @@ def _base_ecuador(ctx):
         raise api.ErrorComplemento(
             "La base de datos Ecuador está dañada; conserva una copia antes de reemplazarla."
         ) from None
-    if not isinstance(base, dict) or base.get("pais_iso") != "EC" \\
-            or not isinstance(base.get("datos"), dict):
+    if (not isinstance(base, dict) or base.get("pais_iso") != "EC"
+            or not isinstance(base.get("datos"), dict)):
         raise api.ErrorComplemento("La estructura de la base de datos Ecuador no es compatible.")
     for categoria in _CATEGORIAS_BASE:
         if not isinstance(base["datos"].get(categoria), list):
