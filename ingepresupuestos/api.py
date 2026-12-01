@@ -441,7 +441,7 @@ class Editor:
         Conserva el precio único por recurso dentro del proyecto. (API 4)"""
         raise NotImplementedError
 
-    def reemplazar_pie(self, rubros: Sequence[RubroPie]) -> None:
+    def reemplazar_pie(self, rubros: Sequence[RubroPie], *, ajustes: Mapping[str, Any] | None = None) -> None:
         """Reemplaza las líneas del Pie en una transacción deshacible. (API 5)
         No borra los detalles de gastos generales; las líneas rubro conservan
         sus importes por código cuando se vuelven a utilizar.
