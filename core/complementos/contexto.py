@@ -620,6 +620,69 @@ class ContextoReal(api.Contexto):
         except ErrorMCP as e:
             raise api.ErrorComplemento(str(e)) from None
 
+    def expediente_contractual_ecuador(self, accion, datos=None):
+        """Acceso acotado al expediente Ecuador, validado dentro del proyecto."""
+        datos = dict(datos or {})
+        permitidas = {
+            "listar", "cronograma", "fechas_partida", "reprogramacion",
+            "eventos_planilla", "criterio_reajuste", "partida", "planilla",
+        }
+        if accion not in permitidas:
+            raise api.ErrorComplemento("Operación de expediente Ecuador no reconocida.")
+        from core.database import get_db
+        from core import ecuador_cronograma_contractual as ec
+        if accion in ("listar", "partida", "planilla"):
+            conn = get_db()
+            try:
+                try:
+                    self.operaciones._proyecto(conn, self._pid)
+                except ErrorMCP as exc:
+                    raise api.ErrorComplemento(str(exc)) from None
+                if accion == "listar":
+                    partidas = [dict(x) for x in conn.execute(
+                        "SELECT id,item,descripcion FROM partidas WHERE proyecto_id=? "
+                        "AND COALESCE(es_titulo,0)=0 AND COALESCE(es_subanalisis,0)=0 "
+                        "ORDER BY item,id", (self._pid,))]
+                    planillas = [dict(x) for x in conn.execute(
+                        "SELECT id,periodo_desde,periodo_hasta,estado FROM valorizaciones "
+                        "WHERE proyecto_id=? ORDER BY id DESC", (self._pid,))]
+                    return {"partidas": partidas, "planillas": planillas}
+                if accion == "partida":
+                    return ec.expediente_partida(
+                        conn, self._pid, int(datos["partida_id"]),
+                        int(datos["valorizacion_id"]) if datos.get("valorizacion_id") else None)
+                return ec.expediente_planilla(
+                    conn, int(datos["valorizacion_id"]), self._pid)
+            except (KeyError, TypeError, ValueError, ec.ErrorContratoEcuador) as exc:
+                raise api.ErrorComplemento(str(exc)) from None
+            finally:
+                conn.close()
+
+        def cambio(conn, proy):
+            ec.asegurar_esquema(conn)
+            valores = dict(datos)
+            try:
+                if accion == "cronograma":
+                    ec.guardar_cronograma_contractual(conn, self._pid, **valores)
+                elif accion == "fechas_partida":
+                    ec.guardar_fechas_partida(conn, self._pid, **valores)
+                elif accion == "reprogramacion":
+                    return ec.registrar_reprogramacion(conn, self._pid, **valores)
+                elif accion == "eventos_planilla":
+                    val_id = valores.pop("valorizacion_id")
+                    ec.guardar_eventos_planilla(conn, val_id, self._pid, **valores)
+                elif accion == "criterio_reajuste":
+                    val_id = valores.pop("valorizacion_id")
+                    ec.guardar_criterio_reajuste_partida(
+                        conn, val_id, self._pid, **valores)
+            except (KeyError, TypeError, ValueError, ec.ErrorContratoEcuador) as exc:
+                raise ErrorMCP(str(exc)) from None
+        try:
+            return self.operaciones._escribir(
+                "expediente-contractual-ecuador", self._pid, "presupuesto", cambio)
+        except ErrorMCP as exc:
+            raise api.ErrorComplemento(str(exc)) from None
+
     def pedir_archivo(self, extensiones=()):
         return self._ui.pedir_archivo(tuple(extensiones))
 
