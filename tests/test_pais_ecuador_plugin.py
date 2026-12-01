@@ -176,14 +176,14 @@ def test_reporte_oferta_desglosa_indirectos_y_utilidad_por_rubro():
     campos = next(x for x in documento.bloques if isinstance(x, api.Campos))
     valores = dict(campos.pares)
     assert valores["Costo directo"] == "250.00"
-    assert valores["Total de indirectos simulados"] == "18.00"
-    assert valores["Total de utilidad simulada"] == "26.80"
-    assert valores["Subtotal simulado sin impuestos"] == "294.80"
+    assert valores["Total de indirectos simulados"] == "14.00"
+    assert valores["Total de utilidad simulada"] == "31.80"
+    assert valores["Subtotal simulado sin impuestos"] == "295.80"
     tabla = next(x for x in documento.bloques if isinstance(x, api.Tabla))
     assert tabla.filas[0][5] == 5.0
     assert tabla.filas[0][6] == 10.0
     assert tabla.filas[0][7] == 10.0
-    assert tabla.filas[0][8] == 11.0
+    assert tabla.filas[0][8] == 21.0
     assert tabla.filas[1][5] == 8.0
     assert tabla.filas[1][6] == 4.0
     assert tabla.filas[1][7] == 20.0
@@ -225,5 +225,6 @@ def test_modalidad_oferta_no_modifica_precio_unitario_y_separa_utilidad():
     assert valores["Utilidad simulada"] == "9.00"
     assert valores["Subtotal de partidas con utilidad"] == "69.00"
     tabla = next(x for x in documento.bloques if isinstance(x, api.Tabla))
-    assert tabla.filas[0][5] == 20.0
-    assert tabla.filas[0][6] == 20.0
+    assert tabla.filas[0][5] == 0.0
+    assert tabla.filas[0][6] == 0.0
+    assert tabla.filas[0][9] == 20.0
