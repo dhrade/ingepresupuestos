@@ -485,6 +485,7 @@ def test_api6_conserva_operaciones_transaccionales_de_apu_pie_y_expediente():
     assert api.API_VERSION == 6
     assert hasattr(api.Editor, "reemplazar_apu")
     assert hasattr(api.Editor, "reemplazar_pie")
+    assert hasattr(api.Contexto, "expediente_contractual_ecuador")
     assert api.RubroPie("GG", "Gastos generales", "pct_cd", 8).pct == 8
     recurso = api.RecursoAPU(
         codigo="EC-MAT-TEST", descripcion="Cemento", tipo="MAT",
