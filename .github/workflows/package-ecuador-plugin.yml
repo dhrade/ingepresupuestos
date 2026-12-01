@@ -6,6 +6,7 @@ on:
     paths:
       - "complementos/pais-ecuador/**"
       - "tests/test_pais_ecuador_plugin.py"
+      - "tests/test_biblioteca_rubros_ecuador.py"
       - ".github/workflows/package-ecuador-plugin.yml"
       - "core/complementos/**"
       - "ingepresupuestos/api.py"
@@ -40,10 +41,10 @@ jobs:
           python -m pip install pytest werkzeug
 
       - name: Comprobar sintaxis de API, motor y complemento
-        run: python -m compileall -q ingepresupuestos/api.py core/complementos/contexto.py complementos/pais-ecuador/complemento.py
+        run: python -m compileall -q ingepresupuestos/api.py core/complementos/contexto.py complementos/pais-ecuador/complemento.py complementos/pais-ecuador/biblioteca_rubros.py
 
       - name: Validar manifiesto y pruebas del complemento
-        run: python -m pytest -q --noconftest tests/test_pais_ecuador_plugin.py
+        run: python -m pytest -q --noconftest tests/test_pais_ecuador_plugin.py tests/test_biblioteca_rubros_ecuador.py
 
       - name: Crear ZIP mediante el empaquetador oficial
         run: |
