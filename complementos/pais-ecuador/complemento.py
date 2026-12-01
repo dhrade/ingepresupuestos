@@ -505,6 +505,73 @@ def calcular_mano_obra_ecuador(ctx):
     )
 
 
+
+def aplicar_comercial_al_pie(ctx):
+    """Lleva indirectos/utilidad al Pie real del presupuesto, sin duplicar."""
+    p = ctx.presupuesto
+    v = _politica_comercial(ctx.ajustes)
+    if v["modo"] != "oferta":
+        raise api.ErrorComplemento(
+            "Para aplicar los porcentajes al Pie, selecciona primero el modo «oferta» "
+            "en la configuración comercial. El modo APU permanece como simulación."
+        )
+    if v["partidas"]:
+        raise api.ErrorComplemento(
+            "Hay porcentajes particulares por partida. El Pie general no puede "
+            "representar esos valores distintos; conserva la simulación por rubro "
+            "y no los apliques como porcentaje global."
+        )
+    categorias = [
+        (clave, titulo, v["categorias"][clave])
+        for clave, titulo in _CATEGORIAS_INDIRECTOS
+        if v["categorias"][clave] > 0
+    ]
+    suma_cat = sum(x[2] for x in categorias)
+    if not categorias and v["indirectos_general_pct"] > 0:
+        categorias = [("indirectos_general_pct", "Gastos indirectos", v["indirectos_general_pct"])]
+    elif categorias and abs(suma_cat - v["indirectos_general_pct"]) > 0.01:
+        raise api.ErrorComplemento(
+            "El porcentaje general de indirectos no coincide con la suma del "
+            "desglose por categorías. Ajusta los valores para evitar diferencias."
+        )
+    iva = next((x.pct for x in p.pie if x.es_impuesto), 0.0)
+    lineas = []
+    for clave, nombre, pct in categorias:
+        codigo = "EC_" + clave.upper()
+        lineas.append(api.RubroPie(codigo, nombre, "pct_cd", pct, True, True))
+    if v["utilidad_general_pct"] > 0:
+        lineas.append(api.RubroPie("UTIL", "Utilidad", "pct_cd",
+                                   v["utilidad_general_pct"], True, True))
+    lineas.append(api.RubroPie("SUB", "Subtotal", "subtotal", 0, True, False))
+    if iva > 0:
+        lineas.append(api.RubroPie("IGV", "IVA", "pct_sub", iva, True, True))
+    resumen = [
+        "Se reemplazarán las líneas actuales del Pie por esta estructura:",
+        *[f"{x.nombre}: {x.pct:g}%" if x.tipo != "subtotal" else x.nombre for x in lineas],
+        "",
+        "Los porcentajes se aplican al costo directo; la utilidad se calcula "
+        "como porcentaje del costo directo (el Pie del núcleo). El IVA se "
+        "aplica al subtotal. Los detalles de gastos generales existentes se "
+        "conservan en la base, pero ya no aparecerán si sus códigos no están "
+        "en las líneas nuevas.",
+        "",
+        "Esta operación sustituye las líneas actuales del Pie. No cambia los "
+        "precios unitarios ni los APU. Los porcentajes personalizados por "
+        "partida no se pueden convertir a un Pie global."
+    ]
+    if not ctx.preguntar("\n".join(resumen) + "\n\n¿Aplicar esta estructura al presupuesto?"):
+        ctx.avisar("No se modificó el Pie del presupuesto.")
+        return
+    nuevos = dict(ctx.ajustes)
+    nuevos["pie_ecuador_aplicado"] = "1"
+    nuevos["pie_ecuador_version"] = "EC-PIE-1"
+    ctx.editar.reemplazar_pie(lineas, ajustes=nuevos)
+    ctx.avisar(
+        "El Pie del presupuesto se actualizó mediante una transacción deshacible. "
+        "Revisa el resumen y los reportes antes de presentar la oferta."
+    )
+
+
 def registrar(app):
     app.accion(
         "gestionar-catalogo-mano-obra-ecuador",
@@ -553,6 +620,12 @@ def registrar(app):
         "Armar / reemplazar APU desde el catálogo Ecuador…",
         armar_apu_ecuador,
         ayuda="Incorpora materiales y equipos documentados, conserva la mano de obra y otros recursos existentes, y guarda fuente y vigencia del catálogo.",
+    )
+    app.accion(
+        "aplicar-comercial-al-pie-ecuador",
+        "Aplicar indirectos y utilidad al Pie del presupuesto…",
+        aplicar_comercial_al_pie,
+        ayuda="Traslada porcentajes generales de oferta al Pie real, sustituyendo las líneas actuales tras confirmación; no modifica los APU.",
     )
     app.accion(
         "configurar-comercial",
