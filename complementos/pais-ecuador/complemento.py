@@ -106,7 +106,7 @@ def gestionar_biblioteca_rubros(ctx):
             contenido = archivo.read(modulo.MAX_JSON + 1)
     except OSError as exc:
         raise api.ErrorComplemento(f"No se pudo leer el archivo seleccionado: {exc}") from None
-    importada = modulo.leer_json(contenido.decode("utf-8-sig") if len(contenido) <= modulo.MAX_JSON else contenido)
+    importada = modulo.leer_json(contenido)
     combinada = modulo.combinar_biblioteca(actual, importada)
     nuevos = len(combinada["rubros"]) - len(actual["rubros"])
     if not ctx.preguntar(
