@@ -425,3 +425,38 @@ def test_solo_se_decodifica_lo_que_se_pinta(fuente, monkeypatch):
     QApplication.processEvents()
     assert len(cd._IMAGENES) == 1
     g.hide()
+
+
+
+def test_ecuador_se_instala_y_activa_desde_el_gestor_visual(admin, monkeypatch):
+    """Recorre el diálogo real con el paquete Ecuador y registra sus acciones."""
+    ecuador = RAIZ / 'complementos' / 'pais-ecuador'
+    monkeypatch.setattr(gestor, 'incluidos', lambda: [ecuador])
+    monkeypatch.setattr(
+        cd.ConsentimientoDialog, 'exec', lambda self: QDialog.Accepted,
+    )
+
+    dlg = cd.ComplementosDialog()
+    assert 'pais-ecuador' in dlg.explorar.tarjetas
+    _pulsar(dlg, 'pais-ecuador', 'instalar')
+
+    instalado = gestor.uno('pais-ecuador')
+    assert instalado is not None
+    assert instalado.estado == 'apagado'
+    assert not cargador.cargados()
+
+    _pulsar(dlg, 'pais-ecuador', 'activar')
+    instalado = gestor.uno('pais-ecuador')
+    assert instalado.activo
+    cargado = next(x for x in cargador.cargados() if x.id == 'pais-ecuador')
+    registros = {(x.clase, x.clave) for x in cargado.registros}
+    assert ('accion', 'gestionar-expediente-contractual-ecuador') in registros
+    assert ('accion', 'armar-apu-ecuador') in registros
+    assert ('accion', 'incorporar-mano-obra-apu-ecuador') in registros
+    assert ('accion', 'gestionar-reajuste-precios-ecuador') in registros
+    assert ('reporte', 'apu-ecuador') in registros
+    assert ('reporte', 'simulacion-oferta-ecuador') in registros
+
+    _pulsar(dlg, 'pais-ecuador', 'desactivar')
+    assert not gestor.uno('pais-ecuador').activo
+    assert not any(x.id == 'pais-ecuador' for x in cargador.cargados())
