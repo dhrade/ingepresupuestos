@@ -280,14 +280,20 @@ def _reajuste_ecuador_del_periodo(proyecto_id: int, periodo: str, monto: float):
     """
     import json
     import re
+    import sqlite3
     from pathlib import Path
     from core.database import get_db
 
     conn = get_db()
     try:
-        fila = conn.execute(
-            "SELECT complementos_ajustes FROM proyectos WHERE id=?", (proyecto_id,)
-        ).fetchone()
+        try:
+            fila = conn.execute(
+                "SELECT complementos_ajustes FROM proyectos WHERE id=?", (proyecto_id,)
+            ).fetchone()
+        except sqlite3.Error:
+            # Bases antiguas sin almacenamiento de complementos siguen usando
+            # el motor que ya tenían; la integración Ecuador no debe romperlas.
+            return None
     finally:
         conn.close()
     try:
