@@ -187,7 +187,7 @@ def test_snapshot_congela_formula_indices_y_calculo(monkeypatch, tmp_path):
 
     resultado = valorizacion._reajuste_ecuador_del_periodo(1, "2026-02-28", 1000)
     assert resultado["aplica"] is True
-    assert valorizacion._guardar_snapshot_reajuste(10, {"reajuste": resultado}) is True
+    assert valorizacion._guardar_snapshot_reajuste(10, {"reajuste": resultado}, cerrar=True) is True
 
     indices_nuevos = _indices()
     for indice in indices_nuevos["indices"]:
