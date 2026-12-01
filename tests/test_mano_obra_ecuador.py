@@ -30,7 +30,7 @@ def test_costo_horario_coincide_con_tabla_camicon_2026_con_fondo_reserva():
 def test_incluye_fondo_reserva_solo_si_corresponde():
     sin = laboral.calcular(494.53, fondo_reserva=False)
     con = laboral.calcular(494.53, fondo_reserva=True)
-    assert con["fondo_reserva_mensual"] == pytest.approx(494.53 * .0833 / 12)
+    assert con["fondo_reserva_mensual"] == pytest.approx(494.53 * .0833)
     assert con["costo_laboral_mensual"] > sin["costo_laboral_mensual"]
 
 
