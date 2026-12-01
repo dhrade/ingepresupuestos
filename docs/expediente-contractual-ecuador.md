@@ -48,12 +48,28 @@ principales son:
 - `guardar_criterio_reajuste_partida(...)`
 - `expediente_partida(...)` y `expediente_planilla(...)`
 
-## Pendiente de integración
+## Integración con el cálculo de reajuste por partida
 
-Esta entrega implementa el esquema y las operaciones de persistencia, además
-de sus pruebas unitarias. Todavía no incorpora formularios en la interfaz de
-cronograma/valorizaciones ni conecta el período de índice por partida con el
-motor de cálculo del reajuste. Hasta completar esa interfaz, la clasificación
-y selección del período deben revisarse fuera del cálculo automático. Tampoco
-sustituye la revisión de la normativa, el contrato, las resoluciones y los
-índices oficiales aplicables a cada planilla.
+El motor de valorizaciones consulta los criterios registrados para cada
+partida y planilla. Solo calcula una partida cuando existe un criterio distinto
+de pendiente de revisión, un período de índice aplicado, responsable, fecha de
+revisión y soporte documental. Los valores de período y causa son capturados
+por un usuario; el programa no deduce responsabilidad a partir de fechas ni
+escoge un índice por su cuenta.
+
+Cada partida se calcula con su propio período aplicado y la fórmula contractual
+configurada. Si falta un criterio, soporte, índice o existe ambigüedad, la
+planilla queda con reajuste incompleto y no se presenta una suma parcial como
+total. El detalle identifica partidas calculadas y pendientes.
+
+Al cerrar la planilla, el snapshot incluye fórmula contractual, resultados por
+partida, criterios documentados e índices exactos de todos los períodos
+utilizados. La huella SHA-256 protege el conjunto completo. Los reportes PDF y
+Excel muestran el desglose por partida, período, criterio, causa registrada,
+revisor y valores Po/Pr/reajuste. Reabrir la planilla invalida el snapshot según
+el mecanismo existente.
+
+Este cálculo continúa siendo provisional y requiere revisión del contrato,
+cronograma vigente, documentos de aprobación, normativa aplicable e índices
+oficiales definitivos. No constituye una determinación jurídica automática ni
+sustituye la revisión de fiscalización/administración contractual.
