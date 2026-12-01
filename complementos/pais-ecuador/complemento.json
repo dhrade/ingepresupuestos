@@ -44,6 +44,10 @@
     "en": {
       "nombre": "Ecuador — Construction and Cost Estimates",
       "descripcion": "Ecuador construction and estimating profile with importable APU and labor catalogs, hourly labor cost integration into APU labor lines using crew size and productivity, traceable snapshots, work-item library, overhead and profit simulation."
+    },
+    "pt_BR": {
+      "nombre": "Equador — Construção e Orçamentos",
+      "descripcion": "Perfil de construção e orçamentação do Equador, com catálogos importáveis de APU e mão de obra, integração de custos horários por equipe e produtividade, registros rastreáveis, biblioteca de serviços, simulação de custos indiretos e lucro e reajuste contratual por fórmula polinomial."
     }
   }
 }
