@@ -210,14 +210,18 @@ def recurso_apu(trabajador: dict[str, Any], resultado: dict[str, float],
     n = _num(cuadrilla, "cuadrilla", 0.0001, 1000)
     fecha_codigo = re.sub(r"[^0-9]", "", t["vigencia_desde"])[:8]
     codigo_base = re.sub(r"[^A-Z0-9_-]", "-", t["codigo"].upper()).strip("-_")
-    codigo = f"EC-MO-{codigo_base}-{fecha_codigo}"[:80]
+    precio_hora = _num(resultado["costo_hora_normal"], "costo horario", 0)
+    # El precio integra el código para no reutilizar un precio antiguo del proyecto
+    # cuando se corrige el salario o cambia un parámetro con la misma vigencia.
+    precio_codigo = str(int(round(precio_hora * 10000)))
+    codigo = f"EC-MO-{codigo_base}-{fecha_codigo}-{precio_codigo}"[:80]
     descripcion = f"{t['ocupacion']} — {t['categoria']} (vigencia {t['vigencia_desde']})"
     return api.RecursoAPU(
         codigo=codigo,
         descripcion=descripcion[:300],
         tipo="MO",
         unidad="hh",
-        precio=_num(resultado["costo_hora_normal"], "costo horario", 0),
+        precio=precio_hora,
         cantidad=0.0,
         cuadrilla=n,
     )
