@@ -251,6 +251,181 @@ def gestionar_catalogo_mano_obra(ctx):
     ctx.avisar(f"Catálogo laboral guardado: {len(combinado['trabajadores'])} categorías. Verifica fuente y vigencia antes de ofertar.")
 
 
+
+def incorporar_mano_obra_apu_ecuador(ctx):
+    """Reemplaza solo las líneas MO, preservando materiales/equipos/subcontratos."""
+    p = ctx.presupuesto
+    if p.moneda.nombre != "Dólares":
+        ctx.avisar("El costo laboral se expresa en USD. Cambia primero la moneda del proyecto a Dólares; no se hará conversión automática.")
+        return
+    if not p.fecha_costos:
+        ctx.avisar("El proyecto no tiene fecha de costos. Registra una fecha para comprobar qué tabla salarial está vigente.")
+        return
+    modulo = _modulo_mano_obra(ctx)
+    crudo = ctx.leer_datos("mano_obra_ecuador.json")
+    catalogo = (modulo.validar_catalogo(json.loads(crudo))
+                if crudo else {"pais_iso": "EC", "esquema": 1, "trabajadores": []})
+    vigentes = [t for t in catalogo["trabajadores"]
+                if modulo.vigente_en_fecha(t, p.fecha_costos)]
+    if not vigentes:
+        ctx.avisar(
+            f"No hay categorías laborales vigentes para la fecha de costos {p.fecha_costos}. "
+            "Importa la tabla sectorial que corresponda antes de continuar."
+        )
+        return
+    partidas = p.hojas()
+    if not partidas:
+        ctx.avisar("El presupuesto no tiene partidas.")
+        return
+    por_nombre = {
+        f"{t['codigo']} — {t['ocupacion']} ({t['categoria']}) — {t['remuneracion_mensual']:.2f} USD/mes [{t['clasificacion']}]": t
+        for t in vigentes
+    }
+    opciones_partidas = tuple(f"{x.id} — {x.item} — {x.descripcion}" for x in partidas)
+    por_partida = {f"{x.id} — {x.item} — {x.descripcion}": x for x in partidas}
+    respuesta = ctx.pedir_datos(
+        "Incorporar mano de obra ecuatoriana al APU",
+        [
+            api.Dato("partida", "Partida del presupuesto", "opcion",
+                     valor=opciones_partidas[0], opciones=opciones_partidas),
+            api.Dato("rendimiento", "Rendimiento (unidades de partida por jornada)", "numero",
+                     valor=max(partidas[0].rendimiento, 0.0001),
+                     minimo=0.0001, maximo=1_000_000, decimales=4),
+            api.Dato("lineas", "Cuadrillas de mano de obra", "tabla", valor=[],
+                     columnas=[
+                         api.Dato("trabajador", "Categoría laboral", "opcion",
+                                  opciones=tuple(por_nombre)),
+                         api.Dato("cuadrilla", "Número de trabajadores", "numero",
+                                  valor=1, minimo=0.0001, maximo=1000, decimales=3),
+                         api.Dato("antiguedad", "Más de un año con el empleador", "si_no",
+                                  valor=False),
+                     ]),
+        ],
+        texto=(
+            f"Fecha de costos: {p.fecha_costos}. Jornada del proyecto: {p.jornada:g} horas. "
+            "Solo se muestran categorías cuya vigencia incluye esa fecha. "
+            "El costo por hora se convierte en un recurso MO de unidad hh; el núcleo "
+            "calcula automáticamente las horas por unidad mediante cuadrilla ÷ rendimiento × jornada. "
+            "Se reemplazarán las líneas MO existentes, pero se conservarán materiales, equipos y subcontratos. "
+            "No se permite continuar si existen subpartidas o recursos porcentuales."
+        ),
+    )
+    if respuesta is None:
+        return
+    partida = por_partida.get(respuesta.get("partida"))
+    if partida is None:
+        raise api.ErrorComplemento("La partida seleccionada ya no está disponible.")
+    if any(i.es_subpartida or i.es_porcentaje for i in partida.acu):
+        raise api.ErrorComplemento(
+            "La partida contiene subpartidas o recursos porcentuales. No se modificó para evitar pérdidas."
+        )
+    rendimiento = _numero(respuesta.get("rendimiento"), 0.0001, 1_000_000)
+    lineas = respuesta.get("lineas") or []
+    if not isinstance(lineas, list) or not lineas:
+        ctx.avisar("Añade al menos una categoría laboral y su cuadrilla. No se modificó el APU.")
+        return
+    recursos = []
+    for ins in partida.acu:
+        if ins.tipo == "MO":
+            continue
+        recursos.append(api.RecursoAPU(
+            codigo=ins.codigo, descripcion=ins.descripcion, tipo=ins.tipo,
+            unidad=ins.unidad, precio=ins.precio, cantidad=ins.cantidad,
+            cuadrilla=ins.cuadrilla,
+        ))
+    filas_snapshot = []
+    vistos = set()
+    resumen = [
+        f"Partida: {partida.item} — {partida.descripcion}",
+        f"Fecha de costos: {p.fecha_costos}",
+        f"Rendimiento: {rendimiento:g} unidades/jornada",
+        f"Jornada: {p.jornada:g} horas",
+        "",
+        "Líneas laborales que se incorporarán:",
+    ]
+    for n, fila in enumerate(lineas, 1):
+        if not isinstance(fila, dict):
+            raise api.ErrorComplemento(f"Fila laboral {n}: formato no válido.")
+        trabajador = por_nombre.get(fila.get("trabajador"))
+        if trabajador is None:
+            raise api.ErrorComplemento(f"Fila laboral {n}: categoría no disponible o fuera de vigencia.")
+        codigo = trabajador["codigo"].casefold()
+        if codigo in vistos:
+            raise api.ErrorComplemento(f"La categoría {trabajador['codigo']} está repetida; usa una sola fila con la cuadrilla total.")
+        vistos.add(codigo)
+        cuadrilla = _numero(fila.get("cuadrilla"), 0.0001, 1000)
+        antiguedad = bool(fila.get("antiguedad"))
+        calculo = modulo.calcular(
+            trabajador["remuneracion_mensual"],
+            sbu=modulo.PARAMETROS_2026["sbu"],
+            aporte_patronal_pct=modulo.PARAMETROS_2026["aporte_patronal_iess_pct"],
+            contribuciones_adicionales_pct=modulo.PARAMETROS_2026["contribuciones_adicionales_pct"],
+            fondo_reserva=antiguedad,
+            fondo_reserva_pct=modulo.PARAMETROS_2026["fondo_reserva_pct"],
+            jornada_horas=p.jornada,
+            dias_productivos_anuales=modulo.PARAMETROS_2026["dias_productivos_anuales"],
+        )
+        recurso = modulo.recurso_apu(trabajador, calculo, cuadrilla)
+        recursos.append(recurso)
+        filas_snapshot.append({
+            "trabajador": trabajador,
+            "antiguedad_mayor_un_anio": antiguedad,
+            "cuadrilla": cuadrilla,
+            "calculo": calculo,
+            "recurso": {
+                "codigo": recurso.codigo, "unidad": recurso.unidad,
+                "precio_hora": recurso.precio,
+                "cantidad_derivada": cuadrilla / rendimiento * p.jornada,
+            },
+        })
+        resumen.append(
+            f"- {trabajador['ocupacion']} ({trabajador['categoria']}) × {cuadrilla:g} "
+            f"| USD {recurso.precio:.4f}/hh | {trabajador['clasificacion']} "
+            f"| vigencia {trabajador['vigencia_desde']} a {trabajador['vigencia_hasta'] or 'abierta'} "
+            f"| fuente: {trabajador['fuente']}"
+        )
+    if not recursos:
+        raise api.ErrorComplemento("El APU debe conservar o incorporar al menos un recurso.")
+    if len(recursos) > 500:
+        raise api.ErrorComplemento("El APU superaría el límite de 500 recursos.")
+    resumen.extend([
+        "",
+        f"Líneas no laborales conservadas: {len(recursos) - len(filas_snapshot)}",
+        f"Líneas MO nuevas: {len(filas_snapshot)}",
+        "Las líneas MO anteriores se reemplazarán. Los precios de materiales/equipos/subcontratos se conservan.",
+        "El costo horario incluye las cargas configuradas en el perfil; no es salario neto.",
+    ])
+    if not ctx.preguntar("\\n".join(resumen) + "\\n\\n¿Confirmas actualizar el APU?"):
+        ctx.avisar("No se modificó el APU.")
+        return
+    ajustes = dict(ctx.ajustes)
+    try:
+        historico = json.loads(ajustes.get("snapshots_mano_obra_apu_ec_json", "{}"))
+    except (ValueError, TypeError, RecursionError):
+        historico = {}
+    if not isinstance(historico, dict):
+        historico = {}
+    historico[str(partida.id)] = {
+        "fecha_costos": p.fecha_costos,
+        "jornada_horas": p.jornada,
+        "rendimiento": rendimiento,
+        "parametros": dict(modulo.PARAMETROS_2026),
+        "lineas": filas_snapshot,
+    }
+    ajustes["snapshots_mano_obra_apu_ec_json"] = json.dumps(
+        historico, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    if len(json.dumps(ajustes, ensure_ascii=False).encode("utf-8")) > 58_000:
+        raise api.ErrorComplemento(
+            "El snapshot laboral supera el espacio de ajustes del proyecto. Exporta o depura el historial antes de continuar."
+        )
+    ctx.editar.reemplazar_apu(partida.id, rendimiento, recursos, ajustes=ajustes)
+    ctx.avisar(
+        f"APU actualizado correctamente. Se incorporaron {len(filas_snapshot)} categorías laborales "
+        f"y se conservaron {len(recursos) - len(filas_snapshot)} recursos no laborales. "
+        "El snapshot quedó guardado en el proyecto."
+    )
+
+
 def calcular_mano_obra_ecuador(ctx):
     modulo = _modulo_mano_obra(ctx)
     crudo = ctx.leer_datos("mano_obra_ecuador.json")
@@ -329,6 +504,12 @@ def registrar(app):
         "Importar / consultar salarios sectoriales y categorías laborales Ecuador…",
         gestionar_catalogo_mano_obra,
         ayuda="Importa CSV de categorías ocupacionales con remuneración mensual, clasificación, fuente y vigencia.",
+    )
+    app.accion(
+        "incorporar-mano-obra-apu-ecuador",
+        "Incorporar mano de obra al APU Ecuador…",
+        incorporar_mano_obra_apu_ecuador,
+        ayuda="Aplica costos horarios de categorías vigentes a las líneas MO del APU; conserva los demás recursos y guarda snapshot.",
     )
     app.accion(
         "calcular-costo-mano-obra-ecuador",
