@@ -539,3 +539,59 @@ def test_editor_api4_reemplaza_apu_y_guarda_ajustes_en_una_transaccion(monkeypat
         "SELECT complementos_ajustes FROM proyectos WHERE id=1"
     ).fetchone()[0])
     assert ajustes["pais-ecuador"]["snapshot_prueba"] == "fuente y vigencia"
+
+def test_aplicar_comercial_al_pie_genera_lineas_reales_y_conserva_snapshot():
+    class Editor:
+        def __init__(self):
+            self.llamadas = []
+        def reemplazar_pie(self, lineas, *, ajustes=None):
+            self.llamadas.append((lineas, dict(ajustes or {})))
+
+    class Contexto:
+        ajustes = {
+            "utilidad_modo": "oferta",
+            "indirectos_general_pct": 8,
+            "utilidad_general_pct": 10,
+            "ind_admin_pct": 5,
+            "ind_tecnico_pct": 3,
+        }
+        presupuesto = SimpleNamespace(
+            moneda=SimpleNamespace(nombre="Dólares"),
+            pie=(SimpleNamespace(es_impuesto=True, pct=15),),
+        )
+        def __init__(self):
+            self.editar = Editor()
+            self.mensajes = []
+        def preguntar(self, texto):
+            self.confirmacion = texto
+            return True
+        def avisar(self, texto):
+            self.mensajes.append(texto)
+
+    ctx = Contexto()
+    complemento.aplicar_comercial_al_pie(ctx)
+    assert len(ctx.editar.llamadas) == 1
+    lineas, ajustes = ctx.editar.llamadas[0]
+    assert [(x.codigo, x.tipo, x.pct) for x in lineas] == [
+        ("EC_IND_ADMIN_PCT", "pct_cd", 5.0),
+        ("EC_IND_TECNICO_PCT", "pct_cd", 3.0),
+        ("SUB_CD_IND", "subtotal", 0.0),
+        ("UTIL", "pct_sub", 10.0),
+        ("SUB", "subtotal", 0.0),
+        ("IGV", "pct_sub", 15.0),
+    ]
+    assert ajustes["pie_ecuador_aplicado"] == "1"
+    assert "reemplazarán las líneas actuales" in ctx.confirmacion
+    assert "transacción deshacible" in ctx.mensajes[-1]
+
+
+def test_aplicar_comercial_al_pie_rechaza_porcentajes_personalizados_por_partida():
+    class Contexto:
+        ajustes = {
+            "utilidad_modo": "oferta",
+            "ajustes_partidas_json": '[{"partida_id":"3","utilidad_pct":12,"indirectos_pct":8}]',
+        }
+        presupuesto = SimpleNamespace(moneda=SimpleNamespace(nombre="Dólares"), pie=())
+    import pytest
+    with pytest.raises(api.ErrorComplemento, match="porcentajes particulares"):
+        complemento.aplicar_comercial_al_pie(Contexto())
