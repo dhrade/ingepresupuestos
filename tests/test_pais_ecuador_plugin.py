@@ -471,3 +471,14 @@ def test_aplicar_catalogo_apu_cancelado_no_modifica_precios():
     complemento.aplicar_catalogo_apu(ctx)
     assert ctx.editar.precios is None
     assert "No se modificaron" in ctx.mensajes[-1]
+
+
+def test_api4_expone_operacion_transaccional_de_apu():
+    assert api.API_VERSION == 4
+    assert hasattr(api.Editor, "reemplazar_apu")
+    recurso = api.RecursoAPU(
+        codigo="EC-MAT-TEST", descripcion="Cemento", tipo="MAT",
+        unidad="saco", precio=8.5, cantidad=2.0, cuadrilla=0.0,
+    )
+    assert recurso.codigo == "EC-MAT-TEST"
+    assert recurso.precio == 8.5
