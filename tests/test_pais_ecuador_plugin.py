@@ -105,8 +105,7 @@ def test_reporte_oferta_aplica_excepcion_por_partida_sin_alterar_total_base():
         ajustes = {
             "utilidad_modo": "apu",
             "utilidad_general_pct": 10,
-            "utilidad_partida_id": "2",
-            "utilidad_partida_pct": 20,
+            "ajustes_partidas_json": '[{"partida_id":"2","utilidad_pct":20,"indirectos_pct":0}]',
         }
         decimales = 2
         decimales_metrado = 2
@@ -129,10 +128,10 @@ def test_reporte_oferta_aplica_excepcion_por_partida_sin_alterar_total_base():
     documento = complemento.reporte_oferta(PresupuestoPrueba())
     assert documento.titulo == "Simulación de utilidad y oferta — Ecuador"
     tabla = next(x for x in documento.bloques if isinstance(x, api.Tabla))
-    assert tabla.filas[0][4] == 10.0
-    assert tabla.filas[0][6] == 110.0
-    assert tabla.filas[1][4] == 20.0
-    assert tabla.filas[1][6] == 6.0
+    assert tabla.filas[0][7] == 10.0
+    assert tabla.filas[0][9] == 110.0
+    assert tabla.filas[1][7] == 20.0
+    assert tabla.filas[1][9] == 6.0
     # El reporte es una simulación: el total original sigue siendo 280.
     assert PresupuestoPrueba.total == 280.0
 
@@ -221,9 +220,9 @@ def test_modalidad_oferta_no_modifica_precio_unitario_y_separa_utilidad():
     documento = complemento.reporte_oferta(PresupuestoOferta())
     campos = next(x for x in documento.bloques if isinstance(x, api.Campos))
     valores = dict(campos.pares)
-    assert valores["Costo base de partidas"] == "60.00"
-    assert valores["Utilidad simulada"] == "9.00"
-    assert valores["Subtotal de partidas con utilidad"] == "69.00"
+    assert valores["Costo directo"] == "60.00"
+    assert valores["Total de utilidad simulada"] == "9.00"
+    assert valores["Subtotal simulado sin impuestos"] == "69.00"
     tabla = next(x for x in documento.bloques if isinstance(x, api.Tabla))
     assert tabla.filas[0][5] == 0.0
     assert tabla.filas[0][6] == 0.0
