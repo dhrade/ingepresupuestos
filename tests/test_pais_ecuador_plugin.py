@@ -35,6 +35,10 @@ def test_registra_accion_reporte_y_validador_apu():
         ("accion", "gestionar-base-ecuador"),
         ("accion", "aplicar-catalogo-apu-ecuador"),
         ("accion", "armar-apu-ecuador"),
+        ("accion", "gestionar-biblioteca-rubros-ecuador"),
+        ("accion", "aplicar-rubro-biblioteca-ecuador"),
+        ("accion", "gestionar-catalogo-mano-obra-ecuador"),
+        ("accion", "calcular-costo-mano-obra-ecuador"),
         ("reporte", "apu-ecuador"),
         ("reporte", "simulacion-oferta-ecuador"),
         ("validador", "revision-apu-ecuador"),
@@ -255,7 +259,7 @@ def test_manifiesto_declara_api4_y_version_actual_del_complemento():
     ruta = RAIZ / "complementos" / "pais-ecuador" / "complemento.json"
     manifiesto = json.loads(ruta.read_text(encoding="utf-8"))
     assert manifiesto["api_version"] == 4
-    assert manifiesto["version"] == "1.2.0"
+    assert manifiesto["version"] == "1.4.0"
 
 
 def test_gestion_base_consulta_catalogo_local_y_filtros():
