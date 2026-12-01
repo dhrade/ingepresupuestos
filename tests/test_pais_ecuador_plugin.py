@@ -811,3 +811,83 @@ def test_accion_expediente_ejecuta_flujo_de_guardado_sin_errores():
         },
     )
     assert ctx.avisos
+
+
+
+class ContextoExpedientePrueba:
+    def __init__(self, respuestas):
+        self.respuestas = list(respuestas)
+        self.llamadas = []
+        self.avisos = []
+
+    def expediente_contractual_ecuador(self, accion, datos=None):
+        self.llamadas.append((accion, datos))
+        if accion == "listar":
+            return {
+                "partidas": [
+                    {"id": 10, "item": "01.01", "descripcion": "Excavación"},
+                    {"id": 11, "item": "01.02", "descripcion": "Hormigón"},
+                ],
+                "planillas": [
+                    {"id": 20, "periodo_hasta": "2026-02-28", "estado": "abierta"},
+                ],
+            }
+        if accion == "partida":
+            return {"partida_id": datos["partida_id"], "valorizacion_id": datos.get("valorizacion_id")}
+        return {"guardado": accion}
+
+    def pedir_datos(self, titulo, campos, texto=""):
+        return self.respuestas.pop(0)
+
+    def avisar(self, mensaje):
+        self.avisos.append(mensaje)
+
+
+def test_accion_expediente_consulta_mapea_etiquetas_a_ids_reales():
+    ctx = ContextoExpedientePrueba([
+        {"operacion": "consultar_partida"},
+        {
+            "partida": "11 — 01.02 — Hormigón",
+            "planilla": "20 — 2026-02-28 — abierta",
+        },
+    ])
+
+    complemento.gestionar_expediente_contractual_ecuador(ctx)
+
+    assert ctx.llamadas == [
+        ("listar", None),
+        ("partida", {"partida_id": 11, "valorizacion_id": 20}),
+    ]
+    assert '"partida_id": 11' in ctx.avisos[0]
+
+
+def test_accion_expediente_guarda_criterio_con_ids_y_soporte_seleccionados():
+    criterio = {
+        "periodo_programado": "2026-02",
+        "periodo_ejecucion": "2026-03",
+        "causa_desfase": "entidad_contratante",
+        "criterio_indice": "revision_manual",
+        "periodo_indice_aplicado": "2026-03",
+        "soporte": "Acta de fiscalización 014",
+        "revisado_por": "Fiscalizador",
+        "revisado_en": "2026-04-01",
+        "observaciones": "Revisión documentada",
+    }
+    ctx = ContextoExpedientePrueba([
+        {"operacion": "criterio_reajuste"},
+        {
+            "planilla": "20 — 2026-02-28 — abierta",
+            "partida": "11 — 01.02 — Hormigón",
+            **criterio,
+        },
+    ])
+
+    complemento.gestionar_expediente_contractual_ecuador(ctx)
+
+    accion, datos = ctx.llamadas[-1]
+    assert accion == "criterio_reajuste"
+    assert datos["valorizacion_id"] == 20
+    assert datos["partida_id"] == 11
+    assert datos["periodo_indice_aplicado"] == "2026-03"
+    assert datos["soporte"] == "Acta de fiscalización 014"
+    assert "se guardó" in ctx.avisos[-1]
