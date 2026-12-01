@@ -5792,14 +5792,21 @@ def _html_valorizacion(val: dict, proy: dict, filas: list, resumen: dict) -> str
         partidas_reajuste = reajuste.get('detalle_partidas') or []
         if partidas_reajuste:
             parts.append('<h4>Desglose de reajuste por partida</h4>')
-            cab_partidas = ['ID partida', 'Período aplicado', 'Criterio',
-                            'Causa registrada', 'Revisor', 'Po', 'Pr', 'Reajuste']
+            # La identidad legible sale de las mismas filas que se imprimen
+            # en la planilla; el ID se conserva para trazabilidad.
+            partidas_por_id = {f.get('id'): f for f in filas if f.get('id') is not None}
+            cab_partidas = ['Ítem', 'Partida', 'ID', 'Período aplicado',
+                            'Criterio', 'Causa registrada', 'Revisor',
+                            'Po', 'Pr', 'Reajuste']
             trs_partidas = ['<tr>' + ''.join(
                 f'<th>{escape(x)}</th>' for x in cab_partidas) + '</tr>']
             for item in partidas_reajuste:
                 criterio = item.get('criterio') or {}
                 calculo = item.get('resultado') or {}
+                partida = partidas_por_id.get(item.get('partida_id'), {})
                 celdas = [
+                    partida.get('item', ''),
+                    partida.get('descripcion', ''),
                     item.get('partida_id', ''),
                     criterio.get('periodo_indice_aplicado', ''),
                     criterio.get('criterio_indice', ''),
