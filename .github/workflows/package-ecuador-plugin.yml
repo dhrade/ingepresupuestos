@@ -37,7 +37,7 @@ jobs:
       - name: Instalar herramienta de pruebas
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest
+          python -m pip install pytest werkzeug
 
       - name: Comprobar sintaxis de API, motor y complemento
         run: python -m compileall -q ingepresupuestos/api.py core/complementos/contexto.py complementos/pais-ecuador/complemento.py
