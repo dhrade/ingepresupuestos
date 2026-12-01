@@ -576,7 +576,69 @@ def aplicar_comercial_al_pie(ctx):
     )
 
 
+
+def gestionar_reajuste_precios_ecuador(ctx):
+    """Importa series IPCO/IPC del INEC al almacenamiento local del complemento."""
+    archivo = ctx.pedir_archivo(("csv",))
+    if not archivo:
+        return
+    if isinstance(archivo, tuple):
+        contenido = archivo[-1]
+    else:
+        contenido = archivo
+    if isinstance(contenido, str):
+        contenido = contenido.encode("utf-8")
+    if not isinstance(contenido, bytes) or len(contenido) > 5 * 1024 * 1024:
+        raise api.ErrorComplemento("El CSV debe pesar como máximo 5 MB.")
+    try:
+        lector = csv.DictReader(io.StringIO(contenido.decode("utf-8-sig")))
+        requeridos = {"codigo", "periodo", "ambito", "valor", "fuente", "clasificacion"}
+        if not lector.fieldnames or not requeridos.issubset(set(lector.fieldnames)):
+            raise ValueError("Columnas requeridas: codigo,periodo,ambito,valor,fuente,clasificacion.")
+        filas = []
+        for n, f in enumerate(lector, 2):
+            codigo = _texto(f.get("codigo"), 80).upper()
+            periodo = _texto(f.get("periodo"), 7)
+            ambito = _texto(f.get("ambito"), 100)
+            fuente = _texto(f.get("fuente"), 500)
+            clasificacion = _texto(f.get("clasificacion"), 20).lower()
+            valor = _valor_csv(f.get("valor"))
+            if not codigo or not re.fullmatch(r"\d{4}-\d{2}", periodo):
+                raise ValueError(f"Fila {n}: período inválido; usa YYYY-MM.")
+            if valor is None or valor <= 0 or not fuente:
+                raise ValueError(f"Fila {n}: índice positivo y fuente obligatorios.")
+            if clasificacion not in ("oficial", "referencial", "personalizada"):
+                raise ValueError(f"Fila {n}: clasificación inválida.")
+            filas.append({"codigo": codigo, "periodo": periodo, "ambito": ambito,
+                          "valor": valor, "fuente": fuente, "clasificacion": clasificacion})
+        if not filas or len(filas) > 20000:
+            raise ValueError("El CSV debe contener entre 1 y 20.000 filas.")
+    except (UnicodeDecodeError, csv.Error, ValueError, TypeError) as exc:
+        raise api.ErrorComplemento(f"No se importó: {exc}") from None
+    crudo = ctx.leer_datos("indices_ipco_ecuador.json")
+    try:
+        base = json.loads(crudo) if crudo else {"pais_iso": "EC", "esquema": 1, "indices": []}
+    except (ValueError, TypeError):
+        raise api.ErrorComplemento("La base de índices está dañada.") from None
+    if not isinstance(base, dict) or base.get("pais_iso") != "EC" or not isinstance(base.get("indices"), list):
+        raise api.ErrorComplemento("La estructura de la base de índices no es compatible.")
+    por_clave = {(x.get("codigo"), x.get("periodo"), x.get("ambito")): x
+                 for x in base["indices"] if isinstance(x, dict)}
+    for x in filas:
+        por_clave[(x["codigo"], x["periodo"], x["ambito"])] = x
+    base["indices"] = list(por_clave.values())
+    ctx.guardar_datos("indices_ipco_ecuador.json",
+                      json.dumps(base, ensure_ascii=False, separators=(",", ":")))
+    ctx.avisar(f"Se guardaron {len(filas)} índices con fuente y clasificación. La importación no modifica contratos ni planillas.")
+
+
 def registrar(app):
+    app.accion(
+        "gestionar-reajuste-precios-ecuador",
+        "Importar índices IPCO/IPC para reajuste de precios Ecuador…",
+        gestionar_reajuste_precios_ecuador,
+        ayuda="Importa índices mensuales del INEC por código, período y ámbito, con fuente y clasificación.",
+    )
     app.accion(
         "gestionar-catalogo-mano-obra-ecuador",
         "Importar / consultar salarios sectoriales y categorías laborales Ecuador…",
