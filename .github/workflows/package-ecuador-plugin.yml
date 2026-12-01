@@ -1,0 +1,72 @@
+name: Empaquetar complemento Ecuador
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "complementos/pais-ecuador/**"
+      - "tests/test_pais_ecuador_plugin.py"
+      - ".github/workflows/package-ecuador-plugin.yml"
+      - "core/complementos/**"
+  push:
+    branches:
+      - "feature/ecuador-plugin"
+    paths:
+      - "complementos/pais-ecuador/**"
+      - "tests/test_pais_ecuador_plugin.py"
+      - ".github/workflows/package-ecuador-plugin.yml"
+      - "core/complementos/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validar-y-empaquetar:
+    name: Validar y generar ZIP instalable
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v5
+
+      - name: Preparar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Instalar herramienta de pruebas
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+
+      - name: Validar manifiesto y pruebas del complemento
+        run: python -m pytest -q tests/test_pais_ecuador_plugin.py
+
+      - name: Crear ZIP mediante el empaquetador oficial
+        run: |
+          mkdir -p dist
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          from core.complementos import paquete
+
+          origen = Path("complementos/pais-ecuador")
+          manifiesto = origen / "complemento.json"
+          if not manifiesto.is_file():
+              raise SystemExit("Falta complemento.json")
+          datos = json.loads(manifiesto.read_text(encoding="utf-8"))
+          destino = Path("dist") / f"{datos['id']}-{datos['version']}.zip"
+          paquete.empaquetar(origen, destino)
+          verificado = paquete.leer_zip(destino)
+          if verificado.id != datos["id"]:
+              raise SystemExit("El ID del ZIP no coincide con el manifiesto")
+          print(f"Paquete válido: {destino} ({destino.stat().st_size} bytes)")
+          print(f"ID: {verificado.id} | versión: {verificado.manifiesto['version']}")
+          PY
+
+      - name: Publicar ZIP como artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: complemento-ecuador
+          path: dist/pais-ecuador-*.zip
+          if-no-files-found: error
+          retention-days: 30
