@@ -86,6 +86,12 @@ def registrar(app):
         ayuda="Busca coincidencias exactas por código, tipo y unidad; muestra una vista previa y pide confirmación antes de cambiar precios del proyecto.",
     )
     app.accion(
+        "armar-apu-ecuador",
+        "Armar / reemplazar APU desde el catálogo Ecuador…",
+        armar_apu_ecuador,
+        ayuda="Incorpora materiales y equipos documentados al análisis de una partida existente; guarda fuente y vigencia del catálogo.",
+    )
+    app.accion(
         "configurar-comercial",
         "Configurar indirectos y utilidad de oferta Ecuador…",
         configurar_comercial,
@@ -897,3 +903,151 @@ def aplicar_catalogo_apu(ctx):
         f"Se actualizaron {len(cambios)} precios de recursos en el proyecto. "
         "El catálogo permanece intacto; revisa el APU y los totales recalculados."
     )
+
+
+# ── Construcción de un APU de proyecto desde el catálogo ecuatoriano ────────
+def armar_apu_ecuador(ctx):
+    """Crea o reemplaza el APU de una partida usando recursos trazables.
+
+    La mano de obra se excluye hasta disponer de costos horarios completos y
+    verificables del régimen ecuatoriano; no se confunde salario base con costo.
+    """
+    p = ctx.presupuesto
+    base = _base_ecuador(ctx)
+    partidas = p.hojas()
+    if not partidas:
+        ctx.avisar("El proyecto no tiene partidas donde incorporar un APU.")
+        return
+
+    recursos_catalogo = {}
+    codigos_ambiguos = set()
+    for categoria, tipo in (("materiales", "MAT"), ("equipos", "EQ")):
+        for fila in base["datos"].get(categoria, []):
+            if not isinstance(fila, dict):
+                continue
+            codigo = _texto(fila.get("codigo"), 80)
+            descripcion = _texto(fila.get("descripcion"), 300)
+            unidad = _texto(fila.get("unidad"), 20)
+            fuente = _texto(fila.get("fuente"), 500)
+            vigencia = _texto(fila.get("vigencia"), 40)
+            clasificacion = fila.get("clasificacion")
+            valor = _numero(fila.get("valor"), -1.0, 0.0, 1_000_000_000.0)
+            if (not codigo or not descripcion or not unidad or not fuente or
+                    not vigencia or clasificacion not in _CLASIFICACIONES or valor < 0):
+                continue
+            clave = f"{tipo}::{codigo}"
+            if clave in recursos_catalogo:
+                codigos_ambiguos.add(clave)
+            recursos_catalogo[clave] = {
+                "codigo": codigo, "descripcion": descripcion, "tipo": tipo,
+                "unidad": unidad, "precio": valor, "fuente": fuente,
+                "vigencia": vigencia, "clasificacion": clasificacion,
+            }
+    for clave in codigos_ambiguos:
+        recursos_catalogo.pop(clave, None)
+    if not recursos_catalogo:
+        ctx.avisar("No hay materiales o equipos con código, unidad, precio, fuente y vigencia completos. Importa primero registros documentados.")
+        return
+    opciones_recursos = tuple(sorted(recursos_catalogo))[:500]
+    opciones_partidas = tuple(
+        f"{x.id} — {x.item} — {x.descripcion}" for x in partidas)
+    por_opcion = {f"{x.id} — {x.item} — {x.descripcion}": x for x in partidas}
+    actual = partidas[0]
+    respuesta = ctx.pedir_datos(
+        "Construir APU Ecuador desde catálogo",
+        [
+            api.Dato("partida", "Partida del presupuesto", "opcion",
+                     valor=opciones_partidas[0], opciones=opciones_partidas),
+            api.Dato("rendimiento", "Rendimiento de la partida (unidades por jornada)",
+                     "numero", valor=max(actual.rendimiento, 0.0001),
+                     minimo=0.0001, maximo=1_000_000, decimales=4),
+            api.Dato("recursos", "Materiales y equipos del APU", "tabla", valor=[],
+                     columnas=[
+                         api.Dato("recurso", "Recurso del catálogo", "opcion",
+                                  opciones=opciones_recursos),
+                         api.Dato("cantidad", "Consumo por unidad", "numero",
+                                  valor=1.0, minimo=0, maximo=1_000_000_000, decimales=6),
+                         api.Dato("cuadrilla", "Cuadrilla (si aplica)", "numero",
+                                  valor=0.0, minimo=0, maximo=1_000_000, decimales=4),
+                     ]),
+        ],
+        texto=(
+            "Selecciona una partida y añade filas de materiales/equipos. "
+            "La operación REEMPLAZA el APU completo de esa partida, no agrega "
+            "filas al análisis anterior. Solo aparecen registros con fuente y "
+            "vigencia. La mano de obra no se incorpora todavía: está pendiente "
+            "el cálculo verificable de salarios sectoriales, IESS y beneficios "
+            "ecuatorianos. Un APU sin mano de obra puede quedar incompleto."
+        ),
+    )
+    if respuesta is None:
+        return
+    partida = por_opcion.get(respuesta.get("partida"))
+    if partida is None:
+        raise api.ErrorComplemento("La partida seleccionada ya no está disponible.")
+    rendimiento = _numero(respuesta.get("rendimiento"), -1, 0.0001, 1_000_000)
+    filas = respuesta.get("recursos")
+    if not isinstance(filas, list) or not 1 <= len(filas) <= 500:
+        raise api.ErrorComplemento("Añade entre 1 y 500 recursos al APU.")
+    nuevos = []
+    snapshots = []
+    usados = set()
+    for n, fila in enumerate(filas, 1):
+        if not isinstance(fila, dict):
+            raise api.ErrorComplemento(f"La fila {n} del APU no es válida.")
+        clave = fila.get("recurso")
+        dato = recursos_catalogo.get(clave)
+        if dato is None:
+            raise api.ErrorComplemento(f"La fila {n}: selecciona un recurso disponible.")
+        if clave in usados:
+            raise api.ErrorComplemento(f"El recurso {dato['codigo']} está repetido.")
+        usados.add(clave)
+        cantidad = _numero(fila.get("cantidad"), -1, 0, 1_000_000_000)
+        cuadrilla = _numero(fila.get("cuadrilla"), -1, 0, 1_000_000)
+        if cantidad < 0 or cuadrilla < 0:
+            raise api.ErrorComplemento(f"La cantidad o cuadrilla de {dato['codigo']} no es válida.")
+        nuevos.append(api.RecursoAPU(
+            codigo=dato["codigo"], descripcion=dato["descripcion"],
+            tipo=dato["tipo"], unidad=dato["unidad"],
+            precio=dato["precio"], cantidad=cantidad, cuadrilla=cuadrilla,
+        ))
+        snapshots.append({**dato, "cantidad": cantidad, "cuadrilla": cuadrilla})
+    resumen = [
+        f"Partida: {partida.item} — {partida.descripcion}",
+        f"Rendimiento: {rendimiento:g} unidades por jornada",
+        f"Recursos: {len(nuevos)}",
+        "",
+    ]
+    for dato in snapshots[:40]:
+        resumen.append(
+            f"{dato['tipo']} | {dato['codigo']} — {dato['descripcion']} | "
+            f"{dato['cantidad']:g} {dato['unidad']} | {dato['precio']:.4f} USD | "
+            f"{dato['clasificacion']} | {dato['vigencia']} | {dato['fuente']}"
+        )
+    if len(snapshots) > 40:
+        resumen.append(f"… y {len(snapshots) - 40} recursos adicionales.")
+    resumen.append("")
+    resumen.append("Se reemplazará el APU actual. La operación es deshacible.")
+    resumen.append("Los recursos nuevos se incorporarán al catálogo general del programa.")
+    resumen.append("La mano de obra no está incluida en esta etapa.")
+    if not ctx.preguntar("\n".join(resumen) + "\n\n¿Confirmas el reemplazo del APU?"):
+        ctx.avisar("No se modificó el APU.")
+        return
+    ajustes = dict(ctx.ajustes)
+    try:
+        historico = json.loads(ajustes.get("snapshots_apu_json", "{}"))
+    except (ValueError, TypeError, RecursionError):
+        historico = {}
+    if not isinstance(historico, dict):
+        historico = {}
+    historico[str(partida.id)] = {
+        "perfil": VERSION_PERFIL,
+        "fecha_base": _ajustes(ctx.ajustes, p).get("fecha_referencia") or p.fecha_costos,
+        "rendimiento": rendimiento,
+        "recursos": snapshots,
+    }
+    ajustes["snapshots_apu_json"] = json.dumps(historico, ensure_ascii=False, separators=(",", ":"))
+    if len(ajustes["snapshots_apu_json"].encode("utf-8")) > 50_000:
+        raise api.ErrorComplemento("El historial de fuentes del proyecto supera 50 KB; exporta una copia antes de continuar.")
+    ctx.editar.reemplazar_apu(partida.id, rendimiento, nuevos, ajustes=ajustes)
+    ctx.avisar(f"APU reemplazado para {partida.item}. Se incorporaron {len(nuevos)} materiales/equipos; revisa el precio unitario y completa la mano de obra cuando estén verificados los costos laborales.")
