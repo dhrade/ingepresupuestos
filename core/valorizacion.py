@@ -426,9 +426,10 @@ def _contrato_reajuste_ecuador(proyecto_id: int):
     return None
 
 
-def _indices_para_snapshot(contrato, resultado):
+def _indices_para_snapshot(contrato, resultado, periodo_planilla=""):
     """Copia exactamente las filas de índice implicadas, sin depender de la base futura."""
     import json
+    import re
     from pathlib import Path
     try:
         from core.complementos import gestor
@@ -439,6 +440,12 @@ def _indices_para_snapshot(contrato, resultado):
     except (OSError, ValueError, TypeError, AttributeError):
         return []
     periodo = str((resultado or {}).get("periodo") or "")
+    if not periodo:
+        periodo = str(periodo_planilla or "").replace("/", "-")
+        if re.fullmatch(r"\d{4}-\\d{2}-\\d{2}", periodo):
+            periodo = periodo[:7]
+        elif re.fullmatch(r"\\d{2}-\\d{2}-\\d{4}", periodo):
+            periodo = f"{periodo[6:10]}-{periodo[3:5]}"
     ambito = str(contrato.get("ambito") or "").strip()
     codigos = {
         str(x.get("codigo") or "").upper()
@@ -483,7 +490,7 @@ def _guardar_snapshot_reajuste(val_id: int, resumen: dict) -> bool:
             "capturado_en": datetime.now(timezone.utc).isoformat(),
             "estado_snapshot": "calculado" if resultado.get("aplica") else "incompleto",
             "contrato": contrato,
-            "indices": _indices_para_snapshot(contrato, resultado),
+            "indices": _indices_para_snapshot(contrato, resultado, val["periodo_hasta"]),
             "resultado": resultado,
         }
         serializado = json.dumps(
