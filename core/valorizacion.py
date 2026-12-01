@@ -314,6 +314,8 @@ def _reajuste_ecuador_del_periodo(proyecto_id: int, periodo: str, monto: float):
         import importlib.util
         modulo_spec = importlib.util.spec_from_file_location("reajuste_precios_ecuador_runtime", spec)
         modulo = importlib.util.module_from_spec(modulo_spec)
+        import sys
+        sys.modules[modulo_spec.name] = modulo
         modulo_spec.loader.exec_module(modulo)
         ambito = str(contrato.get("ambito") or "").strip()
         periodo = str(periodo)
