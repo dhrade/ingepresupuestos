@@ -508,7 +508,7 @@ importado con el motor APU del programa:
 
 1. Exige que el proyecto esté en Dólares y tenga fecha de costos.
 2. Solo ofrece categorías cuya vigencia incluya la fecha de costos del proyecto.
-   Las fechas deben estar en formato ISO `YYYY-MM-DD`.
+   Las fechas admiten `YYYY-MM-DD`, `DD/MM/YYYY` y `DD-MM-YYYY`.
 3. Permite seleccionar la partida, su rendimiento y una o varias categorías con
    el tamaño de cada cuadrilla y la condición de fondo de reserva.
 4. Calcula el costo horario con la remuneración mensual y los parámetros del
