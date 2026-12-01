@@ -49,3 +49,16 @@ Columnas obligatorias:
 - El anticipo se descuenta proporcionalmente del monto valorizado antes de aplicar el factor.
 - Esta primera integración no automatiza todavía la selección de índices por mora o reprogramación del cronograma, ni la reliquidación definitiva cuando se publiquen índices definitivos. Esos casos requieren revisión contractual y una ampliación posterior.
 - Antes de usar el resultado para una planilla oficial, el responsable debe comprobar la fórmula del contrato, la fecha base, la cuadrilla tipo, el cronograma vigente, el período de pago y las publicaciones definitivas del INEC.
+
+## Snapshot por planilla
+
+Al cerrar una valorización, si el proyecto tiene una fórmula contractual Ecuador activa, el sistema guarda un registro independiente asociado al ID de esa planilla. Incluye:
+
+- Copia de la fórmula contractual utilizada.
+- Copia de los registros de índices que coinciden con los códigos, el mes y el ámbito aplicados.
+- Monto valorizado, anticipo proporcional, factor K, Pr, diferencia de reajuste y detalle de componentes.
+- Fecha de captura y huella SHA-256 para detectar alteraciones.
+
+La pantalla utiliza ese snapshot en lugar de recalcular con la base de índices actualizada. Si la huella no coincide, informa que el snapshot es inválido y no lo sustituye silenciosamente. Al reabrir la planilla se elimina el snapshot, porque el metrado vuelve a ser editable; al cerrarla otra vez se genera uno nuevo. El snapshot incompleto también conserva el motivo y los índices encontrados para dejar constancia de que faltaban datos al cierre.
+
+La base de datos crea la tabla de snapshots durante la inicialización, sin alterar las tablas históricas de metrados. Para las bases existentes, la inicialización normal del programa crea la tabla si todavía no existe.
