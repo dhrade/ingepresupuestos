@@ -112,3 +112,15 @@ def test_valorizacion_ecuador_no_inventa_indice_ausente(monkeypatch, tmp_path):
     assert resultado["aplica"] is False
     assert resultado["reajuste"] == 0.0
     assert "Falta un índice único CEM" in resultado["motivo"]
+
+
+
+def test_valorizacion_legacy_sin_columna_de_complementos_no_se_rompe(monkeypatch):
+    import core.database as database
+
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE proyectos (id INTEGER PRIMARY KEY)")
+    conn.execute("INSERT INTO proyectos VALUES (1)")
+    monkeypatch.setattr(database, "get_db", lambda: conn)
+
+    assert valorizacion._reajuste_ecuador_del_periodo(1, "2026-02", 1000) is None
