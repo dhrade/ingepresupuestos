@@ -1,0 +1,26 @@
+{
+  "esquema": 1,
+  "pais_iso": "EC",
+  "nombre": "Base de datos Ecuador — Construcción y Presupuestos",
+  "version_estructura": "EC-DB-1",
+  "moneda": "USD",
+  "politica": "Los valores oficiales se incorporan únicamente con fuente primaria, documento y vigencia verificables. Los catálogos iniciales no contienen precios, salarios, índices ni rendimientos inventados.",
+  "categorias": {
+    "salarios": "Salarios mínimos sectoriales y categorías ocupacionales de construcción",
+    "materiales": "Materiales, unidades, precios y proveedores",
+    "equipos": "Equipos, maquinaria, costos horarios y parámetros de operación",
+    "rendimientos": "Rendimientos, cuadrillas y consumos por unidad",
+    "rubros": "Biblioteca de rubros y especialidades APU",
+    "indices": "Índices IPCO y series para reajuste"
+  },
+  "datos": {
+    "salarios": [],
+    "materiales": [],
+    "equipos": [],
+    "rendimientos": [],
+    "rubros": [],
+    "indices": []
+  },
+  "fuentes_consultadas": [],
+  "actualizado_en": null
+}
