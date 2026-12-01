@@ -280,3 +280,17 @@ def test_snapshot_alterado_no_se_recalcula_silenciosamente(monkeypatch, tmp_path
     resultado = valorizacion._leer_snapshot_reajuste(10)
     assert resultado["estado"] == "snapshot_invalido"
     assert resultado["reajuste"] == 0.0
+
+
+
+def test_snapshot_no_se_muestra_mientras_planilla_sigue_abierta(monkeypatch, tmp_path):
+    conectar = _db_persistente(monkeypatch, tmp_path)
+    conn = conectar()
+    conn.execute(
+        "INSERT INTO valorizacion_reajuste_snapshot "
+        "(valorizacion_id, proyecto_id, periodo, snapshot_json, sha256) "
+        "VALUES (10, 1, '2026-02', '{\"resultado\":{}}', 'huella')")
+    conn.commit()
+    conn.close()
+
+    assert valorizacion._leer_snapshot_reajuste(10) is None
