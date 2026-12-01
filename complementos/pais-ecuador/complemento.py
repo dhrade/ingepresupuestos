@@ -772,7 +772,6 @@ def gestionar_base_ecuador(ctx):
 # ── Integración controlada del catálogo con los APU del proyecto ──────────────
 _TIPOS_POR_CATEGORIA = {
     "materiales": "MAT",
-    "salarios": "MO",
     "equipos": "EQ",
 }
 
@@ -821,6 +820,7 @@ def aplicar_catalogo_apu(ctx):
         catalogo.setdefault(clave, []).append(fila)
 
     recursos = {}
+    ids_ambiguos = set()
     ambiguos = 0
     for partida in p.hojas():
         for insumo in partida.acu:
@@ -838,8 +838,11 @@ def aplicar_catalogo_apu(ctx):
             if valor < 0:
                 continue
             rid = insumo.recurso_id
+            if rid in ids_ambiguos:
+                continue
             if rid in recursos and recursos[rid]["valor"] != valor:
                 recursos.pop(rid, None)
+                ids_ambiguos.add(rid)
                 ambiguos += 1
                 continue
             recursos[rid] = {
