@@ -13,6 +13,10 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import re
+import tempfile
+from pathlib import Path
 from types import MappingProxyType
 
 from core.mcp_operaciones import ErrorMCP, Operaciones
@@ -495,3 +499,49 @@ class ContextoReal(api.Contexto):
 
     def pedir_archivo(self, extensiones=()):
         return self._ui.pedir_archivo(tuple(extensiones))
+
+    def _ruta_datos(self, nombre):
+        if not isinstance(nombre, str) or not re.fullmatch(
+                r"[a-zA-Z0-9_-]{1,48}\\.(?:json|csv)", nombre):
+            raise api.ErrorComplemento(
+                "nombre de archivo no válido: usa un nombre simple .json o .csv")
+        from core.complementos import gestor
+        return gestor.raiz() / "datos" / self.complemento / "base" / nombre
+
+    def leer_datos(self, nombre):
+        ruta = self._ruta_datos(nombre)
+        try:
+            if ruta.stat().st_size > 5_000_000:
+                raise api.ErrorComplemento("el archivo de datos supera 5 MB")
+            return ruta.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return None
+        except UnicodeDecodeError:
+            raise api.ErrorComplemento("el archivo persistente no es UTF-8") from None
+        except OSError as e:
+            raise api.ErrorComplemento(f"no se pudo leer la base de datos ({e})") from None
+
+    def guardar_datos(self, nombre, contenido):
+        if not isinstance(contenido, str) or len(contenido.encode("utf-8")) > 5_000_000:
+            raise api.ErrorComplemento("el contenido debe ser texto UTF-8 de hasta 5 MB")
+        ruta = self._ruta_datos(nombre)
+        if ruta.suffix == ".json":
+            try:
+                json.loads(contenido)
+            except (ValueError, TypeError, RecursionError):
+                raise api.ErrorComplemento("el archivo JSON no es válido") from None
+        ruta.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        fd, temporal = tempfile.mkstemp(dir=ruta.parent, prefix=".datos-")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fh.write(contenido)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.chmod(temporal, 0o600)
+            os.replace(temporal, ruta)
+        except BaseException:
+            try:
+                os.unlink(temporal)
+            except OSError:
+                pass
+            raise
