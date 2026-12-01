@@ -8,7 +8,7 @@ on:
       - "tests/test_pais_ecuador_plugin.py"
       - "tests/test_biblioteca_rubros_ecuador.py"
       - "tests/test_mano_obra_ecuador.py"
-      - "tests/test_reajuste_ecuador_planillas.py"
+      - "tests/test_reajuste_ecuador_planillas.py"\n      - "tests/test_ecuador_cronograma_contractual.py"\n      - "core/ecuador_cronograma_contractual.py"\n      - "docs/expediente-contractual-ecuador.md"
       - "core/valorizacion.py"
       - "core/database.py"
       - "views/control_obra_view.py"
@@ -53,10 +53,10 @@ jobs:
           python -m pip install pytest werkzeug
 
       - name: Comprobar sintaxis de API, motor y complemento
-        run: python -m compileall -q ingepresupuestos/api.py core/complementos/contexto.py core/database.py core/valorizacion.py views/control_obra_view.py core/pdf_reports.py core/exporter.py complementos/pais-ecuador/complemento.py complementos/pais-ecuador/biblioteca_rubros.py complementos/pais-ecuador/mano_obra_ecuador.py complementos/pais-ecuador/reajuste_precios_ecuador.py
+        run: python -m compileall -q ingepresupuestos/api.py core/complementos/contexto.py core/database.py core/valorizacion.py views/control_obra_view.py core/pdf_reports.py core/exporter.py core/ecuador_cronograma_contractual.py complementos/pais-ecuador/complemento.py complementos/pais-ecuador/biblioteca_rubros.py complementos/pais-ecuador/mano_obra_ecuador.py complementos/pais-ecuador/reajuste_precios_ecuador.py
 
       - name: Validar manifiesto y pruebas del complemento
-        run: python -m pytest -q --noconftest tests/test_pais_ecuador_plugin.py tests/test_biblioteca_rubros_ecuador.py tests/test_mano_obra_ecuador.py tests/test_reajuste_ecuador_planillas.py
+        run: python -m pytest -q --noconftest tests/test_pais_ecuador_plugin.py tests/test_biblioteca_rubros_ecuador.py tests/test_mano_obra_ecuador.py tests/test_reajuste_ecuador_planillas.py tests/test_ecuador_cronograma_contractual.py
 
       - name: Crear ZIP mediante el empaquetador oficial
         run: |
