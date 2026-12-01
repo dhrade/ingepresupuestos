@@ -312,6 +312,8 @@ Listas de textos que se suman a las del programa; y los
 
 ## API de Python
 
+La API 5 añade `Editor.reemplazar_pie`: un complemento puede sustituir las líneas del Pie de un proyecto en una transacción deshacible y guardar sus ajustes en la misma operación. `RubroPie` admite `rubro`, `pct_cd`, `pct_sub`, `pct_util` y `subtotal`. La escritura pasa por el editor del programa; no se permite acceso SQL directo desde el complemento.
+
 Solo `from ingepresupuestos import api`. Lo demás (`core`, `views`, la base de
 datos) cambia sin aviso, y `--validar-complemento` lo señala. `api.API_VERSION`
 es 4: sube al **añadir** algo. Las funciones anteriores siguen disponibles; declara
