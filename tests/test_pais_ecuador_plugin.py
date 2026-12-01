@@ -690,7 +690,7 @@ def test_pie_nucleo_calcula_indirectos_utilidad_e_iva_en_orden_correcto(monkeypa
         ("SUB_CD_IND", "Subtotal CD + indirectos", 0, "subtotal"),
         ("UTIL", "Utilidad", 10, "pct_sub"),
         ("SUB", "Subtotal", 0, "subtotal"),
-        ("IGV", "IVA", 15, "pct_sub"),
+        ("IVA", "IVA", 15, "pct_sub"),
     ]
     for orden, (codigo, nombre, pct, tipo) in enumerate(filas):
         conn.execute(
@@ -705,7 +705,7 @@ def test_pie_nucleo_calcula_indirectos_utilidad_e_iva_en_orden_correcto(monkeypa
         "SUB_CD_IND": 1080.0,
         "UTIL": 108.0,
         "SUB": 1188.0,
-        "IGV": 178.2,
+        "IVA": 178.2,
     }
     assert total == 1366.2
     conn.close()
