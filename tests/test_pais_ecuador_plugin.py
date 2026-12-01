@@ -32,6 +32,7 @@ def test_registra_accion_reporte_y_validador_apu():
     assert registros == {
         ("accion", "configurar-apu"),
         ("accion", "configurar-comercial"),
+        ("accion", "gestionar-base-ecuador"),
         ("reporte", "apu-ecuador"),
         ("reporte", "simulacion-oferta-ecuador"),
         ("validador", "revision-apu-ecuador"),
@@ -227,3 +228,29 @@ def test_modalidad_oferta_no_modifica_precio_unitario_y_separa_utilidad():
     assert tabla.filas[0][5] == 0.0
     assert tabla.filas[0][6] == 0.0
     assert tabla.filas[0][9] == 20.0
+
+
+def test_base_ecuador_incluye_catalogos_vacios_sin_inventar_valores():
+    ruta = RAIZ / "complementos" / "pais-ecuador" / "datos" / "base_ecuador.json"
+    base = json.loads(ruta.read_text(encoding="utf-8"))
+    assert base["pais_iso"] == "EC"
+    assert base["moneda"] == "USD"
+    assert set(base["datos"]) == set(complemento._CATEGORIAS_BASE)
+    assert all(base["datos"][k] == [] for k in complemento._CATEGORIAS_BASE)
+    assert base["actualizado_en"] is None
+
+
+def test_valor_csv_acepta_decimal_coma_y_punto_y_rechaza_ambiguos():
+    assert complemento._valor_csv("123.45") == 123.45
+    assert complemento._valor_csv("123,45") == 123.45
+    assert complemento._valor_csv("") is None
+    import pytest
+    with pytest.raises(ValueError):
+        complemento._valor_csv("1.234,56")
+
+
+def test_manifiesto_declara_api_3_para_almacenamiento_persistente():
+    ruta = RAIZ / "complementos" / "pais-ecuador" / "complemento.json"
+    manifiesto = json.loads(ruta.read_text(encoding="utf-8"))
+    assert manifiesto["api_version"] == 3
+    assert manifiesto["version"] == "1.1.0"
