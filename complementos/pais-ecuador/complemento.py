@@ -548,7 +548,7 @@ def aplicar_comercial_al_pie(ctx):
                                    v["utilidad_general_pct"], True, True))
     lineas.append(api.RubroPie("SUB", "Subtotal", "subtotal", 0, True, False))
     if iva > 0:
-        lineas.append(api.RubroPie("IGV", "IVA", "pct_sub", iva, True, True))
+        lineas.append(api.RubroPie("IVA", "IVA", "pct_sub", iva, True, True))
     resumen = [
         "Se reemplazarán las líneas actuales del Pie por esta estructura:",
         *[f"{x.nombre}: {x.pct:g}%" if x.tipo != "subtotal" else x.nombre for x in lineas],
