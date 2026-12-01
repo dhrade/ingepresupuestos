@@ -502,7 +502,7 @@ class ContextoReal(api.Contexto):
 
     def _ruta_datos(self, nombre):
         if not isinstance(nombre, str) or not re.fullmatch(
-                r"[a-zA-Z0-9_-]{1,48}\\.(?:json|csv)", nombre):
+                r"[a-zA-Z0-9_-]{1,48}\.(?:json|csv)", nombre):
             raise api.ErrorComplemento(
                 "nombre de archivo no válido: usa un nombre simple .json o .csv")
         from core.complementos import gestor
