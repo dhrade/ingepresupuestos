@@ -632,7 +632,120 @@ def gestionar_reajuste_precios_ecuador(ctx):
     ctx.avisar(f"Se guardaron {len(filas)} índices con fuente y clasificación. La importación no modifica contratos ni planillas.")
 
 
+
+def configurar_formula_contractual_ecuador(ctx):
+    """Carga el snapshot de fórmula contractual que utilizará Control de Obra."""
+    archivo = ctx.pedir_archivo(("json",))
+    if not archivo:
+        return
+    if isinstance(archivo, tuple):
+        archivo = archivo[-1]
+    if isinstance(archivo, bytes):
+        contenido = archivo
+    elif isinstance(archivo, str):
+        try:
+            with open(archivo, "rb") as fh:
+                contenido = fh.read(2_000_001)
+        except OSError as exc:
+            raise api.ErrorComplemento(f"No se pudo leer el archivo: {exc}") from None
+    else:
+        raise api.ErrorComplemento("No se recibió un archivo JSON válido.")
+    if len(contenido) > 2_000_000:
+        raise api.ErrorComplemento("La fórmula contractual supera 2 MB.")
+    try:
+        datos = json.loads(contenido.decode("utf-8-sig"))
+    except (UnicodeDecodeError, ValueError, TypeError):
+        raise api.ErrorComplemento("El archivo de fórmula debe ser JSON UTF-8 válido.") from None
+    if not isinstance(datos, dict) or datos.get("pais_iso") != "EC" or datos.get("esquema") != 1:
+        raise api.ErrorComplemento("El archivo debe declarar pais_iso='EC' y esquema=1.")
+    if datos.get("modalidad") != "precios_unitarios":
+        raise api.ErrorComplemento("Solo se admite reajuste para contratos por precios unitarios.")
+    fecha_base = str(datos.get("fecha_base") or "")
+    if not re.fullmatch(r"\\d{4}-\\d{2}", fecha_base):
+        raise api.ErrorComplemento("fecha_base debe tener formato YYYY-MM.")
+    ambito = _texto(datos.get("ambito"), 100)
+    anticipo = _numero(datos.get("anticipo_pct"), -1, 0, 1)
+    cuadrilla_base = _numero(datos.get("cuadrilla_base"), -1, 0.000001, 1_000_000)
+    cuadrilla_codigo = _texto(datos.get("cuadrilla_codigo") or "B1", 80).upper()
+    filas = datos.get("componentes")
+    if not isinstance(filas, list) or not 1 <= len(filas) <= 11:
+        raise api.ErrorComplemento("La fórmula debe contener entre 1 y 11 componentes.")
+    modulo = _modulo_reajuste(ctx)
+    componentes = []
+    normalizados = []
+    for n, fila in enumerate(filas, 1):
+        if not isinstance(fila, dict):
+            raise api.ErrorComplemento(f"Componente {n}: formato inválido.")
+        codigo = _texto(fila.get("codigo"), 80).upper()
+        nombre = _texto(fila.get("nombre"), 160)
+        tipo = str(fila.get("tipo") or "principal")
+        coef = _numero(fila.get("coeficiente"), -1, 0, 1)
+        if tipo == "mano_obra":
+            componentes.append(modulo.Componente(codigo, nombre, coef, tipo))
+            normalizados.append({"codigo": codigo, "nombre": nombre,
+                                 "coeficiente": coef, "tipo": tipo})
+        else:
+            indice_base = _numero(fila.get("indice_base"), -1, 0.000001, 1e12)
+            fuente_base = _texto(fila.get("fuente_base"), 500)
+            vigencia_base = _texto(fila.get("vigencia_base"), 7)
+            if not re.fullmatch(r"\\d{4}-\\d{2}", vigencia_base):
+                raise api.ErrorComplemento(f"Componente {codigo}: vigencia_base debe ser YYYY-MM.")
+            componentes.append(modulo.Componente(
+                codigo, nombre, coef, tipo, indice_base, indice_base,
+                fuente_base, vigencia_base, vigencia_base))
+            normalizados.append({
+                "codigo": codigo, "nombre": nombre, "coeficiente": coef,
+                "tipo": tipo, "indice_base": indice_base,
+                "fuente_base": fuente_base, "vigencia_base": vigencia_base,
+            })
+    try:
+        modulo.validar_formula(componentes)
+    except modulo.ErrorReajuste as exc:
+        raise api.ErrorComplemento(str(exc)) from None
+    contrato = {
+        "pais_iso": "EC", "esquema": 1, "activo": True,
+        "modalidad": "precios_unitarios", "fecha_base": fecha_base,
+        "ambito": ambito, "anticipo_pct": anticipo,
+        "cuadrilla_base": cuadrilla_base,
+        "cuadrilla_codigo": cuadrilla_codigo,
+        "componentes": normalizados,
+    }
+    serializado = json.dumps(contrato, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    if len(serializado.encode("utf-8")) > 50_000:
+        raise api.ErrorComplemento("La fórmula contractual supera el límite de 50 KB.")
+    if not ctx.preguntar(
+        f"Fórmula contractual Ecuador\nFecha base: {fecha_base}\nÁmbito: {ambito}\n"
+        f"Anticipo proporcional: {anticipo * 100:.3f}%\nCuadrilla base Bo: {cuadrilla_base:g}\n"
+        f"Componentes: {len(normalizados)}\n\n"
+        "Se guardará una copia de la fórmula en este proyecto. Los índices mensuales "
+        "se tomarán de la base importada por separado. El cálculo de cada planilla "
+        "se mostrará como provisional y no modifica metrados ni valores contractuales. "
+        "¿Guardar esta fórmula?"
+    ):
+        ctx.avisar("No se modificó la fórmula contractual.")
+        return
+    ajustes = dict(ctx.ajustes)
+    ajustes["reajuste_ecuador_contrato_json"] = serializado
+    ctx.editar.agregar_metrados([], ajustes=ajustes)
+    ctx.avisar("Fórmula contractual Ecuador guardada como snapshot del proyecto. Importa los índices IPCO/IPC del período para calcular el reajuste en Control de Obra.")
+
+
+def _modulo_reajuste(ctx):
+    modulo = types.ModuleType("reajuste_precios_ecuador")
+    codigo = ctx.recurso("reajuste_precios_ecuador.py")
+    if isinstance(codigo, bytes):
+        codigo = codigo.decode("utf-8")
+    exec(compile(codigo, "reajuste_precios_ecuador.py", "exec"), modulo.__dict__)
+    return modulo
+
+
 def registrar(app):
+    app.accion(
+        "configurar-formula-contractual-ecuador",
+        "Configurar fórmula contractual y anticipo Ecuador…",
+        configurar_formula_contractual_ecuador,
+        ayuda="Carga y valida el snapshot de fórmula, coeficientes, fecha base, anticipo y cuadrilla contractual para Control de Obra.",
+    )
     app.accion(
         "gestionar-reajuste-precios-ecuador",
         "Importar índices IPCO/IPC para reajuste de precios Ecuador…",
