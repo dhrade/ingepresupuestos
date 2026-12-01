@@ -78,6 +78,11 @@ def registrar(app):
         "Consultar / importar base de datos Ecuador…",
         gestionar_base_ecuador,
         ayuda="Consulta los catálogos instalados e importa registros propios desde CSV con fuente y vigencia.",
+    )    app.accion(
+        "aplicar-catalogo-apu-ecuador",
+        "Aplicar precios del catálogo al APU del proyecto…",
+        aplicar_catalogo_apu,
+        ayuda="Busca coincidencias exactas por código, tipo y unidad; muestra una vista previa y pide confirmación antes de cambiar precios del proyecto.",
     )
     app.accion(
         "configurar-comercial",
@@ -760,4 +765,127 @@ def gestionar_base_ecuador(ctx):
         "Se conservaron la fuente, la clasificación y la vigencia de cada dato. "
         "Los registros clasificados como oficiales requieren verificación "
         "documental antes de utilizarlos en cálculos o presentar ofertas."
+    )
+
+
+# ── Integración controlada del catálogo con los APU del proyecto ──────────────
+_TIPOS_POR_CATEGORIA = {
+    "materiales": "MAT",
+    "salarios": "MO",
+    "equipos": "EQ",
+}
+
+
+def _clave_recurso(valor):
+    return " ".join(str(valor or "").strip().casefold().split())
+
+
+def aplicar_catalogo_apu(ctx):
+    """Actualiza precios de recursos existentes tras coincidencia exacta y confirmación."""
+    p = ctx.presupuesto
+    base = _base_ecuador(ctx)
+    categorias = tuple(_TIPOS_POR_CATEGORIA)
+    r = ctx.pedir_datos(
+        "Aplicar catálogo Ecuador al APU",
+        [
+            api.Dato(
+                "categoria", "Tipo de recurso", "opcion",
+                valor="materiales",
+                opciones=categorias,
+            ),
+        ],
+        texto=(
+            "Solo se consideran recursos que ya existen en los APU del proyecto. "
+            "La coincidencia exige código, tipo y unidad iguales. Se excluyen "
+            "subpartidas, porcentajes, unidades distintas y códigos ambiguos. "
+            "Se mostrará una vista previa antes de guardar."
+        ),
+    )
+    if r is None:
+        return
+    categoria = r.get("categoria", "materiales")
+    if categoria not in _TIPOS_POR_CATEGORIA:
+        raise api.ErrorComplemento("La categoría seleccionada no es válida.")
+    tipo = _TIPOS_POR_CATEGORIA[categoria]
+
+    catalogo = {}
+    for fila in base["datos"].get(categoria, []):
+        if not isinstance(fila, dict):
+            continue
+        codigo = _clave_recurso(fila.get("codigo"))
+        unidad = _clave_recurso(fila.get("unidad"))
+        if not codigo or not unidad:
+            continue
+        clave = (codigo, unidad)
+        catalogo.setdefault(clave, []).append(fila)
+
+    recursos = {}
+    ambiguos = 0
+    for partida in p.hojas():
+        for insumo in partida.acu:
+            if insumo.tipo != tipo or insumo.es_subpartida or insumo.es_porcentaje:
+                continue
+            codigo = _clave_recurso(insumo.codigo)
+            unidad = _clave_recurso(insumo.unidad)
+            coincidencias = catalogo.get((codigo, unidad), [])
+            if len(coincidencias) != 1:
+                if len(coincidencias) > 1:
+                    ambiguos += 1
+                continue
+            fila = coincidencias[0]
+            valor = _numero(fila.get("valor"), -1.0, 0.0, 1_000_000_000.0)
+            if valor < 0:
+                continue
+            rid = insumo.recurso_id
+            if rid in recursos and recursos[rid]["valor"] != valor:
+                recursos.pop(rid, None)
+                ambiguos += 1
+                continue
+            recursos[rid] = {
+                "valor": valor,
+                "codigo": insumo.codigo,
+                "descripcion": insumo.descripcion,
+                "unidad": insumo.unidad,
+                "anterior": insumo.precio,
+                "fuente": _texto(fila.get("fuente"), 500),
+                "vigencia": _texto(fila.get("vigencia"), 40),
+                "clasificacion": _texto(fila.get("clasificacion"), 30),
+            }
+
+    if not recursos:
+        ctx.avisar(
+            "No hay coincidencias exactas para aplicar. Verifica que el catálogo "
+            "y los APU tengan el mismo código y unidad. No se modificó ningún precio."
+        )
+        return
+
+    lineas = []
+    cambios = {}
+    for rid, fila in list(recursos.items())[:30]:
+        cambios[rid] = fila["valor"]
+        lineas.append(
+            f'{fila["codigo"]} — {fila["descripcion"]} ({fila["unidad"]}): '
+            f'{fila["anterior"]:.4f} → {fila["valor"]:.4f} | '
+            f'{fila["clasificacion"]} | {fila["vigencia"]} | {fila["fuente"]}'
+        )
+    for rid, fila in list(recursos.items())[30:]:
+        cambios[rid] = fila["valor"]
+    resumen = (
+        f"Se encontraron {len(recursos)} recursos coincidentes en {categoria}. "
+        f"Ambiguos omitidos: {ambiguos}.\n\n"
+        + "\n".join(lineas)
+    )
+    if len(recursos) > 30:
+        resumen += f"\n… y {len(recursos) - 30} coincidencias adicionales."
+    resumen += (
+        "\n\nLos precios se guardarán en este proyecto y el motor recalculará "
+        "sus APU y totales. La base de datos no se modifica."
+    )
+    if not ctx.preguntar(resumen + "\n\n¿Aplicar estos precios ahora?"):
+        ctx.avisar("No se modificaron los precios del proyecto.")
+        return
+    ctx.editar.fijar_precios(cambios)
+    ctx.avisar(
+        f"Se actualizaron {len(cambios)} precios de recursos en el proyecto. "
+        "El catálogo permanece intacto; revisa el APU y los totales recalculados."
     )
