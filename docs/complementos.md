@@ -365,7 +365,17 @@ el encabezado, el pie y el tema del usuario— y el Excel. No se admite HTML.
 
 **`ctx`** — `presupuesto`, `recurso("datos/x.csv")` (bytes de un archivo del
 paquete), `indice(clave)`, `avisar(texto)`, `preguntar(texto)`,
-`pedir_archivo(("csv",))` y `editar`:
+`pedir_archivo(("csv",))`, el almacenamiento persistente (API 3) y `editar`:
+
+**Almacenamiento propio del complemento (API 3).** `ctx.leer_datos("catalogo.json")`
+lee texto UTF-8 guardado por ese complemento, o devuelve `None` si aún no existe.
+`ctx.guardar_datos("catalogo.json", contenido)` lo guarda de forma privada en
+`USER_DATA_DIR/complementos/datos/<id>/base/`, separado de los archivos instalados.
+Admite nombres simples `.json` y `.csv`, hasta 5 MB. Los datos sobreviven a
+actualizaciones y desinstalaciones del código; no se comparten entre complementos
+ni se guardan dentro del proyecto. El complemento debe validar el contenido y
+conservar copias de seguridad si cambia su formato.
+
 
 | | |
 |---|---|
