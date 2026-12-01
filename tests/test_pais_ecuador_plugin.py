@@ -760,3 +760,54 @@ def test_reajuste_ecuador_registra_accion_de_importacion_de_indices():
     complemento.registrar(app)
     assert ("accion", "gestionar-reajuste-precios-ecuador") in {(r.clase, r.clave) for r in app._registros}
     assert ("accion", "configurar-formula-contractual-ecuador") in {(r.clase, r.clave) for r in app._registros}
+
+
+def test_accion_expediente_ejecuta_flujo_de_guardado_sin_errores():
+    class ContextoPrueba:
+        def __init__(self):
+            self.guardado = None
+            self.avisos = []
+            self.formularios = 0
+
+        def expediente_contractual_ecuador(self, accion, datos=None):
+            if accion == "listar":
+                return {
+                    "partidas": [{"id": 10, "item": "01", "descripcion": "Excavación"}],
+                    "planillas": [],
+                }
+            self.guardado = (accion, datos)
+            return None
+
+        def pedir_datos(self, titulo, campos, texto=""):
+            self.formularios += 1
+            if self.formularios == 1:
+                return {"operacion": "cronograma"}
+            return {
+                "fecha_inicio": "2026-01-01",
+                "fecha_fin": "2026-12-31",
+                "documento": "Cronograma aprobado",
+                "version": "1",
+                "aprobado_en": "2025-12-20",
+                "aprobado_por": "Fiscalizador",
+                "observaciones": "",
+            }
+
+        def avisar(self, texto):
+            self.avisos.append(texto)
+
+    ctx = ContextoPrueba()
+    complemento.gestionar_expediente_contractual_ecuador(ctx)
+
+    assert ctx.guardado == (
+        "cronograma",
+        {
+            "fecha_inicio": "2026-01-01",
+            "fecha_fin": "2026-12-31",
+            "documento": "Cronograma aprobado",
+            "version": "1",
+            "aprobado_en": "2025-12-20",
+            "aprobado_por": "Fiscalizador",
+            "observaciones": "",
+        },
+    )
+    assert ctx.avisos
