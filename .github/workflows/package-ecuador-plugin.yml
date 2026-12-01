@@ -8,6 +8,7 @@ on:
       - "tests/test_pais_ecuador_plugin.py"
       - ".github/workflows/package-ecuador-plugin.yml"
       - "core/complementos/**"
+      - "ingepresupuestos/api.py"
   push:
     branches:
       - "feature/ecuador-plugin"
