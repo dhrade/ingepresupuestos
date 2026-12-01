@@ -33,6 +33,7 @@ def test_registra_accion_reporte_y_validador_apu():
         ("accion", "configurar-apu"),
         ("accion", "configurar-comercial"),
         ("accion", "gestionar-base-ecuador"),
+        ("accion", "aplicar-catalogo-apu-ecuador"),
         ("reporte", "apu-ecuador"),
         ("reporte", "simulacion-oferta-ecuador"),
         ("validador", "revision-apu-ecuador"),
@@ -370,3 +371,100 @@ def test_gestion_base_archivo_invalido_no_guarda_parcialmente(tmp_path):
     import pytest
     with pytest.raises(api.ErrorComplemento, match="categoría no válida"):
         complemento.gestionar_base_ecuador(Contexto())
+
+
+def _contexto_aplicar_catalogo(aceptar=True):
+    insumos = [
+        SimpleNamespace(
+            recurso_id=101, codigo="MAT-001", descripcion="Cemento",
+            tipo="MAT", unidad="saco", precio=9.5, es_subpartida=False,
+            es_porcentaje=False,
+        ),
+        SimpleNamespace(
+            recurso_id=102, codigo="MAT-002", descripcion="Arena",
+            tipo="MAT", unidad="m3", precio=12.0, es_subpartida=False,
+            es_porcentaje=False,
+        ),
+        SimpleNamespace(
+            recurso_id=103, codigo="MO-001", descripcion="Albañil",
+            tipo="MO", unidad="h", precio=4.0, es_subpartida=False,
+            es_porcentaje=False,
+        ),
+        SimpleNamespace(
+            recurso_id=104, codigo="MAT-003", descripcion="Herramienta %",
+            tipo="MAT", unidad="%CD", precio=3.0, es_subpartida=False,
+            es_porcentaje=True,
+        ),
+    ]
+    partida = SimpleNamespace(acu=tuple(insumos))
+    base = {
+        "pais_iso": "EC",
+        "moneda": "USD",
+        "datos": {
+            "salarios": [],
+            "materiales": [
+                {"codigo": "MAT-001", "descripcion": "Cemento",
+                 "unidad": "saco", "valor": 8.75, "fuente": "Lista proveedor",
+                 "vigencia": "2026-11", "clasificacion": "referencial"},
+                {"codigo": "MAT-002", "descripcion": "Arena",
+                 "unidad": "kg", "valor": 0.25, "fuente": "Lista proveedor",
+                 "vigencia": "2026-11", "clasificacion": "referencial"},
+                {"codigo": "MAT-003", "descripcion": "Herramienta",
+                 "unidad": "%CD", "valor": 2.0, "fuente": "Prueba",
+                 "vigencia": "2026-11", "clasificacion": "personalizada"},
+            ],
+            "equipos": [], "rendimientos": [], "rubros": [], "indices": [],
+        },
+        "actualizado_en": None,
+    }
+
+    class Editor:
+        def __init__(self):
+            self.precios = None
+
+        def fijar_precios(self, precios):
+            self.precios = dict(precios)
+
+    class Contexto:
+        def __init__(self):
+            self.presupuesto = SimpleNamespace(hojas=lambda: [partida])
+            self.editar = Editor()
+            self.mensajes = []
+            self.confirmacion = aceptar
+
+        def leer_datos(self, nombre):
+            return None
+
+        def recurso(self, ruta):
+            return json.dumps(base).encode("utf-8")
+
+        def guardar_datos(self, nombre, contenido):
+            pass
+
+        def pedir_datos(self, titulo, campos, *, texto=""):
+            return {"categoria": "materiales"}
+
+        def preguntar(self, texto):
+            self.confirmacion_texto = texto
+            return self.confirmacion
+
+        def avisar(self, texto):
+            self.mensajes.append(texto)
+
+    return Contexto()
+
+
+def test_aplicar_catalogo_apu_solo_actualiza_coincidencia_exacta_y_confirmada():
+    ctx = _contexto_aplicar_catalogo(aceptar=True)
+    complemento.aplicar_catalogo_apu(ctx)
+    assert ctx.editar.precios == {101: 8.75}
+    assert "MAT-001" in ctx.confirmacion_texto
+    assert "MAT-002" not in ctx.confirmacion_texto
+    assert "Se actualizaron 1 precios" in ctx.mensajes[-1]
+
+
+def test_aplicar_catalogo_apu_cancelado_no_modifica_precios():
+    ctx = _contexto_aplicar_catalogo(aceptar=False)
+    complemento.aplicar_catalogo_apu(ctx)
+    assert ctx.editar.precios is None
+    assert "No se modificaron" in ctx.mensajes[-1]
