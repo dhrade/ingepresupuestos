@@ -32,6 +32,7 @@ def test_registra_accion_reporte_y_validador_apu():
     assert registros == {
         ("accion", "configurar-apu"),
         ("accion", "configurar-comercial"),
+        ("accion", "aplicar-comercial-al-pie-ecuador"),
         ("accion", "gestionar-base-ecuador"),
         ("accion", "aplicar-catalogo-apu-ecuador"),
         ("accion", "armar-apu-ecuador"),
@@ -259,8 +260,8 @@ def test_valor_csv_acepta_decimal_coma_y_punto_y_rechaza_ambiguos():
 def test_manifiesto_declara_api4_y_version_actual_del_complemento():
     ruta = RAIZ / "complementos" / "pais-ecuador" / "complemento.json"
     manifiesto = json.loads(ruta.read_text(encoding="utf-8"))
-    assert manifiesto["api_version"] == 4
-    assert manifiesto["version"] == "1.5.0"
+    assert manifiesto["api_version"] == 5
+    assert manifiesto["version"] == "1.6.0"
 
 
 def test_gestion_base_consulta_catalogo_local_y_filtros():
@@ -478,8 +479,8 @@ def test_aplicar_catalogo_apu_cancelado_no_modifica_precios():
     assert "No se modificaron" in ctx.mensajes[-1]
 
 
-def test_api4_expone_operacion_transaccional_de_apu():
-    assert api.API_VERSION == 4
+def test_api5_expone_operaciones_transaccionales_de_apu_y_pie():
+    assert api.API_VERSION == 5
     assert hasattr(api.Editor, "reemplazar_apu")
     recurso = api.RecursoAPU(
         codigo="EC-MAT-TEST", descripcion="Cemento", tipo="MAT",
