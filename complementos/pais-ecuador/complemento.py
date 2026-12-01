@@ -71,6 +71,18 @@ def _ajustes(ajustes, presupuesto=None):
 
 def registrar(app):
     app.accion(
+        "configurar-comercial",
+        "Configurar indirectos y utilidad de oferta Ecuador…",
+        configurar_comercial,
+        ayuda="Define dónde se presenta la utilidad y el porcentaje general o por rubro; no duplica el pie del núcleo.",
+    )
+    app.reporte(
+        "simulacion-oferta-ecuador",
+        "Simulación de utilidad y oferta — Ecuador",
+        reporte_oferta,
+        ayuda="Compara precios base y precios simulados; no modifica el presupuesto original.",
+    )
+    app.accion(
         "configurar-apu",
         "Configurar ficha APU Ecuador del proyecto…",
         configurar,
@@ -272,3 +284,119 @@ def validar_apu(p):
                 nivel="error", partida_id=x.id,
             ))
     return avisos
+
+
+# ── Costos indirectos y utilidad comercial ────────────────────────────────────
+# El pie del núcleo ya calcula los gastos generales, utilidad e impuestos y
+# debe seguir siendo la fuente del total oficial del presupuesto. La API v2 es
+# deliberadamente de solo lectura para estos campos; por eso este complemento
+# guarda una política de simulación por proyecto y nunca presenta una
+# simulación como si hubiera cambiado los precios reales del núcleo.
+
+def _politica_comercial(ajustes):
+    modo = ajustes.get("utilidad_modo", "oferta")
+    if modo not in ("apu", "oferta"):
+        modo = "oferta"
+    pct = _numero(ajustes.get("utilidad_general_pct"), 0.0, 0.0, 100.0)
+    rubro = _texto(ajustes.get("utilidad_partida_id"), 30)
+    pct_rubro = _numero(ajustes.get("utilidad_partida_pct"), pct, 0.0, 100.0)
+    return {"modo": modo, "general_pct": pct,
+            "partida_id": rubro, "partida_pct": pct_rubro}
+
+
+def configurar_comercial(ctx):
+    p = ctx.presupuesto
+    v = _politica_comercial(ctx.ajustes)
+    opciones = tuple(f"{x.id} — {x.item} {x.descripcion}"[:120] for x in p.hojas())
+    if not opciones:
+        raise api.ErrorComplemento("El presupuesto no contiene partidas.")
+    ids = {f"{x.id} — {x.item} {x.descripcion}"[:120]: str(x.id)
+           for x in p.hojas()}
+    actual = next((k for k, val in ids.items() if val == v["partida_id"]), opciones[0])
+    r = ctx.pedir_datos(
+        "Indirectos y utilidad comercial — Ecuador",
+        [
+            api.Dato("utilidad_modo", "Dónde aplicar la utilidad (simulación)",
+                     "opcion", valor=v["modo"], opciones=("apu", "oferta"),
+                     ayuda="apu: se muestra dentro del precio unitario simulado. oferta: se muestra como recargo en la presentación de la oferta."),
+            api.Dato("utilidad_general_pct", "Porcentaje general de utilidad",
+                     "numero", valor=v["general_pct"], minimo=0, maximo=100,
+                     decimales=2, sufijo="%"),
+            api.Dato("utilidad_partida", "Rubro con porcentaje particular",
+                     "opcion", valor=actual, opciones=opciones,
+                     ayuda="Selecciona una partida para asignarle un porcentaje distinto."),
+            api.Dato("utilidad_partida_pct", "Utilidad del rubro seleccionado",
+                     "numero", valor=v["partida_pct"], minimo=0, maximo=100,
+                     decimales=2, sufijo="%"),
+        ],
+        texto=("Los costos indirectos (administración, seguros, garantías, "
+               "financieros, logística, etc.) se administran en el Pie del "
+               "presupuesto del programa. Esta ficha configura únicamente la "
+               "utilidad adicional de presentación y su simulación. No modifica "
+               "el pie, los APU ni los totales guardados. Comprueba que la "
+               "utilidad no esté incluida ya en el Pie.")
+    )
+    if r is None:
+        return
+    modo = r.get("utilidad_modo", "oferta")
+    if modo not in ("apu", "oferta"):
+        modo = "oferta"
+    nuevos = dict(ctx.ajustes)
+    nuevos.update({
+        "utilidad_modo": modo,
+        "utilidad_general_pct": _numero(r.get("utilidad_general_pct"), 0.0, 0.0, 100.0),
+        "utilidad_partida_id": ids.get(r.get("utilidad_partida", ""), ""),
+        "utilidad_partida_pct": _numero(r.get("utilidad_partida_pct"), 0.0, 0.0, 100.0),
+    })
+    ctx.guardar_ajustes(nuevos)
+    ctx.avisar("Se guardó la política de utilidad para este proyecto. Es una simulación; los precios y totales originales no cambiaron.")
+
+
+def reporte_oferta(p):
+    meta = _politica_comercial(p.ajustes)
+    partidas = p.hojas()
+    if not partidas:
+        raise api.ErrorComplemento("El presupuesto no contiene partidas.")
+    tiene_utilidad_pie = any(x.codigo.upper() == "UTIL" and x.valor > 0 for x in p.pie)
+    columnas = [
+        api.Columna("Ítem", 8), api.Columna("Descripción", 30),
+        api.Columna("Unidad", 8),
+        api.Columna("Metrado", 10, "derecha", p.decimales_metrado),
+        api.Columna("Utilidad", 10, "derecha", 2),
+        api.Columna("PU base", 12, "derecha", p.decimales),
+        api.Columna("PU simulado", 12, "derecha", p.decimales),
+        api.Columna("Parcial simulado", 12, "derecha", p.decimales),
+    ]
+    filas, total_base, total_simulado = [], 0.0, 0.0
+    for x in partidas:
+        pct = meta["partida_pct"] if meta["partida_id"] == str(x.id) else meta["general_pct"]
+        pu_sim = x.precio_unitario * (1 + pct / 100)
+        parcial_base = p.importe(x, x.precio_unitario)
+        parcial_sim = p.importe(x, pu_sim)
+        total_base += parcial_base
+        total_simulado += parcial_sim
+        filas.append([x.item, x.descripcion, x.unidad, x.metrado, pct,
+                      x.precio_unitario, api.redondear(pu_sim, p.decimales), parcial_sim])
+    bloques = [
+        api.Parrafo("Documento comparativo de simulación. No modifica los APU, precios unitarios, pie ni total oficial del proyecto."),
+        api.Campos([
+            ("Ubicación de utilidad", "Dentro del APU (simulado)" if meta["modo"] == "apu" else "En presentación de oferta (simulado)"),
+            ("Utilidad general", f'{meta["general_pct"]:.2f} %'),
+            ("Rubro con excepción", meta["partida_id"] or "Ninguno"),
+            ("Utilidad particular", f'{meta["partida_pct"]:.2f} %'),
+            ("Costos indirectos", "Se conservan según el Pie del presupuesto"),
+            ("Utilidad ya configurada en el Pie", "Sí; revisar para evitar duplicación" if tiene_utilidad_pie else "No detectada"),
+            ("Total base de partidas", _fmt(p, total_base, p.decimales)),
+            ("Total simulado de partidas", _fmt(p, total_simulado, p.decimales)),
+            ("Diferencia simulada", _fmt(p, total_simulado-total_base, p.decimales)),
+            ("Total oficial actual del proyecto", _fmt(p, p.total, p.decimales)),
+        ]),
+        api.Tabla(columnas, filas),
+    ]
+    if tiene_utilidad_pie:
+        bloques.insert(1, api.Parrafo(
+            "ATENCIÓN: el Pie del presupuesto ya contiene una línea de utilidad. "
+            "La simulación agrega el porcentaje configurado sobre el PU y no "
+            "descuenta esa utilidad existente; no sumes ambos resultados en una oferta.",
+            negrita=True))
+    return api.Documento("Simulación de utilidad y oferta — Ecuador", bloques)
