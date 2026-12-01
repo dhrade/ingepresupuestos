@@ -709,10 +709,11 @@ def test_pie_nucleo_calcula_indirectos_utilidad_e_iva_en_orden_correcto(monkeypa
 
 
 def test_reajuste_pol_inomico_ecuador_con_cuadrilla_y_componentes():
-    import importlib.util
+    import importlib.util, sys
     ruta = RAIZ / "complementos" / "pais-ecuador" / "reajuste_precios_ecuador.py"
     spec = importlib.util.spec_from_file_location("reajuste_ec", ruta)
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
     xs = [
         mod.Componente("B", "Mano de obra", .300, "mano_obra"),
