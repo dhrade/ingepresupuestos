@@ -404,3 +404,84 @@ def test_snapshot_conserva_indices_de_varios_periodos_por_partida(monkeypatch, t
         _contrato(), resultado, "2026-03-31")
     assert {x["periodo"] for x in capturados} == {"2026-02", "2026-03"}
     assert len(capturados) == 4
+
+
+def test_get_valorizacion_detalle_conecta_criterios_con_ids_reales_de_partidas(monkeypatch, tmp_path):
+    """La ruta de lectura de planilla debe pasar IDs reales, no números de ítem."""
+    ruta = tmp_path / "planilla.sqlite"
+
+    def conectar():
+        db = sqlite3.connect(ruta)
+        db.row_factory = sqlite3.Row
+        return db
+
+    conn = conectar()
+    conn.executescript("""
+        CREATE TABLE proyectos (
+            id INTEGER PRIMARY KEY, complementos_ajustes TEXT
+        );
+        CREATE TABLE partidas (
+            id INTEGER PRIMARY KEY, proyecto_id INTEGER, item TEXT,
+            descripcion TEXT, unidad TEXT, metrado REAL,
+            precio_unitario REAL, nivel INTEGER, es_titulo INTEGER,
+            es_subanalisis INTEGER DEFAULT 0, sub_presupuesto_id INTEGER,
+            rendimiento REAL DEFAULT 1
+        );
+        CREATE VIEW partidas_ppto AS
+            SELECT * FROM partidas WHERE COALESCE(es_subanalisis,0)=0;
+        CREATE TABLE valorizaciones (
+            id INTEGER PRIMARY KEY, proyecto_id INTEGER, numero INTEGER,
+            periodo_desde TEXT, periodo_hasta TEXT, estado TEXT
+        );
+        CREATE TABLE valorizacion_detalle (
+            valorizacion_id INTEGER, partida_id INTEGER,
+            metrado_periodo REAL, origen TEXT,
+            UNIQUE(valorizacion_id,partida_id)
+        );
+        INSERT INTO proyectos VALUES (1, '{}');
+        INSERT INTO partidas VALUES
+            (10,1,'01','Excavación','m3',1,100,1,0,0,NULL,1),
+            (11,1,'02','Hormigón','m3',2,100,1,0,0,NULL,1);
+        INSERT INTO valorizaciones VALUES
+            (20,1,1,'2026-02-01','2026-02-28','abierta');
+        INSERT INTO valorizacion_detalle VALUES
+            (20,10,1,'manual'), (20,11,2,'manual');
+    """)
+    from core import ecuador_cronograma_contractual as expediente
+    expediente.asegurar_esquema(conn)
+    for partida, periodo in ((10, "2026-02"), (11, "2026-03")):
+        expediente.guardar_criterio_reajuste_partida(
+            conn, 20, 1, partida,
+            periodo_programado="2026-02",
+            periodo_ejecucion=periodo,
+            causa_desfase="entidad_contratante",
+            criterio_indice="revision_manual",
+            periodo_indice_aplicado=periodo,
+            soporte=f"Acta partida {partida}",
+            revisado_por="Fiscalizador",
+            revisado_en="2026-04-01",
+        )
+    conn.commit()
+    conn.close()
+
+    monkeypatch.setattr(valorizacion, "get_db", conectar)
+    monkeypatch.setattr(valorizacion, "_contrato_reajuste_ecuador",
+                        lambda proyecto: {"activo": True})
+    llamadas = []
+
+    def calcular(proyecto, periodo, monto):
+        llamadas.append((periodo, monto))
+        return {
+            "aplica": True, "po": monto, "pr": monto * 1.1,
+            "reajuste": monto * 0.1, "periodo": periodo,
+            "detalle": [], "estado": "provisional",
+        }
+
+    monkeypatch.setattr(valorizacion, "_reajuste_ecuador_del_periodo", calcular)
+    filas, resumen = valorizacion.get_valorizacion_detalle(20)
+
+    assert [(x["id"], x["act_val"]) for x in filas] == [(10, 100.0), (11, 200.0)]
+    assert llamadas == [("2026-02", 100.0), ("2026-03", 200.0)]
+    assert resumen["reajuste"]["aplica"] is True
+    assert resumen["reajuste"]["reajuste"] == 30.0
+    assert [x["partida_id"] for x in resumen["reajuste"]["detalle_partidas"]] == [10, 11]
