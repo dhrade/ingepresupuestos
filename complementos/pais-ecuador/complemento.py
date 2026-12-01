@@ -834,6 +834,10 @@ def aplicar_catalogo_apu(ctx):
                     ambiguos += 1
                 continue
             fila = coincidencias[0]
+            if (_texto(fila.get("fuente"), 500) == ""
+                    or _texto(fila.get("vigencia"), 40) == ""
+                    or fila.get("clasificacion") not in _CLASIFICACIONES):
+                continue
             valor = _numero(fila.get("valor"), -1.0, 0.0, 1_000_000_000.0)
             if valor < 0:
                 continue
