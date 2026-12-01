@@ -30,7 +30,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from types import MappingProxyType
 from typing import Any, Callable, Mapping, Sequence
 
-API_VERSION = 4
+API_VERSION = 5
 
 
 class ErrorComplemento(Exception):
@@ -337,6 +337,22 @@ class Dato:
 
 
 @dataclass(frozen=True)
+class RubroPie:
+    """Línea del Pie del presupuesto configurable por un complemento. (API 5)
+
+    tipo: rubro | pct_cd | pct_sub | pct_util | subtotal.
+    Los porcentajes se expresan en puntos porcentuales (15 = 15%).
+    """
+    codigo: str
+    nombre: str
+    tipo: str
+    pct: float = 0.0
+    activo: bool = True
+    mostrar_pct: bool = True
+    destacado: bool = False
+
+
+@dataclass(frozen=True)
 class Totales:
     costo_directo: float
     total: float
@@ -423,6 +439,13 @@ class Editor:
                        ajustes: Mapping[str, Any] | None = None) -> None:
         """Reemplaza el análisis de una partida en una transacción deshacible.
         Conserva el precio único por recurso dentro del proyecto. (API 4)"""
+        raise NotImplementedError
+
+    def reemplazar_pie(self, rubros: Sequence[RubroPie]) -> None:
+        """Reemplaza las líneas del Pie en una transacción deshacible. (API 5)
+        No borra los detalles de gastos generales; las líneas rubro conservan
+        sus importes por código cuando se vuelven a utilizar.
+        """
         raise NotImplementedError
 
     def fijar_metrado(self, partida_id: int, cantidad: float, *,
@@ -512,7 +535,7 @@ class Contexto:
 __all__ = [
     'API_VERSION', 'Aplicacion', 'Aviso', 'Campos', 'Columna', 'Contexto',
     'Dato', 'Documento', 'Editor', 'ErrorComplemento', 'Fila', 'FilaMetrado', 'Insumo', 'InsumoTotal',
-    'LineaMetrado', 'LineaPie', 'Metrado', 'Moneda', 'Parrafo', 'Partida', 'PartidaNueva', 'Presupuesto', 'RecursoAPU',
+    'LineaMetrado', 'LineaPie', 'Metrado', 'Moneda', 'Parrafo', 'Partida', 'PartidaNueva', 'Presupuesto', 'RecursoAPU', 'RubroPie',
     'SaltoPagina', 'Tabla', 'Titulo', 'Totales', 'acero_kg_m',
     'idioma', 'redondear',
 ]
