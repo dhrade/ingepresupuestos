@@ -51,3 +51,31 @@ def test_rechaza_sueldo_cero_y_clasificacion_desconocida():
     d["clasificacion"] = "inventada"
     with pytest.raises(Exception, match="Clasificación"):
         laboral.validar_trabajador(d)
+
+
+
+def test_categoria_se_filtra_por_vigencia_del_proyecto():
+    t = laboral.validar_trabajador(fila())
+    assert laboral.vigente_en_fecha(t, "2026-06-30")
+    assert not laboral.vigente_en_fecha(t, "2025-12-31")
+    t["vigencia_hasta"] = "2026-06-30"
+    assert laboral.vigente_en_fecha(t, "2026-06-30")
+    assert not laboral.vigente_en_fecha(t, "2026-07-01")
+
+
+def test_fecha_de_vigencia_debe_ser_iso():
+    t = laboral.validar_trabajador(fila())
+    with pytest.raises(Exception, match="YYYY-MM-DD"):
+        laboral.vigente_en_fecha(t, "30/06/2026")
+
+
+def test_recurso_mo_apu_es_hora_hh_con_cuadrilla_y_costo_horario():
+    t = laboral.validar_trabajador(fila())
+    calculo = laboral.calcular(494.53, sbu=482, fondo_reserva=True)
+    recurso = laboral.recurso_apu(t, calculo, 2)
+    assert recurso.tipo == "MO"
+    assert recurso.unidad == "hh"
+    assert recurso.cuadrilla == 2
+    assert recurso.cantidad == 0
+    assert recurso.precio == pytest.approx(calculo["costo_hora_normal"])
+    assert recurso.codigo.startswith("EC-MO-")
