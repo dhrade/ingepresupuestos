@@ -708,33 +708,46 @@ def test_pie_nucleo_calcula_indirectos_utilidad_e_iva_en_orden_correcto(monkeypa
 
 
 def test_reajuste_pol_inomico_ecuador_con_cuadrilla_y_componentes():
-    from complementos.pais_ecuador.reajuste_precios_ecuador import Componente, calcular_reajuste
+    import importlib.util
+    ruta = RAIZ / "complementos" / "pais-ecuador" / "reajuste_precios_ecuador.py"
+    spec = importlib.util.spec_from_file_location("reajuste_ec", ruta)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
     xs = [
-        Componente("B", "Mano de obra", .300, "mano_obra"),
-        Componente("C", "Cemento", .400, "principal", 100, 110, "INEC IPCO", "2026-01", "2026-02"),
-        Componente("X", "No principales", .300, "no_principal", 200, 210, "INEC IPCO tipología", "2026-01", "2026-02"),
+        mod.Componente("B", "Mano de obra", .300, "mano_obra"),
+        mod.Componente("C", "Cemento", .500, "principal", 100, 110, "INEC IPCO", "2026-01", "2026-02"),
+        mod.Componente("X", "No principales", .200, "no_principal", 200, 210, "INEC IPCO tipología", "2026-01", "2026-02"),
     ]
-    r = calcular_reajuste(1000, xs, cuadrilla_base=500, cuadrilla_periodo=550)
-    assert r.factor == 1.075
-    assert r.pr == 1075
-    assert r.reajuste == 75
+    r = mod.calcular_reajuste(1000, xs, cuadrilla_base=500, cuadrilla_periodo=550)
+    from decimal import Decimal
+    assert r.factor == Decimal("1.090")
+    assert r.pr == 1090
+    assert r.reajuste == 90
 
 
 def test_reajuste_ecuador_descuenta_anticipo_proporcional():
-    from complementos.pais_ecuador.reajuste_precios_ecuador import Componente, calcular_reajuste
-    r = calcular_reajuste(1000, [Componente("C","Cemento",1,"principal",100,120,"INEC","2026-01","2026-02")], anticipo_proporcional=200)
+    import importlib.util
+    ruta = RAIZ / "complementos" / "pais-ecuador" / "reajuste_precios_ecuador.py"
+    spec = importlib.util.spec_from_file_location("reajuste_ec", ruta)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    r = mod.calcular_reajuste(1000, [mod.Componente("C","Cemento",1,"principal",100,120,"INEC","2026-01","2026-02")], anticipo_proporcional=200)
     assert r.po == 800 and r.pr == 960 and r.reajuste == 160
 
 
 def test_reajuste_ecuador_valida_suma_coeficientes_y_limite_x():
     import pytest
-    from complementos.pais_ecuador.reajuste_precios_ecuador import Componente, ErrorReajuste, validar_formula
-    with pytest.raises(ErrorReajuste, match="1,000"):
-        validar_formula([Componente("C","Cemento",.8,"principal",100,110,"INEC","2026-01","2026-02")])
-    with pytest.raises(ErrorReajuste, match="0,200"):
-        validar_formula([
-            Componente("C","Cemento",.799,"principal",100,110,"INEC","2026-01","2026-02"),
-            Componente("X","No principales",.201,"no_principal",100,110,"INEC","2026-01","2026-02")])
+    import importlib.util
+    ruta = RAIZ / "complementos" / "pais-ecuador" / "reajuste_precios_ecuador.py"
+    spec = importlib.util.spec_from_file_location("reajuste_ec", ruta)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    with pytest.raises(mod.ErrorReajuste, match="1,000"):
+        mod.validar_formula([mod.Componente("C","Cemento",.8,"principal",100,110,"INEC","2026-01","2026-02")])
+    with pytest.raises(mod.ErrorReajuste, match="0,200"):
+        mod.validar_formula([
+            mod.Componente("C","Cemento",.799,"principal",100,110,"INEC","2026-01","2026-02"),
+            mod.Componente("X","No principales",.201,"no_principal",100,110,"INEC","2026-01","2026-02")])
 
 
 def test_reajuste_ecuador_registra_accion_de_importacion_de_indices():
