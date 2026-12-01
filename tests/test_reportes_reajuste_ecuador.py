@@ -57,7 +57,7 @@ def test_html_pdf_muestra_identificacion_y_soporte_del_reajuste_por_partida(monk
     monkeypatch.setattr(pdf_reports, "get_decimales_ppto", lambda: 2)
     monkeypatch.setattr(pdf_reports, "_moneda_simbolo", lambda _m: "$")
     monkeypatch.setattr(pdf_reports, "_brand_colors", lambda *a: ("#000000", "#111111", "#222222"))
-    monkeypatch.setattr(pdf_reports, "colores_titulos", lambda: {1: "#111111", 2: "#222222", 3: "#333333", 4: "#444444"})
+    monkeypatch.setattr(pdf_reports, "colores_titulos", lambda: {i: "#222222" for i in range(1, 10)})
 
     html = pdf_reports._html_valorizacion(val, proy, filas, resumen)
 
@@ -85,8 +85,7 @@ def test_excel_valorizacion_genera_hoja_y_desglose_por_partida(monkeypatch):
     monkeypatch.setattr(exporter, "_setup_impresion", lambda *a, **k: None)
     monkeypatch.setattr(exporter, "_filas_hdr", lambda *a, **k: 1)
     monkeypatch.setattr(exporter, "get_decimales_metrado", lambda: 2)
-    monkeypatch.setattr(exporter, "get_decimales_ppto", lambda: 2)
-    monkeypatch.setattr(pdf_reports, "colores_titulos", lambda: {1: "#111111", 2: "#222222", 3: "#333333", 4: "#444444"})
+    monkeypatch.setattr(pdf_reports, "colores_titulos", lambda: {i: "#222222" for i in range(1, 10)})
     monkeypatch.setattr(database, "get_decimales_ppto", lambda: 2)
 
     import core.valorizacion as valorizacion
