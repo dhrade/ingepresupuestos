@@ -798,10 +798,24 @@ class _ValorizacionesPanel(QWidget):
     def _pintar_resumen(self, resumen):
         moneda = self._proy.get('moneda', 'Soles')
         pct = resumen.get('pct_fisico', 0) or 0
-        self.lbl_resumen.setText(
-            tr("Avance físico: {pct:.2f}%    ·    "
-            "Acumulado: {acumulado}    ·    "
-            "Saldo: {saldo}").format(pct=pct, acumulado=fmt_num(resumen.get('acu_val', 0), moneda), saldo=fmt_num(resumen.get('sal_val', 0), moneda)))
+        texto = tr("Avance físico: {pct:.2f}%    ·    "
+                   "Acumulado: {acumulado}    ·    "
+                   "Saldo: {saldo}").format(
+            pct=pct, acumulado=fmt_num(resumen.get('acu_val', 0), moneda),
+            saldo=fmt_num(resumen.get('sal_val', 0), moneda))
+        reajuste = resumen.get('reajuste') or {}
+        if reajuste.get('aplica') and reajuste.get('reajuste') is not None:
+            texto += tr("    ·    Reajuste provisional: {valor}").format(
+                valor=fmt_num(reajuste.get('reajuste', 0), moneda))
+            detalle = reajuste.get('detalle') or []
+            self.lbl_resumen.setToolTip(
+                tr("Factor K: {k} | Período: {periodo} | Fecha base: {base} | "
+                   "Componentes: {n}. Revisar cronograma y publicación definitiva de índices.").format(
+                    k=reajuste.get('k', '—'), periodo=reajuste.get('periodo', '—'),
+                    base=reajuste.get('fecha_base', '—'), n=len(detalle)))
+        else:
+            self.lbl_resumen.setToolTip(reajuste.get('motivo', '') or '')
+        self.lbl_resumen.setText(texto)
         self._sync_botones(resumen.get('estado'))
 
     def _set(self, row, col, text, *, pid_part=None, es_tit=False, nivel=1,
