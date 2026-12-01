@@ -99,7 +99,7 @@ def test_reporte_oferta_aplica_excepcion_por_partida_sin_alterar_total_base():
 
     class PresupuestoPrueba:
         ajustes = {
-            "utilidad_modo": "oferta",
+            "utilidad_modo": "apu",
             "utilidad_general_pct": 10,
             "utilidad_partida_id": "2",
             "utilidad_partida_pct": 20,
@@ -131,3 +131,40 @@ def test_reporte_oferta_aplica_excepcion_por_partida_sin_alterar_total_base():
     assert tabla.filas[1][6] == 6.0
     # El reporte es una simulación: el total original sigue siendo 280.
     assert PresupuestoPrueba.total == 280.0
+
+
+def test_modalidad_oferta_no_modifica_precio_unitario_y_separa_utilidad():
+    partida = SimpleNamespace(
+        id=7, item="07", descripcion="Excavación", unidad="m3",
+        metrado=3.0, precio_unitario=20.0,
+    )
+
+    class PresupuestoOferta:
+        ajustes = {"utilidad_modo": "oferta", "utilidad_general_pct": 15}
+        decimales = 2
+        decimales_metrado = 2
+        total = 69.0
+        pie = ()
+
+        @staticmethod
+        def hojas():
+            return [partida]
+
+        @staticmethod
+        def importe(partida, precio):
+            return round(partida.metrado * precio, 2)
+
+        class moneda:
+            @staticmethod
+            def numero(valor, decimales=2):
+                return f"{valor:.{decimales}f}"
+
+    documento = complemento.reporte_oferta(PresupuestoOferta())
+    campos = next(x for x in documento.bloques if isinstance(x, api.Campos))
+    valores = dict(campos.pares)
+    assert valores["Costo base de partidas"] == "60.00"
+    assert valores["Utilidad simulada"] == "9.00"
+    assert valores["Subtotal de partidas con utilidad"] == "69.00"
+    tabla = next(x for x in documento.bloques if isinstance(x, api.Tabla))
+    assert tabla.filas[0][5] == 20.0
+    assert tabla.filas[0][6] == 20.0
