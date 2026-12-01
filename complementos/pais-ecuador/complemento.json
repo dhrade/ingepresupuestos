@@ -2,7 +2,7 @@
   "esquema": 1,
   "id": "pais-ecuador",
   "nombre": "Ecuador — Construcción y Presupuestos",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "autor": "IngePresupuestos — adaptación comunitaria Ecuador",
   "licencia": "GPL-3.0-or-later",
   "descripcion": "Complemento integral Ecuador con APU, mano de obra, Pie comercial, bibliotecas y reajuste contractual por fórmula polinómica ecuatoriana con índices IPCO/IPC del INEC.",
