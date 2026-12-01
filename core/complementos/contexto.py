@@ -279,6 +279,84 @@ class _Editor(api.Editor):
                         sub_presupuesto_id, precios)
         return [x['item_id'] for x in r['added']]
 
+    def reemplazar_apu(self, partida_id, rendimiento, recursos):
+        """Reemplaza el análisis completo en una sola transacción."""
+        self._propia(partida_id)
+        from ingepresupuestos.api import RecursoAPU
+        from core import partidas_ops
+        filas = list(recursos)
+        if not filas or len(filas) > 500:
+            raise api.ErrorComplemento("el APU debe tener entre 1 y 500 recursos")
+        rend = _numero(rendimiento, "rendimiento")
+        if rend <= 0:
+            raise api.ErrorComplemento("el rendimiento debe ser mayor que cero")
+        vistos = set()
+        for n, r in enumerate(filas, 1):
+            if not isinstance(r, RecursoAPU):
+                raise api.ErrorComplemento(f"recurso {n}: tipo de dato no válido")
+            codigo = str(r.codigo or "").strip()[:80]
+            descripcion = str(r.descripcion or "").strip()[:300]
+            tipo = str(r.tipo or "").strip().upper()
+            unidad = str(r.unidad or "").strip()[:20]
+            if not codigo or not descripcion or not unidad or tipo not in ("MAT", "MO", "EQ", "SC"):
+                raise api.ErrorComplemento(f"recurso {n}: código, descripción, tipo o unidad no válidos")
+            if unidad.startswith("%"):
+                raise api.ErrorComplemento("los recursos porcentuales deben configurarse en el pie del presupuesto, no como insumos ordinarios")
+            clave = (codigo.casefold(), tipo, unidad.casefold())
+            if clave in vistos:
+                raise api.ErrorComplemento(f"recurso {n}: código y unidad duplicados dentro del APU")
+            vistos.add(clave)
+            _numero(r.precio, f"precio del recurso {codigo}")
+            _numero(r.cantidad, f"cantidad del recurso {codigo}")
+            _numero(r.cuadrilla, f"cuadrilla del recurso {codigo}")
+            if r.cuadrilla > 0 and tipo in ("MO", "EQ"):
+                from core.database import recurso_por_dia, recurso_por_hora
+                if (recurso_por_dia(tipo, unidad) or recurso_por_hora(tipo, unidad)) and rend <= 0:
+                    raise api.ErrorComplemento(f"recurso {codigo}: falta rendimiento para calcular la cuadrilla")
+
+        def cambio(conn, proy):
+            partida = conn.execute(
+                "SELECT proyecto_id, es_titulo, es_subanalisis FROM partidas WHERE id=?",
+                (partida_id,)).fetchone()
+            if not partida or partida['proyecto_id'] != self._pid or partida['es_titulo'] or partida['es_subanalisis']:
+                raise ErrorMCP("la partida no admite un análisis APU")
+            conn.execute("UPDATE partidas SET rendimiento=? WHERE id=?", (rend, partida_id))
+            conn.execute("DELETE FROM acu_items WHERE partida_id=?", (partida_id,))
+            for r in filas:
+                codigo = str(r.codigo).strip()[:80]
+                descripcion = str(r.descripcion).strip()[:300]
+                tipo = str(r.tipo).strip().upper()
+                unidad = str(r.unidad).strip()[:20]
+                existentes = conn.execute(
+                    "SELECT id, descripcion, tipo, unidad FROM recursos WHERE codigo=?",
+                    (codigo,)).fetchall()
+                exactos = [x for x in existentes if x['tipo'] == tipo and
+                           (x['unidad'] or '').casefold() == unidad.casefold() and
+                           (x['descripcion'] or '').strip().casefold() == descripcion.casefold()]
+                if len(exactos) > 1 or (existentes and len(exactos) != 1):
+                    raise ErrorMCP(f"el código {codigo} ya existe con datos distintos o ambiguos en el catálogo general")
+                if exactos:
+                    recurso_id = exactos[0]['id']
+                else:
+                    recurso_id = conn.execute(
+                        "INSERT INTO recursos (codigo, descripcion, tipo, unidad, precio, indice_inei) VALUES (?,?,?,?,?,'')",
+                        (codigo, descripcion, tipo, unidad, float(r.precio))).lastrowid
+                precio_proyecto = conn.execute(
+                    "SELECT COALESCE(ai.precio, rc.precio, 0) precio, COUNT(*) n "
+                    "FROM acu_items ai JOIN partidas pa ON pa.id=ai.partida_id "
+                    "JOIN recursos rc ON rc.id=ai.recurso_id "
+                    "WHERE pa.proyecto_id=? AND ai.recurso_id=? AND ai.sub_partida_id IS NULL "
+                    "GROUP BY COALESCE(ai.precio, rc.precio, 0) ORDER BY n DESC, precio DESC LIMIT 1",
+                    (self._pid, recurso_id)).fetchone()
+                rid = partidas_ops.insertar_insumo(
+                    conn, partida_id, recurso_id, cuadrilla=float(r.cuadrilla),
+                    cantidad=float(r.cantidad))
+                if not precio_proyecto:
+                    conn.execute("UPDATE acu_items SET precio=? WHERE id=?",
+                                 (float(r.precio), rid))
+            partidas_ops._recalcular_pu(conn, partida_id)
+
+        self._hacer(self._ops._escribir, '', self._pid, 'presupuesto', cambio)
     def fijar_metrado(self, partida_id, cantidad, *, reemplazar_planilla=False):
         self._propia(partida_id)
         self._hacer(self._ops.set_metrado, partida_id,
