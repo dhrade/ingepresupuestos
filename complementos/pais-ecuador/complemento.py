@@ -585,55 +585,130 @@ def _valor_csv(texto):
 
 
 def gestionar_base_ecuador(ctx):
+    """Consulta e importa el catálogo local sin conexión a Internet."""
     base = _base_ecuador(ctx)
-    conteos = [f"{k}: {len(base['datos'][k])}" for k in _CATEGORIAS_BASE]
-    ctx.avisar(
-        "Base de datos Ecuador instalada y disponible sin Internet.\\n"
-        + " | ".join(conteos)
-        + "\\nLos registros importados se guardan fuera del ZIP del complemento "
-          "y sobreviven a sus actualizaciones."
+    opciones_categoria = ("todas",) + _CATEGORIAS_BASE
+    campos = [
+        api.Dato(
+            "operacion", "¿Qué deseas hacer?", "opcion",
+            valor="Consultar", opciones=("Consultar", "Importar CSV"),
+        ),
+        api.Dato(
+            "categoria", "Categoría", "opcion",
+            valor="todas", opciones=opciones_categoria,
+        ),
+        api.Dato(
+            "buscar", "Texto para buscar (código o descripción)", "texto",
+            valor="",
+        ),
+    ]
+    r = ctx.pedir_datos(
+        "Base de datos Ecuador — Catálogos",
+        campos,
+        texto=(
+            "La base local funciona sin Internet. Los registros importados "
+            "se conservan al actualizar o desinstalar el código del complemento. "
+            "Cada dato debe conservar fuente, vigencia y clasificación."
+        ),
     )
-    if not ctx.preguntar(
-        "¿Deseas importar ahora un archivo CSV con datos ecuatorianos? "
-        "Debe incluir categoria,codigo,descripcion,unidad,valor,fuente,vigencia,clasificacion."
-    ):
+    if r is None:
+        return
+    operacion = r.get("operacion", "Consultar")
+    categoria = r.get("categoria", "todas")
+    if categoria not in opciones_categoria:
+        categoria = "todas"
+    consulta = _texto(r.get("buscar"), 120).casefold()
+
+    if operacion == "Consultar":
+        categorias = (_CATEGORIAS_BASE if categoria == "todas" else (categoria,))
+        coincidencias = []
+        for nombre in categorias:
+            for fila in base["datos"][nombre]:
+                texto = " ".join(str(fila.get(k, "")) for k in
+                                 ("codigo", "descripcion", "unidad", "fuente"))
+                if not consulta or consulta in texto.casefold():
+                    coincidencias.append((nombre, fila))
+        if not coincidencias:
+            ctx.avisar(
+                "No se encontraron registros con esos filtros. "
+                "La base está preparada para importar datos documentados."
+            )
+            return
+        lineas = []
+        for nombre, fila in coincidencias[:30]:
+            lineas.append(
+                f"[{nombre.upper()}] {fila.get('codigo') or 'S/C'} — "
+                f"{fila.get('descripcion', '')} | "
+                f"{fila.get('valor', '')} {fila.get('unidad', '')} | "
+                f"{fila.get('clasificacion', '')} | "
+                f"Vigencia: {fila.get('vigencia', '')} | "
+                f"Fuente: {fila.get('fuente', '')}"
+            )
+        restantes = len(coincidencias) - len(lineas)
+        mensaje = (
+            f"Registros encontrados: {len(coincidencias)}. "
+            f"Se muestran {len(lineas)} como máximo.\n"
+            + "\n".join(lineas)
+        )
+        if restantes:
+            mensaje += f"\nHay {restantes} registros adicionales; afina la búsqueda."
+        ctx.avisar(mensaje)
+        return
+
+    if operacion != "Importar CSV":
+        ctx.avisar("Operación no reconocida; no se modificó la base de datos.")
         return
     ruta = ctx.pedir_archivo(("csv",))
     if not ruta:
         return
     try:
-        with open(ruta, "r", encoding="utf-8-sig", newline="") as fh:
+        from pathlib import Path
+        archivo = Path(ruta)
+        if archivo.stat().st_size > 2_000_000:
+            raise api.ErrorComplemento("El CSV supera el límite de 2 MB.")
+        with archivo.open("r", encoding="utf-8-sig", newline="") as fh:
             lector = csv.DictReader(fh)
-            requeridas = {"categoria", "codigo", "descripcion", "unidad",
-                          "valor", "fuente", "vigencia", "clasificacion"}
-            if not lector.fieldnames or not requeridas.issubset(
-                    {str(x).strip().lower() for x in lector.fieldnames}):
+            requeridas = {
+                "categoria", "codigo", "descripcion", "unidad", "valor",
+                "fuente", "vigencia", "clasificacion",
+            }
+            encabezados = {str(x).strip().lower() for x in (lector.fieldnames or ())}
+            if not requeridas.issubset(encabezados):
                 raise api.ErrorComplemento(
                     "El CSV no contiene todas las columnas obligatorias: "
                     + ", ".join(sorted(requeridas))
                 )
-            # Normaliza encabezados sin alterar los datos del usuario.
             filas = []
+            claves_csv = set()
             for n, original in enumerate(lector, 2):
                 if n > 5002:
                     raise api.ErrorComplemento("El CSV supera 5000 registros.")
-                fila = {str(k).strip().lower(): (v or "").strip()
-                        for k, v in original.items() if k is not None}
-                categoria = fila.get("categoria", "").lower()
+                fila = {
+                    str(k).strip().lower(): (v or "").strip()
+                    for k, v in original.items() if k is not None
+                }
+                categoria_fila = fila.get("categoria", "").lower()
                 clasificacion = fila.get("clasificacion", "").lower()
-                if categoria not in _CATEGORIAS_BASE:
+                if categoria_fila not in _CATEGORIAS_BASE:
                     raise api.ErrorComplemento(
-                        f"Línea {n}: categoría no válida ({categoria})."
+                        f"Línea {n}: categoría no válida ({categoria_fila})."
                     )
                 if clasificacion not in _CLASIFICACIONES:
                     raise api.ErrorComplemento(
-                        f"Línea {n}: clasificacion debe ser oficial, referencial o personalizada."
+                        f"Línea {n}: clasificación debe ser oficial, referencial o personalizada."
                     )
-                if not fila.get("descripcion") or not fila.get("fuente") \\
-                        or not fila.get("vigencia"):
+                if not fila.get("descripcion") or not fila.get("fuente") or not fila.get("vigencia"):
                     raise api.ErrorComplemento(
                         f"Línea {n}: descripción, fuente y vigencia son obligatorias."
                     )
+                codigo = fila.get("codigo", "")[:80]
+                clave = (categoria_fila, codigo.casefold())
+                if codigo and clave in claves_csv:
+                    raise api.ErrorComplemento(
+                        f"Línea {n}: el código {codigo} está repetido en el mismo CSV."
+                    )
+                if codigo:
+                    claves_csv.add(clave)
                 try:
                     valor = _valor_csv(fila.get("valor"))
                 except (ValueError, OverflowError):
@@ -645,37 +720,44 @@ def gestionar_base_ecuador(ctx):
                         f"Línea {n}: valor debe ser un número igual o mayor que cero."
                     )
                 filas.append({
-                    "codigo": fila.get("codigo", "")[:80],
+                    "codigo": codigo,
                     "descripcion": fila["descripcion"][:300],
                     "unidad": fila.get("unidad", "")[:40],
                     "valor": valor,
                     "fuente": fila["fuente"][:500],
                     "vigencia": fila["vigencia"][:40],
                     "clasificacion": clasificacion,
-                } | {"categoria": categoria})
+                    "categoria": categoria_fila,
+                })
     except UnicodeDecodeError:
         raise api.ErrorComplemento("El CSV debe estar guardado en UTF-8.") from None
+    except csv.Error as e:
+        raise api.ErrorComplemento(f"El CSV no tiene una estructura válida: {e}") from None
     except OSError as e:
         raise api.ErrorComplemento(f"No se pudo leer el CSV: {e}") from None
+
     if not filas:
         ctx.avisar("El CSV no contiene registros para importar.")
         return
-    # Reemplaza solo el mismo código dentro de la misma categoría; el resto
-    # del catálogo y los proyectos históricos permanecen intactos.
+
+    # Primero se valida el archivo completo; solo después se modifica la base.
+    # Un código existente se actualiza dentro de su categoría, sin borrar otros.
     for fila in filas:
         lista = base["datos"][fila["categoria"]]
         codigo = fila["codigo"]
         if codigo:
-            lista[:] = [x for x in lista if x.get("codigo") != codigo]
+            lista[:] = [x for x in lista if x.get("codigo", "").casefold() != codigo.casefold()]
         lista.append({k: v for k, v in fila.items() if k != "categoria"})
+
     from datetime import datetime, timezone
     base["actualizado_en"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    ctx.guardar_datos(_ARCHIVO_BASE, json.dumps(
-        base, ensure_ascii=False, indent=2, allow_nan=False
-    ))
+    ctx.guardar_datos(
+        _ARCHIVO_BASE,
+        json.dumps(base, ensure_ascii=False, indent=2, allow_nan=False),
+    )
     ctx.avisar(
         f"Importación completada: {len(filas)} registros. "
         "Se conservaron la fuente, la clasificación y la vigencia de cada dato. "
-        "Los registros clasificados como oficiales requieren verificación documental "
-        "antes de utilizarlos en cálculos o presentar ofertas."
+        "Los registros clasificados como oficiales requieren verificación "
+        "documental antes de utilizarlos en cálculos o presentar ofertas."
     )
