@@ -509,6 +509,8 @@ def calcular_mano_obra_ecuador(ctx):
 def aplicar_comercial_al_pie(ctx):
     """Lleva indirectos/utilidad al Pie real del presupuesto, sin duplicar."""
     p = ctx.presupuesto
+    if p.moneda.nombre != "Dólares":
+        raise api.ErrorComplemento("El Pie Ecuador requiere que el proyecto use Dólares (USD). No se hizo ninguna conversión.")
     v = _politica_comercial(ctx.ajustes)
     if v["modo"] != "oferta":
         raise api.ErrorComplemento(
@@ -539,8 +541,10 @@ def aplicar_comercial_al_pie(ctx):
     for clave, nombre, pct in categorias:
         codigo = "EC_" + clave.upper()
         lineas.append(api.RubroPie(codigo, nombre, "pct_cd", pct, True, True))
+    if categorias:
+        lineas.append(api.RubroPie("SUB_CD_IND", "Subtotal costo directo + indirectos", "subtotal", 0, True, False))
     if v["utilidad_general_pct"] > 0:
-        lineas.append(api.RubroPie("UTIL", "Utilidad", "pct_cd",
+        lineas.append(api.RubroPie("UTIL", "Utilidad", "pct_sub",
                                    v["utilidad_general_pct"], True, True))
     lineas.append(api.RubroPie("SUB", "Subtotal", "subtotal", 0, True, False))
     if iva > 0:
@@ -549,9 +553,9 @@ def aplicar_comercial_al_pie(ctx):
         "Se reemplazarán las líneas actuales del Pie por esta estructura:",
         *[f"{x.nombre}: {x.pct:g}%" if x.tipo != "subtotal" else x.nombre for x in lineas],
         "",
-        "Los porcentajes se aplican al costo directo; la utilidad se calcula "
-        "como porcentaje del costo directo (el Pie del núcleo). El IVA se "
-        "aplica al subtotal. Los detalles de gastos generales existentes se "
+        "Los indirectos se aplican al costo directo; la utilidad se calcula "
+        "sobre el subtotal posterior a indirectos. El IVA se aplica al "
+        "subtotal final. Los detalles de gastos generales existentes se "
         "conservan en la base, pero ya no aparecerán si sus códigos no están "
         "en las líneas nuevas.",
         "",
