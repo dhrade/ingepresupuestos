@@ -72,18 +72,22 @@ def test_ficha_no_inventa_iva_si_el_presupuesto_no_tiene_linea_de_impuesto():
     assert ficha["iva_pct"] == 0.0
 
 
-def test_politica_comercial_normaliza_modo_y_porcentajes():
+def test_politica_comercial_normaliza_modo_categorias_y_porcentajes_por_partida():
     politica = complemento._politica_comercial({
         "utilidad_modo": "desconocido",
         "utilidad_general_pct": 12.5,
-        "utilidad_partida_id": " 42 ",
-        "utilidad_partida_pct": 18,
+        "indirectos_general_pct": 8,
+        "ind_admin_pct": 2,
+        "ind_tecnico_pct": 3,
+        "ajustes_partidas_json": '[{"partida_id":"42","utilidad_pct":18,"indirectos_pct":11}]',
     })
-    assert politica == {
-        "modo": "oferta",
-        "general_pct": 12.5,
-        "partida_id": "42",
-        "partida_pct": 18.0,
+    assert politica["modo"] == "oferta"
+    assert politica["utilidad_general_pct"] == 12.5
+    assert politica["indirectos_general_pct"] == 8
+    assert politica["categorias"]["ind_admin_pct"] == 2
+    assert politica["categorias"]["ind_tecnico_pct"] == 3
+    assert politica["partidas"]["42"] == {
+        "utilidad_pct": 18.0, "indirectos_pct": 11.0,
     }
 
 
@@ -130,6 +134,61 @@ def test_reporte_oferta_aplica_excepcion_por_partida_sin_alterar_total_base():
     assert tabla.filas[1][4] == 20.0
     assert tabla.filas[1][6] == 6.0
     # El reporte es una simulación: el total original sigue siendo 280.
+    assert PresupuestoPrueba.total == 280.0
+
+
+def test_reporte_oferta_desglosa_indirectos_y_utilidad_por_rubro():
+    partida_a = SimpleNamespace(
+        id=1, item="01", descripcion="Hormigón", unidad="m3",
+        metrado=2.0, precio_unitario=100.0,
+    )
+    partida_b = SimpleNamespace(
+        id=2, item="02", descripcion="Acero", unidad="kg",
+        metrado=10.0, precio_unitario=5.0,
+    )
+
+    class PresupuestoPrueba:
+        ajustes = {
+            "utilidad_modo": "apu",
+            "utilidad_general_pct": 10,
+            "indirectos_general_pct": 5,
+            "ajustes_partidas_json": '[{"partida_id":"2","utilidad_pct":20,"indirectos_pct":8}]',
+        }
+        decimales = 2
+        decimales_metrado = 2
+        total = 280.0
+        pie = ()
+
+        @staticmethod
+        def hojas():
+            return [partida_a, partida_b]
+
+        @staticmethod
+        def importe(partida, precio):
+            return round(partida.metrado * precio, 2)
+
+        class moneda:
+            @staticmethod
+            def numero(valor, decimales=2):
+                return f"{valor:.{decimales}f}"
+
+    documento = complemento.reporte_oferta(PresupuestoPrueba())
+    campos = next(x for x in documento.bloques if isinstance(x, api.Campos))
+    valores = dict(campos.pares)
+    assert valores["Costo directo"] == "250.00"
+    assert valores["Total de indirectos simulados"] == "18.00"
+    assert valores["Total de utilidad simulada"] == "26.80"
+    assert valores["Subtotal simulado sin impuestos"] == "294.80"
+    tabla = next(x for x in documento.bloques if isinstance(x, api.Tabla))
+    assert tabla.filas[0][5] == 5.0
+    assert tabla.filas[0][6] == 10.0
+    assert tabla.filas[0][7] == 10.0
+    assert tabla.filas[0][8] == 11.0
+    assert tabla.filas[1][5] == 8.0
+    assert tabla.filas[1][6] == 4.0
+    assert tabla.filas[1][7] == 20.0
+    assert tabla.filas[1][8] == 10.8
+    # La simulación no escribe sobre el presupuesto original.
     assert PresupuestoPrueba.total == 280.0
 
 
