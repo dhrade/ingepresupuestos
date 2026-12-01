@@ -5787,6 +5787,32 @@ def _html_valorizacion(val: dict, proy: dict, filas: list, resumen: dict) -> str
         else:
             parts.append('<p><b>No calculado:</b> '
                          + escape(str(reajuste.get('motivo', 'Faltan datos'))) + '</p>')
+            for error in reajuste.get('errores', []):
+                parts.append('<p>• ' + escape(str(error)) + '</p>')
+        partidas_reajuste = reajuste.get('detalle_partidas') or []
+        if partidas_reajuste:
+            parts.append('<h4>Desglose de reajuste por partida</h4>')
+            cab_partidas = ['ID partida', 'Período aplicado', 'Criterio',
+                            'Causa registrada', 'Revisor', 'Po', 'Pr', 'Reajuste']
+            trs_partidas = ['<tr>' + ''.join(
+                f'<th>{escape(x)}</th>' for x in cab_partidas) + '</tr>']
+            for item in partidas_reajuste:
+                criterio = item.get('criterio') or {}
+                calculo = item.get('resultado') or {}
+                celdas = [
+                    item.get('partida_id', ''),
+                    criterio.get('periodo_indice_aplicado', ''),
+                    criterio.get('criterio_indice', ''),
+                    criterio.get('causa_desfase', ''),
+                    criterio.get('revisado_por', ''),
+                    calculo.get('po', ''),
+                    calculo.get('pr', ''),
+                    calculo.get('reajuste', ''),
+                ]
+                trs_partidas.append('<tr>' + ''.join(
+                    f'<td>{escape(str(x))}</td>' for x in celdas) + '</tr>')
+            parts.append('<table class="data" width="100%"><tbody>'
+                         + ''.join(trs_partidas) + '</tbody></table>')
         parts.append('<p style="font-size:8pt">El reajuste se presenta separado del valor contractual de la planilla. '
                      'Si es provisional, requiere revisión del cronograma y de los índices definitivos.</p>')
     return "\n".join(parts)
