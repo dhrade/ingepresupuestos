@@ -20,7 +20,7 @@ def test_manifiesto_ecuador_es_valido_y_no_duplica_el_perfil_del_nucleo():
     ruta = RAIZ / "complementos" / "pais-ecuador" / "complemento.json"
     manifiesto = esquema.validar(json.loads(ruta.read_text(encoding="utf-8")))
     assert manifiesto["id"] == "pais-ecuador"
-    assert "paises" not in manifiesto
+    assert manifiesto["paises"] == []
     assert manifiesto["indices"][0]["clave"] == "IPCO"
     assert manifiesto["indices"][0]["valores"] == []
 
