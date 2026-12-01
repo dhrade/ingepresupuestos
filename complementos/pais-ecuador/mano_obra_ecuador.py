@@ -20,6 +20,9 @@ SBU_2026 = 482.0
 PARAMETROS_2026 = {
     "sbu": SBU_2026,
     "aporte_patronal_iess_pct": 11.15,
+    "contribuciones_adicionales_pct": 1.0,
+    "fuente_contribuciones_adicionales": "Contribución del 1% sobre planillas; Disposición General Décima Primera del Código Orgánico Monetario y Financiero; reflejada en tabla CAMICON 2026",
+    "url_contribuciones_adicionales": "https://vigente.ec/norma/comyf/dg-11",
     "fondo_reserva_pct": 8.33,
     "decimo_tercero_meses": 12.0,
     "decimo_cuarto_meses": 12.0,
@@ -125,7 +128,8 @@ def combinar(actual: dict[str, Any], nuevo: dict[str, Any]) -> dict[str, Any]:
 
 
 def calcular(remuneracion_mensual: float, *, sbu: float = SBU_2026,
-             aporte_patronal_pct: float = 11.15, fondo_reserva: bool = False,
+             aporte_patronal_pct: float = 11.15, contribuciones_adicionales_pct: float = 1.0,
+             fondo_reserva: bool = False,
              fondo_reserva_pct: float = 8.33, jornada_horas: float = 8.0,
              dias_productivos_anuales: float = 234.0) -> dict[str, float]:
     """Costo referencial por hora normal; no sustituye liquidación de nómina.
@@ -136,6 +140,7 @@ def calcular(remuneracion_mensual: float, *, sbu: float = SBU_2026,
     sueldo = _num(remuneracion_mensual, "remuneración mensual", 0.01)
     base_sbu = _num(sbu, "SBU", 0.01)
     iess_pct = _num(aporte_patronal_pct, "aporte patronal IESS", 0, 30)
+    adicionales_pct = _num(contribuciones_adicionales_pct, "contribuciones adicionales", 0, 10)
     fr_pct = _num(fondo_reserva_pct, "fondo de reserva", 0, 20)
     horas_dia = _num(jornada_horas, "jornada diaria", 1, 24)
     dias = _num(dias_productivos_anuales, "días productivos anuales", 1, 366)
@@ -143,9 +148,10 @@ def calcular(remuneracion_mensual: float, *, sbu: float = SBU_2026,
     decimo_cuarto_anual = base_sbu
     vacaciones_mensual = sueldo / 24
     aporte_iess_anual = sueldo * 12 * iess_pct / 100
+    contribuciones_adicionales_anual = sueldo * 12 * adicionales_pct / 100
     fondo_anual = sueldo * fr_pct / 100 if fondo_reserva else 0.0
     remuneracion_anual = sueldo * 12
-    costo_anual = remuneracion_anual + decimo_tercero_anual + decimo_cuarto_anual + aporte_iess_anual + fondo_anual
+    costo_anual = remuneracion_anual + decimo_tercero_anual + decimo_cuarto_anual + aporte_iess_anual + contribuciones_adicionales_anual + fondo_anual
     horas_anuales = dias * horas_dia
     hora = costo_anual / horas_anuales
     return {
@@ -154,6 +160,7 @@ def calcular(remuneracion_mensual: float, *, sbu: float = SBU_2026,
         "decimo_cuarto_mensual": decimo_cuarto_anual / 12,
         "vacaciones_mensual_informativo": vacaciones_mensual,
         "aporte_patronal_iess_mensual": aporte_iess_anual / 12,
+        "contribuciones_adicionales_mensual": contribuciones_adicionales_anual / 12,
         "fondo_reserva_mensual": fondo_anual / 12,
         "remuneracion_anual": remuneracion_anual,
         "costo_laboral_anual": costo_anual,
