@@ -5797,7 +5797,7 @@ def _html_valorizacion(val: dict, proy: dict, filas: list, resumen: dict) -> str
             partidas_por_id = {f.get('id'): f for f in filas if f.get('id') is not None}
             cab_partidas = ['Ítem', 'Partida', 'ID', 'Período aplicado',
                             'Criterio', 'Causa registrada', 'Revisor',
-                            'Po', 'Pr', 'Reajuste']
+                            'Fecha revisión', 'Po', 'Pr', 'Reajuste']
             trs_partidas = ['<tr>' + ''.join(
                 f'<th>{escape(x)}</th>' for x in cab_partidas) + '</tr>']
             for item in partidas_reajuste:
@@ -5812,6 +5812,7 @@ def _html_valorizacion(val: dict, proy: dict, filas: list, resumen: dict) -> str
                     criterio.get('criterio_indice', ''),
                     criterio.get('causa_desfase', ''),
                     criterio.get('revisado_por', ''),
+                    criterio.get('revisado_en', ''),
                     calculo.get('po', ''),
                     calculo.get('pr', ''),
                     calculo.get('reajuste', ''),
