@@ -254,3 +254,115 @@ def test_manifiesto_declara_api_3_para_almacenamiento_persistente():
     manifiesto = json.loads(ruta.read_text(encoding="utf-8"))
     assert manifiesto["api_version"] == 3
     assert manifiesto["version"] == "1.1.0"
+
+
+def test_gestion_base_consulta_catalogo_local_y_filtros():
+    class Contexto:
+        ajustes = {}
+
+        def __init__(self):
+            self.mensajes = []
+
+        def leer_datos(self, nombre):
+            return None
+
+        def recurso(self, ruta):
+            return (RAIZ / "complementos" / "pais-ecuador" / ruta).read_bytes()
+
+        def guardar_datos(self, nombre, contenido):
+            raise AssertionError("Consultar no debe modificar la base")
+
+        def pedir_datos(self, titulo, campos, *, texto=""):
+            return {"operacion": "Consultar", "categoria": "todas", "buscar": "hormigón"}
+
+        def avisar(self, texto):
+            self.mensajes.append(texto)
+
+    ctx = Contexto()
+    complemento.gestionar_base_ecuador(ctx)
+    assert len(ctx.mensajes) == 1
+    assert "No se encontraron registros" in ctx.mensajes[0]
+
+
+def test_gestion_base_importa_csv_y_persiste_trazabilidad(tmp_path):
+    csv_path = tmp_path / "materiales.csv"
+    csv_path.write_text(
+        "categoria,codigo,descripcion,unidad,valor,fuente,vigencia,clasificacion\n"
+        "materiales,CEM-001,Cemento Portland,saco,8.75,Proveedor local,2026-11,referencial\n",
+        encoding="utf-8",
+    )
+
+    class Contexto:
+        ajustes = {}
+
+        def __init__(self):
+            self.guardado = None
+            self.mensajes = []
+
+        def leer_datos(self, nombre):
+            return None
+
+        def recurso(self, ruta):
+            return (RAIZ / "complementos" / "pais-ecuador" / ruta).read_bytes()
+
+        def guardar_datos(self, nombre, contenido):
+            self.guardado = (nombre, json.loads(contenido))
+
+        def pedir_datos(self, titulo, campos, *, texto=""):
+            return {"operacion": "Importar CSV", "categoria": "todas", "buscar": ""}
+
+        def pedir_archivo(self, extensiones):
+            assert extensiones == ("csv",)
+            return str(csv_path)
+
+        def avisar(self, texto):
+            self.mensajes.append(texto)
+
+    ctx = Contexto()
+    complemento.gestionar_base_ecuador(ctx)
+    nombre, base = ctx.guardado
+    assert nombre == complemento._ARCHIVO_BASE
+    assert len(base["datos"]["materiales"]) == 1
+    registro = base["datos"]["materiales"][0]
+    assert registro["codigo"] == "CEM-001"
+    assert registro["valor"] == 8.75
+    assert registro["fuente"] == "Proveedor local"
+    assert registro["vigencia"] == "2026-11"
+    assert registro["clasificacion"] == "referencial"
+    assert base["actualizado_en"]
+    assert "Importación completada: 1 registros" in ctx.mensajes[-1]
+
+
+def test_gestion_base_archivo_invalido_no_guarda_parcialmente(tmp_path):
+    csv_path = tmp_path / "invalido.csv"
+    csv_path.write_text(
+        "categoria,codigo,descripcion,unidad,valor,fuente,vigencia,clasificacion\n"
+        "materiales,A,Material A,kg,2.5,Fuente,2026,referencial\n"
+        "desconocida,B,Material B,kg,3,Fuente,2026,referencial\n",
+        encoding="utf-8",
+    )
+
+    class Contexto:
+        ajustes = {}
+
+        def leer_datos(self, nombre):
+            return None
+
+        def recurso(self, ruta):
+            return (RAIZ / "complementos" / "pais-ecuador" / ruta).read_bytes()
+
+        def pedir_datos(self, titulo, campos, *, texto=""):
+            return {"operacion": "Importar CSV", "categoria": "todas", "buscar": ""}
+
+        def pedir_archivo(self, extensiones):
+            return str(csv_path)
+
+        def guardar_datos(self, nombre, contenido):
+            raise AssertionError("Un CSV inválido no debe persistirse")
+
+        def avisar(self, texto):
+            pass
+
+    import pytest
+    with pytest.raises(api.ErrorComplemento, match="categoría no válida"):
+        complemento.gestionar_base_ecuador(Contexto())
