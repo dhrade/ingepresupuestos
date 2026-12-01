@@ -747,6 +747,162 @@ def _modulo_reajuste(ctx):
     return modulo
 
 
+def gestionar_expediente_contractual_ecuador(ctx):
+    """Registra y consulta cronograma, reprogramaciones y eventos de planillas."""
+    datos = ctx.expediente_contractual_ecuador("listar")
+    partidas = datos.get("partidas", [])
+    planillas = datos.get("planillas", [])
+    if not partidas:
+        ctx.avisar("El proyecto no tiene partidas para registrar en el expediente contractual.")
+        return
+    op = ctx.pedir_datos(
+        "Expediente contractual Ecuador",
+        [api.Dato(
+            "operacion", "Qué deseas gestionar", "opcion",
+            valor="cronograma",
+            opciones=(
+                "cronograma", "fechas_partida", "reprogramacion",
+                "eventos_planilla", "criterio_reajuste", "consultar_partida",
+            ),
+        )],
+        texto=(
+            "Registra información contractual documentada. El complemento "
+            "no determina por sí solo responsabilidades ni selecciona índices "
+            "de reajuste; las decisiones requieren revisión y soporte."
+        ),
+    )
+    if op is None:
+        return
+    accion = op["operacion"]
+    por_partida = {
+        f'{x["id"]} — {x.get("item") or ""} — {x.get("descripcion") or ""}': x["id"]
+        for x in partidas
+    }
+    por_planilla = {
+        f'{x["id"]} — {x.get("periodo_hasta") or "sin período"} — {x.get("estado") or ""}': x["id"]
+        for x in planillas
+    }
+    if accion == "cronograma":
+        r = ctx.pedir_datos("Cronograma contractual aprobado", [
+            api.Dato("fecha_inicio", "Inicio contractual (AAAA-MM-DD)", "texto"),
+            api.Dato("fecha_fin", "Fin contractual (AAAA-MM-DD)", "texto"),
+            api.Dato("documento", "Documento contractual / cronograma", "texto"),
+            api.Dato("version", "Versión o revisión", "texto", valor="1"),
+            api.Dato("aprobado_en", "Fecha de aprobación (AAAA-MM-DD)", "texto"),
+            api.Dato("aprobado_por", "Aprobado por", "texto"),
+            api.Dato("observaciones", "Observaciones", "parrafo"),
+        ])
+        if r is None:
+            return
+        ctx.expediente_contractual_ecuador("cronograma", r)
+    elif accion == "fechas_partida":
+        r = ctx.pedir_datos("Fechas y desfase de una partida", [
+            api.Dato("partida", "Partida", "opcion", valor=next(iter(por_partida)), opciones=tuple(por_partida)),
+            api.Dato("inicio_contractual", "Inicio contractual (AAAA-MM-DD)", "texto"),
+            api.Dato("fin_contractual", "Fin contractual (AAAA-MM-DD)", "texto"),
+            api.Dato("inicio_real", "Inicio real (AAAA-MM-DD)", "texto"),
+            api.Dato("fin_real", "Fin real (AAAA-MM-DD)", "texto"),
+            api.Dato("causa_desfase", "Causa / estado de revisión", "opcion", valor="pendiente_revision",
+                     opciones=("sin_desfase", "contratista", "entidad_contratante", "fuerza_mayor", "concurrente", "pendiente_revision", "otra")),
+            api.Dato("soporte", "Bitácora, informe u otro soporte", "texto"),
+            api.Dato("observaciones", "Observaciones", "parrafo"),
+        ])
+        if r is None:
+            return
+        pid = por_partida.get(r.pop("partida"))
+        if pid is None:
+            raise api.ErrorComplemento("La partida seleccionada no está disponible.")
+        r["partida_id"] = pid
+        ctx.expediente_contractual_ecuador("fechas_partida", r)
+    elif accion == "reprogramacion":
+        r = ctx.pedir_datos("Registrar reprogramación de partida", [
+            api.Dato("partida", "Partida", "opcion", valor=next(iter(por_partida)), opciones=tuple(por_partida)),
+            api.Dato("revision", "Número de revisión", "entero", valor=1, minimo=1, maximo=9999),
+            api.Dato("inicio", "Inicio reprogramado (AAAA-MM-DD)", "texto"),
+            api.Dato("fin", "Fin reprogramado (AAAA-MM-DD)", "texto"),
+            api.Dato("estado", "Estado", "opcion", valor="pendiente", opciones=("pendiente", "aprobada", "rechazada")),
+            api.Dato("fecha_aprobacion", "Fecha de aprobación (si aplica)", "texto"),
+            api.Dato("documento", "Documento de aprobación", "texto"),
+            api.Dato("causa", "Causa", "opcion", valor="otra",
+                     opciones=("sin_desfase", "contratista", "entidad_contratante", "fuerza_mayor", "concurrente", "pendiente_revision", "otra")),
+            api.Dato("observaciones", "Observaciones", "parrafo"),
+        ])
+        if r is None:
+            return
+        pid = por_partida.get(r.pop("partida"))
+        if pid is None:
+            raise api.ErrorComplemento("La partida seleccionada no está disponible.")
+        r["partida_id"] = pid
+        ctx.expediente_contractual_ecuador("reprogramacion", r)
+    elif accion == "eventos_planilla":
+        if not planillas:
+            ctx.avisar("No existen planillas registradas en el proyecto.")
+            return
+        r = ctx.pedir_datos("Presentación y pago de planilla", [
+            api.Dato("planilla", "Planilla", "opcion", valor=next(iter(por_planilla)), opciones=tuple(por_planilla)),
+            api.Dato("presentada_en", "Fecha de presentación (AAAA-MM-DD)", "texto"),
+            api.Dato("pagada_en", "Fecha de pago (AAAA-MM-DD)", "texto"),
+            api.Dato("soporte_presentacion", "Oficio / constancia de presentación", "texto"),
+            api.Dato("soporte_pago", "Comprobante de pago", "texto"),
+            api.Dato("observaciones", "Observaciones", "parrafo"),
+        ])
+        if r is None:
+            return
+        vid = por_planilla.get(r.pop("planilla"))
+        if vid is None:
+            raise api.ErrorComplemento("La planilla seleccionada no está disponible.")
+        r["valorizacion_id"] = vid
+        ctx.expediente_contractual_ecuador("eventos_planilla", r)
+    elif accion == "criterio_reajuste":
+        if not planillas:
+            ctx.avisar("No existen planillas registradas en el proyecto.")
+            return
+        r = ctx.pedir_datos("Criterio revisado de reajuste por partida", [
+            api.Dato("planilla", "Planilla", "opcion", valor=next(iter(por_planilla)), opciones=tuple(por_planilla)),
+            api.Dato("partida", "Partida", "opcion", valor=next(iter(por_partida)), opciones=tuple(por_partida)),
+            api.Dato("periodo_programado", "Período programado (AAAA-MM)", "texto"),
+            api.Dato("periodo_ejecucion", "Período de ejecución (AAAA-MM)", "texto"),
+            api.Dato("causa_desfase", "Causa", "opcion", valor="pendiente_revision",
+                     opciones=("sin_desfase", "contratista", "entidad_contratante", "fuerza_mayor", "concurrente", "pendiente_revision", "otra")),
+            api.Dato("criterio_indice", "Criterio de índice", "opcion", valor="pendiente_revision",
+                     opciones=("cronograma_vigente", "cronograma_original", "revision_manual", "pendiente_revision")),
+            api.Dato("periodo_indice_aplicado", "Período de índice aplicado (AAAA-MM)", "texto"),
+            api.Dato("soporte", "Soporte documental", "texto"),
+            api.Dato("revisado_por", "Responsable de revisión", "texto"),
+            api.Dato("revisado_en", "Fecha de revisión (AAAA-MM-DD)", "texto"),
+            api.Dato("observaciones", "Observaciones", "parrafo"),
+        ])
+        if r is None:
+            return
+        vid = por_planilla.get(r.pop("planilla"))
+        pid = por_partida.get(r.pop("partida"))
+        if vid is None or pid is None:
+            raise api.ErrorComplemento("La planilla o partida seleccionada no está disponible.")
+        r.update({"valorizacion_id": vid, "partida_id": pid})
+        ctx.expediente_contractual_ecuador("criterio_reajuste", r)
+    else:
+        r = ctx.pedir_datos("Consultar expediente de partida", [
+            api.Dato("partida", "Partida", "opcion", valor=next(iter(por_partida)), opciones=tuple(por_partida)),
+        ] + ([api.Dato("planilla", "Planilla (opcional)", "opcion", valor=next(iter(por_planilla)), opciones=tuple(por_planilla))]
+             if planillas else []))
+        if r is None:
+            return
+        pid = por_partida.get(r["partida"])
+        vid = por_planilla.get(r["planilla"]) if r.get("planilla") else None
+        expediente = ctx.expediente_contractual_ecuador(
+            "partida", {"partida_id": pid, "valorizacion_id": vid} if vid else {"partida_id": pid})
+        ctx.avisar(json.dumps(expediente, ensure_ascii=False, indent=2)[:12000])
+        return
+    ctx.avisar("El expediente contractual Ecuador se guardó en la base de datos del proyecto. No se ha inferido responsabilidad ni se ha cambiado automáticamente el cálculo de reajuste.")
+
+
+    app.accion(
+        "gestionar-expediente-contractual-ecuador",
+        "Gestionar expediente contractual, cronograma y planillas Ecuador…",
+        gestionar_expediente_contractual_ecuador,
+        ayuda="Registra cronograma contractual, fechas por partida, reprogramaciones, hitos de presentación/pago y criterios revisados de reajuste; conserva soportes y no infiere responsabilidades.",
+    )
+
 def registrar(app):
     app.accion(
         "configurar-formula-contractual-ecuador",
