@@ -17,6 +17,9 @@ on:
     paths:
       - "complementos/pais-ecuador/**"
       - "tests/test_pais_ecuador_plugin.py"
+      - "tests/test_biblioteca_rubros_ecuador.py"
+      - "tests/test_mano_obra_ecuador.py"
+      - "ingepresupuestos/api.py"
       - ".github/workflows/package-ecuador-plugin.yml"
       - "core/complementos/**"
 
