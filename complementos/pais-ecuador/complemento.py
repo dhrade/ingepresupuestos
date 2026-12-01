@@ -282,6 +282,7 @@ def calcular_mano_obra_ecuador(ctx):
     calculo = modulo.calcular(
         trabajador["remuneracion_mensual"], sbu=parametros["sbu"],
         aporte_patronal_pct=parametros["aporte_patronal_iess_pct"],
+        contribuciones_adicionales_pct=parametros["contribuciones_adicionales_pct"],
         fondo_reserva=bool(r.get("antiguedad")),
         fondo_reserva_pct=parametros["fondo_reserva_pct"],
         jornada_horas=r.get("jornada", 8),
@@ -307,6 +308,7 @@ def calcular_mano_obra_ecuador(ctx):
         f"Décimo cuarto provisionado: USD {calculo['decimo_cuarto_mensual']:.2f}/mes\n"
         f"Vacaciones (referencia informativa, no sumada): USD {calculo['vacaciones_mensual_informativo']:.2f}/mes\n"
         f"Aporte patronal IESS (11,15%): USD {calculo['aporte_patronal_iess_mensual']:.2f}/mes\n"
+        f"Contribución adicional de planillas (1%, separada del IESS): USD {calculo['contribuciones_adicionales_mensual']:.2f}/mes\n"
         f"Fondo de reserva: USD {calculo['fondo_reserva_mensual']:.2f}/mes\n"
         f"Costo laboral anual estimado: USD {calculo['costo_laboral_anual']:.2f}/año\n"
         f"Costo laboral mensual promedio: USD {calculo['costo_laboral_mensual']:.2f}/mes\n"
