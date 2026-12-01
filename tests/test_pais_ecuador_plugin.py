@@ -30,6 +30,7 @@ def test_registra_accion_reporte_y_validador_apu():
     complemento.registrar(app)
     registros = {(r.clase, r.clave) for r in app._registros}
     assert registros == {
+        ("accion", "gestionar-expediente-contractual-ecuador"),
         ("accion", "configurar-apu"),
         ("accion", "configurar-comercial"),
         ("accion", "configurar-formula-contractual-ecuador"),
