@@ -458,3 +458,38 @@ Cualquier otro se muestra con la línea del complemento donde ocurrió.
 - El vocabulario no llega a los reportes.
 - Los cambios de país, vocabulario o unidades se ven al volver a abrir cada
   ventana.
+
+
+## Complemento Ecuador: mano de obra y costo horario
+
+El complemento «Ecuador — Construcción y Presupuestos» incorpora un motor
+referencial de costo horario laboral. La acción **Importar / consultar salarios
+sectoriales y categorías laborales Ecuador** recibe un CSV UTF-8 con estas
+columnas obligatorias:
+
+`codigo,categoria,ocupacion,remuneracion_mensual,clasificacion,fuente,vigencia_desde`
+
+Columnas opcionales: `vigencia_hasta,observaciones`. La clasificación debe ser
+`oficial`, `referencial` o `personalizada`. Cada fila conserva su fuente y
+vigencia; los códigos coincidentes se actualizan y los demás se mantienen.
+
+La acción **Calcular costo horario de mano de obra Ecuador** calcula por
+separado remuneración mensual, décimo tercero, décimo cuarto, vacaciones,
+aporte patronal IESS y fondo de reserva cuando el trabajador cumple más de un
+año con el mismo empleador. Guarda un snapshot de la categoría y parámetros
+utilizados.
+
+Parámetros incorporados para 2026: SBU USD 482 (Acuerdo Ministerial
+MDT-2025-195) y aporte patronal IESS 11,15% (IESS). El fondo de reserva se
+modela al 8,33% desde que corresponde por antigüedad. El décimo cuarto usa el
+SBU, no el salario sectorial. Las horas suplementarias y extraordinarias se
+muestran como referencia matemática; deben revisarse las condiciones legales,
+horarios y autorizaciones aplicables.
+
+**Importante:** no se precarga una tabla sectorial completa ni se certifican
+remuneraciones por categoría. Debe importarse la tabla vigente aplicable al
+sector de construcción, conservando el documento, fuente y fecha. El cálculo
+no incluye automáticamente contribuciones adicionales, seguros, indemnizaciones
+ni regímenes especiales, y todavía no inserta automáticamente el costo horario
+en las líneas MO del APU: primero se debe verificar la correspondencia de
+unidades, cuadrillas y rendimiento con el motor de cálculo del núcleo.
