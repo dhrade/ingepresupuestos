@@ -10,6 +10,7 @@ on:
       - "tests/test_mano_obra_ecuador.py"
       - "tests/test_reajuste_ecuador_planillas.py"
       - "core/valorizacion.py"
+      - "views/control_obra_view.py"
       - ".github/workflows/package-ecuador-plugin.yml"
       - "core/complementos/**"
       - "ingepresupuestos/api.py"
@@ -49,7 +50,7 @@ jobs:
           python -m pip install pytest werkzeug
 
       - name: Comprobar sintaxis de API, motor y complemento
-        run: python -m compileall -q ingepresupuestos/api.py core/complementos/contexto.py core/valorizacion.py complementos/pais-ecuador/complemento.py complementos/pais-ecuador/biblioteca_rubros.py complementos/pais-ecuador/mano_obra_ecuador.py
+        run: python -m compileall -q ingepresupuestos/api.py core/complementos/contexto.py core/valorizacion.py views/control_obra_view.py complementos/pais-ecuador/complemento.py complementos/pais-ecuador/biblioteca_rubros.py complementos/pais-ecuador/mano_obra_ecuador.py
 
       - name: Validar manifiesto y pruebas del complemento
         run: python -m pytest -q --noconftest tests/test_pais_ecuador_plugin.py tests/test_biblioteca_rubros_ecuador.py tests/test_mano_obra_ecuador.py tests/test_reajuste_ecuador_planillas.py
