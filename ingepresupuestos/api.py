@@ -30,7 +30,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from types import MappingProxyType
 from typing import Any, Callable, Mapping, Sequence
 
-API_VERSION = 3
+API_VERSION = 4
 
 
 class ErrorComplemento(Exception):
@@ -267,6 +267,23 @@ class PartidaNueva:
 
 
 @dataclass(frozen=True)
+class RecursoAPU:
+    """Recurso que se incorpora al análisis de una partida. (API 4)
+
+    `precio` es el precio de catálogo solo si el recurso aún no tiene precio
+    dentro del proyecto. `cantidad` es consumo por unidad de partida; para
+    mano de obra/equipo por hora o día, `cuadrilla` y el rendimiento de la
+    partida determinan la cantidad con las reglas del núcleo.
+    """
+    codigo: str
+    descripcion: str
+    tipo: str
+    unidad: str
+    precio: float
+    cantidad: float
+    cuadrilla: float = 0.0
+
+@dataclass(frozen=True)
 class Aviso:
     texto: str
     nivel: str = 'aviso'         # aviso | error
@@ -401,6 +418,12 @@ class Editor:
         """Agrega títulos y partidas, en orden. Devuelve sus ids."""
         raise NotImplementedError
 
+    def reemplazar_apu(self, partida_id: int, rendimiento: float,
+                       recursos: Sequence[RecursoAPU]) -> None:
+        """Reemplaza el análisis de una partida en una transacción deshacible.
+        Conserva el precio único por recurso dentro del proyecto. (API 4)"""
+        raise NotImplementedError
+
     def fijar_metrado(self, partida_id: int, cantidad: float, *,
                       reemplazar_planilla: bool = False) -> None:
         raise NotImplementedError
@@ -488,7 +511,7 @@ class Contexto:
 __all__ = [
     'API_VERSION', 'Aplicacion', 'Aviso', 'Campos', 'Columna', 'Contexto',
     'Dato', 'Documento', 'Editor', 'ErrorComplemento', 'Fila', 'FilaMetrado', 'Insumo', 'InsumoTotal',
-    'LineaMetrado', 'LineaPie', 'Metrado', 'Moneda', 'Parrafo', 'Partida', 'PartidaNueva', 'Presupuesto',
+    'LineaMetrado', 'LineaPie', 'Metrado', 'Moneda', 'Parrafo', 'Partida', 'PartidaNueva', 'Presupuesto', 'RecursoAPU',
     'SaltoPagina', 'Tabla', 'Titulo', 'Totales', 'acero_kg_m',
     'idioma', 'redondear',
 ]
