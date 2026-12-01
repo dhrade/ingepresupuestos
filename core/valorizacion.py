@@ -302,11 +302,11 @@ def _reajuste_ecuador_del_periodo(proyecto_id: int, periodo: str, monto: float):
         return {"aplica": False, "k": None, "monto": monto, "reajuste": 0.0,
                 "motivo": "El reajuste Ecuador requiere un contrato por precios unitarios."}
     periodo = str(periodo or "").replace("/", "-")
-    if re.fullmatch(r"\d{4}-\\d{2}-\\d{2}", periodo):
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", periodo):
         periodo = periodo[:7]
-    elif re.fullmatch(r"\d{2}-\\d{2}-\\d{4}", periodo):
+    elif re.fullmatch(r"\d{2}-\d{2}-\d{4}", periodo):
         periodo = f"{periodo[6:10]}-{periodo[3:5]}"
-    if not re.fullmatch(r"\d{4}-\\d{2}", periodo):
+    if not re.fullmatch(r"\d{4}-\d{2}", periodo):
         return {"aplica": False, "k": None, "monto": monto, "reajuste": 0.0,
                 "motivo": "La planilla no tiene un período YYYY-MM válido."}
 
