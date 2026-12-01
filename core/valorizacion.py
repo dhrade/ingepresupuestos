@@ -301,7 +301,12 @@ def _reajuste_ecuador_del_periodo(proyecto_id: int, periodo: str, monto: float):
     if contrato.get("pais_iso") != "EC" or contrato.get("modalidad") != "precios_unitarios":
         return {"aplica": False, "k": None, "monto": monto, "reajuste": 0.0,
                 "motivo": "El reajuste Ecuador requiere un contrato por precios unitarios."}
-    if not re.fullmatch(r"\d{4}-\d{2}", str(periodo or "")):
+    periodo = str(periodo or "").replace("/", "-")
+    if re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", periodo):
+        periodo = periodo[:7]
+    elif re.fullmatch(r"\\d{2}-\\d{2}-\\d{4}", periodo):
+        periodo = f"{periodo[6:10]}-{periodo[3:5]}"
+    if not re.fullmatch(r"\\d{4}-\\d{2}", periodo):
         return {"aplica": False, "k": None, "monto": monto, "reajuste": 0.0,
                 "motivo": "La planilla no tiene un período YYYY-MM válido."}
 
@@ -383,7 +388,7 @@ def _reajuste_del_periodo(proyecto_id: int, periodo_hasta: str,
     fórmula polinómica es de las obras por contrata— y `aplica_formula` lo
     resuelve por la modalidad del proyecto.
     """
-    ecuador = _reajuste_ecuador_del_periodo(proyecto_id, str(periodo_hasta or '').replace('/', '-')[:7], monto)
+    ecuador = _reajuste_ecuador_del_periodo(proyecto_id, str(periodo_hasta or ''), monto)
     if ecuador is not None:
         return ecuador
     from core.formula_polinomica import reajuste_de_valorizacion
