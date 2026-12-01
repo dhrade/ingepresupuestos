@@ -696,6 +696,8 @@ def configurar_formula_contractual_ecuador(ctx):
             vigencia_base = _texto(fila.get("vigencia_base"), 7)
             if not re.fullmatch(r"\d{4}-\d{2}", vigencia_base):
                 raise api.ErrorComplemento(f"Componente {codigo}: vigencia_base debe ser YYYY-MM.")
+            if vigencia_base != fecha_base:
+                raise api.ErrorComplemento(f"Componente {codigo}: vigencia_base debe coincidir con fecha_base del contrato ({fecha_base}).")
             componentes.append(modulo.Componente(
                 codigo, nombre, coef, tipo, indice_base, indice_base,
                 fuente_base, vigencia_base, vigencia_base))
