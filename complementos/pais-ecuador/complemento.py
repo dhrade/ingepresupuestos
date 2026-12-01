@@ -913,6 +913,9 @@ def armar_apu_ecuador(ctx):
     verificables del régimen ecuatoriano; no se confunde salario base con costo.
     """
     p = ctx.presupuesto
+    if p.moneda.nombre != "Dólares":
+        ctx.avisar("Este catálogo está expresado en USD. Cambia primero la moneda del proyecto a Dólares y vuelve a ejecutar la acción; no se aplicó ninguna conversión automática.")
+        return
     base = _base_ecuador(ctx)
     partidas = p.hojas()
     if not partidas:
@@ -977,7 +980,8 @@ def armar_apu_ecuador(ctx):
             "filas al análisis anterior. Solo aparecen registros con fuente y "
             "vigencia. La mano de obra no se incorpora todavía: está pendiente "
             "el cálculo verificable de salarios sectoriales, IESS y beneficios "
-            "ecuatorianos. Un APU sin mano de obra puede quedar incompleto."
+            "ecuatorianos. Si ya existe mano de obra u otros recursos en la partida, "
+            "se conservan, pero quedan identificados como datos no verificados."
         ),
     )
     if respuesta is None:
@@ -1012,6 +1016,35 @@ def armar_apu_ecuador(ctx):
             precio=dato["precio"], cantidad=cantidad, cuadrilla=cuadrilla,
         ))
         snapshots.append({**dato, "cantidad": cantidad, "cuadrilla": cuadrilla})
+    if any(i.es_subpartida or i.es_porcentaje for i in partida.acu):
+        raise api.ErrorComplemento(
+            "Esta partida contiene subpartidas o recursos porcentuales. "
+            "No se reemplazará porque el constructor todavía no puede conservar "
+            "esos componentes; primero resuélvelos en el APU original."
+        )
+    mano_obra_existente = [i for i in partida.acu if i.tipo == "MO"]
+    otros_existentes = [i for i in partida.acu if i.tipo == "SC"]
+    for insumo in mano_obra_existente + otros_existentes:
+        if not insumo.codigo or not insumo.descripcion or not insumo.unidad:
+            raise api.ErrorComplemento(
+                "Hay recursos existentes sin código, descripción o unidad. "
+                "Corrige esos datos antes de reconstruir el APU."
+            )
+        nuevos.append(api.RecursoAPU(
+            codigo=insumo.codigo, descripcion=insumo.descripcion,
+            tipo=insumo.tipo, unidad=insumo.unidad,
+            precio=insumo.precio, cantidad=insumo.cantidad,
+            cuadrilla=insumo.cuadrilla,
+        ))
+        snapshots.append({
+            "codigo": insumo.codigo, "descripcion": insumo.descripcion,
+            "tipo": insumo.tipo, "unidad": insumo.unidad,
+            "precio": insumo.precio, "cantidad": insumo.cantidad,
+            "cuadrilla": insumo.cuadrilla,
+            "fuente": "APU existente del proyecto; no verificado para Ecuador",
+            "vigencia": p.fecha_costos or "No indicada",
+            "clasificacion": "personalizada",
+        })
     resumen = [
         f"Partida: {partida.item} — {partida.descripcion}",
         f"Rendimiento: {rendimiento:g} unidades por jornada",
@@ -1029,7 +1062,13 @@ def armar_apu_ecuador(ctx):
     resumen.append("")
     resumen.append("Se reemplazará el APU actual. La operación es deshacible.")
     resumen.append("Los recursos nuevos se incorporarán al catálogo general del programa.")
-    resumen.append("La mano de obra no está incluida en esta etapa.")
+    resumen.append(
+        f"Mano de obra conservada del APU anterior: {len(mano_obra_existente)} "
+        "(no validada con obligaciones laborales Ecuador)."
+    )
+    resumen.append(
+        f"Otros recursos conservados del APU anterior: {len(otros_existentes)}."
+    )
     if not ctx.preguntar("\n".join(resumen) + "\n\n¿Confirmas el reemplazo del APU?"):
         ctx.avisar("No se modificó el APU.")
         return
