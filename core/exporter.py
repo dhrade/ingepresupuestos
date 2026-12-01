@@ -2613,8 +2613,8 @@ def exportar_valorizacion(val_id):
             wr.append([])
             wr.append(["DESGLOSE POR PARTIDA"])
             wr.merge_cells(start_row=wr.max_row, start_column=1,
-                           end_row=wr.max_row, end_column=9)
-            wr.append(["ID partida", "Período aplicado", "Criterio",
+                           end_row=wr.max_row, end_column=11)
+            wr.append(["Ítem", "Partida", "ID", "Período aplicado", "Criterio",
                        "Causa registrada", "Revisor", "Fecha revisión",
                        "Po", "Pr", "Reajuste"])
             fila_partidas = wr.max_row
@@ -2622,10 +2622,14 @@ def exportar_valorizacion(val_id):
                 cell.font = Font(name='Inter', size=9, bold=True, color='FFFFFF')
                 cell.fill = PatternFill('solid', fgColor=C_HEAD)
                 cell.alignment = Alignment(horizontal='center', wrap_text=True)
+            partidas_por_id = {f.get('id'): f for f in filas if f.get('id') is not None}
             for item in partidas_reajuste:
                 criterio = item.get('criterio') or {}
                 calculo = item.get('resultado') or {}
+                partida = partidas_por_id.get(item.get('partida_id'), {})
                 wr.append([
+                    partida.get('item', ''),
+                    partida.get('descripcion', ''),
                     item.get('partida_id', ''),
                     criterio.get('periodo_indice_aplicado', ''),
                     criterio.get('criterio_indice', ''),
@@ -2638,7 +2642,7 @@ def exportar_valorizacion(val_id):
                 ])
         for error in reajuste.get('errores', []):
             wr.append(["Pendiente de revisión", str(error)])
-        for col, width in zip("ABCDEFGHI", [16, 30, 16, 14, 16, 16, 16, 16, 38]):
+        for col, width in zip("ABCDEFGHIJK", [12, 34, 10, 16, 20, 20, 18, 16, 16, 16, 18]):
             wr.column_dimensions[col].width = width
         for row in wr.iter_rows(min_row=2, max_row=fila_cabecera - 1):
             for cell in row:
