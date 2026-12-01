@@ -2,10 +2,10 @@
   "esquema": 1,
   "id": "pais-ecuador",
   "nombre": "Ecuador — Construcción y Presupuestos",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "autor": "IngePresupuestos — adaptación comunitaria Ecuador",
   "licencia": "GPL-3.0-or-later",
-  "descripcion": "Complemento integral Ecuador con base de datos local persistente, catálogos APU, biblioteca de rubros compuestos importable, aplicación de composiciones completas a partidas con snapshots, importación CSV con trazabilidad de fuente y vigencia, ficha de parámetros y reportes. No inventa salarios, precios, rendimientos ni series oficiales.",
+  "descripcion": "Complemento integral Ecuador con catálogos APU y laborales importables, motor de costo horario de mano de obra, snapshots trazables, biblioteca de rubros compuestos, indirectos y utilidad de oferta, parámetros por proyecto y reportes. Los salarios sectoriales deben importarse con fuente y vigencia; no se inventan valores oficiales.",
   "api_version": 4,
   "codigo": "complemento.py",
   "categorias": [
@@ -38,7 +38,7 @@
   "traducciones": {
     "en": {
       "nombre": "Ecuador — Construction and Cost Estimates",
-      "descripcion": "Ecuador country profile, APU vocabulary, an IPCO index slot for official INEC series imports, and an APU report showing productivity and daily resource consumption. No official prices, wages, productivity rates or index values are fabricated."
+      "descripcion": "Ecuador profile with importable APU and labor catalogs, hourly labor-cost engine, traceable snapshots, composite work-item library, overhead and profit simulation, and project-level parameters. Sector wage tables must be imported with source and effective date; no official values are fabricated."
     }
   }
 }
