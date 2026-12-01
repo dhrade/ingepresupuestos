@@ -442,6 +442,7 @@ def _contexto_aplicar_catalogo(aceptar=True):
             pass
 
         def pedir_datos(self, titulo, campos, *, texto=""):
+            self.opciones_categoria = campos[0].opciones
             return {"categoria": "materiales"}
 
         def preguntar(self, texto):
@@ -458,6 +459,7 @@ def test_aplicar_catalogo_apu_solo_actualiza_coincidencia_exacta_y_confirmada():
     ctx = _contexto_aplicar_catalogo(aceptar=True)
     complemento.aplicar_catalogo_apu(ctx)
     assert ctx.editar.precios == {101: 8.75}
+    assert ctx.opciones_categoria == ("materiales", "equipos")
     assert "MAT-001" in ctx.confirmacion_texto
     assert "MAT-002" not in ctx.confirmacion_texto
     assert "Se actualizaron 1 precios" in ctx.mensajes[-1]
