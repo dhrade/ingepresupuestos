@@ -299,6 +299,12 @@ def test_snapshot_no_se_muestra_mientras_planilla_sigue_abierta(monkeypatch, tmp
 def _criterios_db():
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
+    conn.executescript("""
+        CREATE TABLE partidas (id INTEGER PRIMARY KEY, proyecto_id INTEGER);
+        CREATE TABLE valorizaciones (id INTEGER PRIMARY KEY, proyecto_id INTEGER);
+        INSERT INTO partidas VALUES (10, 1), (11, 1);
+        INSERT INTO valorizaciones VALUES (20, 1);
+    """)
     return conn
 
 
