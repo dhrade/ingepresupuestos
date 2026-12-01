@@ -30,7 +30,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from types import MappingProxyType
 from typing import Any, Callable, Mapping, Sequence
 
-API_VERSION = 2
+API_VERSION = 3
 
 
 class ErrorComplemento(Exception):
@@ -472,6 +472,16 @@ class Contexto:
 
     def pedir_archivo(self, extensiones: Sequence[str] = ()) -> str | None:
         """Ruta de un archivo que elige el usuario, o None."""
+        raise NotImplementedError
+
+    def leer_datos(self, nombre: str) -> str | None:
+        """Lee un archivo UTF-8 del almacenamiento persistente de ESTE complemento.
+        Solo nombres simples .json/.csv; None si aún no existe. (API 3)"""
+        raise NotImplementedError
+
+    def guardar_datos(self, nombre: str, contenido: str) -> None:
+        """Guarda texto UTF-8 en el almacenamiento privado del complemento,
+        separado de los archivos instalados y persistente al actualizarlo. (API 3)"""
         raise NotImplementedError
 
 
