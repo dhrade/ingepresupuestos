@@ -124,3 +124,110 @@ def test_valorizacion_legacy_sin_columna_de_complementos_no_se_rompe(monkeypatch
     monkeypatch.setattr(database, "get_db", lambda: conn)
 
     assert valorizacion._reajuste_ecuador_del_periodo(1, "2026-02", 1000) is None
+
+
+
+def _db_persistente(monkeypatch, tmp_path):
+    import core.database as database
+
+    ruta = tmp_path / "snapshot.sqlite"
+
+    def conectar():
+        conn = sqlite3.connect(ruta)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    conn = conectar()
+    conn.executescript("""
+        CREATE TABLE proyectos (
+            id INTEGER PRIMARY KEY,
+            complementos_ajustes TEXT
+        );
+        CREATE TABLE valorizaciones (
+            id INTEGER PRIMARY KEY,
+            proyecto_id INTEGER NOT NULL,
+            periodo_hasta TEXT,
+            estado TEXT DEFAULT 'abierta'
+        );
+        CREATE TABLE valorizacion_reajuste_snapshot (
+            valorizacion_id INTEGER PRIMARY KEY,
+            proyecto_id INTEGER NOT NULL,
+            periodo TEXT,
+            snapshot_json TEXT NOT NULL,
+            sha256 TEXT NOT NULL,
+            creado_en TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+    """)
+    conn.execute(
+        "INSERT INTO proyectos VALUES (1, ?)",
+        (json.dumps({"pais-ecuador": {
+            "reajuste_ecuador_contrato_json": json.dumps(_contrato())
+        }}),))
+    conn.execute(
+        "INSERT INTO valorizaciones VALUES (10, 1, '2026-02-28', 'abierta')")
+    conn.commit()
+    conn.close()
+    monkeypatch.setattr(database, "get_db", conectar)
+    monkeypatch.setattr(valorizacion, "get_db", conectar)
+    return conectar
+
+
+def test_snapshot_congela_formula_indices_y_calculo(monkeypatch, tmp_path):
+    import core.complementos.gestor as gestor
+
+    conectar = _db_persistente(monkeypatch, tmp_path)
+    raiz = tmp_path / "complementos"
+    base_dir = raiz / "datos" / "pais-ecuador" / "base"
+    base_dir.mkdir(parents=True)
+    ruta_indices = base_dir / "indices_ipco_ecuador.json"
+    ruta_indices.write_text(json.dumps(_indices()), encoding="utf-8")
+    monkeypatch.setattr(gestor, "raiz", lambda: raiz)
+
+    resultado = valorizacion._reajuste_ecuador_del_periodo(1, "2026-02-28", 1000)
+    assert resultado["aplica"] is True
+    assert valorizacion._guardar_snapshot_reajuste(10, {"reajuste": resultado}) is True
+
+    indices_nuevos = _indices()
+    for indice in indices_nuevos["indices"]:
+        indice["valor"] = 999
+        indice["fuente"] = "Actualización posterior"
+    ruta_indices.write_text(json.dumps(indices_nuevos), encoding="utf-8")
+
+    congelado = valorizacion._leer_snapshot_reajuste(10)
+    assert congelado["snapshot"] is True
+    assert congelado["pr"] == 880.0
+    assert congelado["reajuste"] == 80.0
+
+    conn = conectar()
+    fila = conn.execute(
+        "SELECT snapshot_json, sha256 FROM valorizacion_reajuste_snapshot "
+        "WHERE valorizacion_id=10").fetchone()
+    conn.close()
+    snapshot = json.loads(fila["snapshot_json"])
+    assert snapshot["indices"][1]["valor"] == 110
+    assert snapshot["resultado"]["pr"] == 880.0
+    assert len(fila["sha256"]) == 64
+
+
+def test_reabrir_valorizacion_elimina_snapshot_para_nuevo_calculo(monkeypatch, tmp_path):
+    conectar = _db_persistente(monkeypatch, tmp_path)
+    conn = conectar()
+    conn.execute(
+        "INSERT INTO valorizacion_reajuste_snapshot "
+        "(valorizacion_id, proyecto_id, periodo, snapshot_json, sha256) "
+        "VALUES (10, 1, '2026-02', '{}', 'hash')")
+    conn.execute("UPDATE valorizaciones SET estado='cerrada' WHERE id=10")
+    conn.commit()
+    conn.close()
+
+    valorizacion.reabrir_valorizacion(10)
+
+    conn = conectar()
+    estado = conn.execute(
+        "SELECT estado FROM valorizaciones WHERE id=10").fetchone()["estado"]
+    snapshot = conn.execute(
+        "SELECT 1 FROM valorizacion_reajuste_snapshot WHERE valorizacion_id=10"
+    ).fetchone()
+    conn.close()
+    assert estado == "abierta"
+    assert snapshot is None
