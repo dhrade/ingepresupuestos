@@ -595,3 +595,65 @@ def test_aplicar_comercial_al_pie_rechaza_porcentajes_personalizados_por_partida
     import pytest
     with pytest.raises(api.ErrorComplemento, match="porcentajes particulares"):
         complemento.aplicar_comercial_al_pie(Contexto())
+
+
+def test_editor_api5_reemplaza_pie_y_guarda_snapshot_en_una_transaccion():
+    import sqlite3
+    from core.complementos import contexto as contexto_core
+
+    class OperacionesFalsas:
+        _complemento = "pais-ecuador"
+        def _escribir(self, herramienta, pid, nivel, cambio):
+            self.conn = sqlite3.connect(":memory:")
+            self.conn.row_factory = sqlite3.Row
+            self.conn.executescript(
+                "CREATE TABLE proyectos (id INTEGER PRIMARY KEY, complementos_ajustes TEXT);"
+                "CREATE TABLE pie_rubros (id INTEGER PRIMARY KEY AUTOINCREMENT, proyecto_id INTEGER,"
+                "codigo TEXT,nombre TEXT,pct REAL,activo INTEGER,orden INTEGER,tipo TEXT,"
+                "mostrar_pct INTEGER,destacado INTEGER);"
+                "INSERT INTO proyectos VALUES (1, '{}');"
+            )
+            try:
+                cambio(self.conn, {})
+                self.conn.commit()
+            except Exception:
+                self.conn.rollback()
+                raise
+
+    ops = OperacionesFalsas()
+    editor = contexto_core._Editor(ops, 1)
+    editor.reemplazar_pie(
+        [
+            api.RubroPie("GG", "Gastos generales", "pct_cd", 8.0),
+            api.RubroPie("SUB", "Subtotal", "subtotal"),
+            api.RubroPie("UTIL", "Utilidad", "pct_sub", 10.0),
+        ],
+        ajustes={"pie_ecuador_aplicado": "1", "snapshot": "EC-PIE-1"},
+    )
+    filas = ops.conn.execute(
+        "SELECT codigo,tipo,pct,orden FROM pie_rubros WHERE proyecto_id=1 ORDER BY orden"
+    ).fetchall()
+    assert [tuple(x) for x in filas] == [
+        ("GG", "pct_cd", 8.0, 0),
+        ("SUB", "subtotal", 0.0, 1),
+        ("UTIL", "pct_sub", 10.0, 2),
+    ]
+    guardados = json.loads(ops.conn.execute(
+        "SELECT complementos_ajustes FROM proyectos WHERE id=1"
+    ).fetchone()[0])
+    assert guardados["pais-ecuador"] == {
+        "pie_ecuador_aplicado": "1", "snapshot": "EC-PIE-1",
+    }
+
+
+def test_editor_api5_rechaza_codigos_de_pie_duplicados():
+    from core.complementos import contexto as contexto_core
+    class OperacionesFalsas:
+        _complemento = "pais-ecuador"
+    editor = contexto_core._Editor(OperacionesFalsas(), 1)
+    import pytest
+    with pytest.raises(api.ErrorComplemento, match="duplicado"):
+        editor.reemplazar_pie([
+            api.RubroPie("GG", "Gastos generales", "pct_cd", 8),
+            api.RubroPie("gg", "Otro gasto", "pct_cd", 2),
+        ])
