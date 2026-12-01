@@ -22,7 +22,7 @@ def test_costo_horario_coincide_con_tabla_camicon_2026_con_fondo_reserva():
     assert r["decimo_tercero_mensual"] == pytest.approx(494.53 / 12)
     assert r["decimo_cuarto_mensual"] == pytest.approx(482 / 12)
     assert r["fondo_reserva_mensual"] == pytest.approx(494.53 * .0833 / 12)
-    assert r["costo_hora_normal"] == pytest.approx(4.34, abs=0.01)
+    assert r["contribuciones_adicionales_mensual"] == pytest.approx(494.53 * .01)\n    assert r["costo_hora_normal"] == pytest.approx(4.34, abs=0.01)
     assert r["horas_productivas_anuales"] == 1872
 
 
