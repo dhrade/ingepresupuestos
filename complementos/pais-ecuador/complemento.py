@@ -664,8 +664,14 @@ def configurar_formula_contractual_ecuador(ctx):
     if not re.fullmatch(r"\d{4}-\d{2}", fecha_base):
         raise api.ErrorComplemento("fecha_base debe tener formato YYYY-MM.")
     ambito = _texto(datos.get("ambito"), 100)
+    if not ambito:
+        raise api.ErrorComplemento("El ámbito contractual es obligatorio.")
     anticipo = _numero(datos.get("anticipo_pct"), -1, 0, 1)
+    if not 0 <= anticipo <= 1:
+        raise api.ErrorComplemento("anticipo_pct debe ser una proporción entre 0 y 1.")
     cuadrilla_base = _numero(datos.get("cuadrilla_base"), -1, 0.000001, 1_000_000)
+    if cuadrilla_base <= 0:
+        raise api.ErrorComplemento("cuadrilla_base debe ser mayor que cero.")
     cuadrilla_codigo = _texto(datos.get("cuadrilla_codigo") or "B1", 80).upper()
     filas = datos.get("componentes")
     if not isinstance(filas, list) or not 1 <= len(filas) <= 11:
