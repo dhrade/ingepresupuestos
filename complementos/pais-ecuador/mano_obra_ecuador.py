@@ -10,6 +10,8 @@ import csv
 import io
 import json
 import math
+import re
+from datetime import date
 from typing import Any
 
 from ingepresupuestos import api
@@ -172,6 +174,45 @@ def calcular(remuneracion_mensual: float, *, sbu: float = SBU_2026,
         "hora_suplementaria_referencial": sueldo / 240 * 1.5,
         "hora_extraordinaria_referencial": sueldo / 240 * 2.0,
     }
+
+
+
+def vigente_en_fecha(trabajador: dict[str, Any], fecha_costos: str) -> bool:
+    """Comprueba vigencia inclusiva usando fechas ISO YYYY-MM-DD."""
+    t = validar_trabajador(trabajador)
+    try:
+        fecha = date.fromisoformat(str(fecha_costos))
+        desde = date.fromisoformat(t["vigencia_desde"])
+        hasta = date.fromisoformat(t["vigencia_hasta"]) if t["vigencia_hasta"] else None
+    except (TypeError, ValueError):
+        raise api.ErrorComplemento(
+            "La fecha de costos del proyecto y las vigencias laborales deben usar YYYY-MM-DD."
+        ) from None
+    if hasta is not None and hasta < desde:
+        raise api.ErrorComplemento(
+            f"La vigencia de {t['codigo']} termina antes de comenzar."
+        )
+    return desde <= fecha and (hasta is None or fecha <= hasta)
+
+
+def recurso_apu(trabajador: dict[str, Any], resultado: dict[str, float],
+                cuadrilla: float) -> api.RecursoAPU:
+    """Construye una línea MO por hora: el núcleo deriva hh/unidad desde cuadrilla y rendimiento."""
+    t = validar_trabajador(trabajador)
+    n = _num(cuadrilla, "cuadrilla", 0.0001, 1000)
+    fecha_codigo = re.sub(r"[^0-9]", "", t["vigencia_desde"])[:8]
+    codigo_base = re.sub(r"[^A-Z0-9_-]", "-", t["codigo"].upper()).strip("-_")
+    codigo = f"EC-MO-{codigo_base}-{fecha_codigo}"[:80]
+    descripcion = f"{t['ocupacion']} — {t['categoria']} (vigencia {t['vigencia_desde']})"
+    return api.RecursoAPU(
+        codigo=codigo,
+        descripcion=descripcion[:300],
+        tipo="MO",
+        unidad="hh",
+        precio=_num(resultado["costo_hora_normal"], "costo horario", 0),
+        cantidad=0.0,
+        cuadrilla=n,
+    )
 
 
 def snapshot(trabajador: dict[str, Any], resultado: dict[str, float],
