@@ -17,18 +17,19 @@ def fila(codigo="MO-001"):
             "fuente": "Tabla CAMICON 2026", "vigencia_desde": "2026-01-01"}
 
 
-def test_parametros_2026_y_calculo_sin_fondo_antes_de_antiguedad():
-    r = laboral.calcular(494.53, sbu=482, fondo_reserva=False)
+def test_costo_horario_coincide_con_tabla_camicon_2026_con_fondo_reserva():
+    r = laboral.calcular(494.53, sbu=482, fondo_reserva=True)
     assert r["decimo_tercero_mensual"] == pytest.approx(494.53 / 12)
     assert r["decimo_cuarto_mensual"] == pytest.approx(482 / 12)
-    assert r["fondo_reserva_mensual"] == 0
-    assert r["costo_hora_normal"] > 0
+    assert r["fondo_reserva_mensual"] == pytest.approx(494.53 * .0833 / 12)
+    assert r["costo_hora_normal"] == pytest.approx(4.34, abs=0.01)
+    assert r["horas_productivas_anuales"] == 1872
 
 
 def test_incluye_fondo_reserva_solo_si_corresponde():
     sin = laboral.calcular(494.53, fondo_reserva=False)
     con = laboral.calcular(494.53, fondo_reserva=True)
-    assert con["fondo_reserva_mensual"] == pytest.approx(494.53 * .0833)
+    assert con["fondo_reserva_mensual"] == pytest.approx(494.53 * .0833 / 12)
     assert con["costo_laboral_mensual"] > sin["costo_laboral_mensual"]
 
 
