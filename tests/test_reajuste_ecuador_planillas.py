@@ -231,3 +231,49 @@ def test_reabrir_valorizacion_elimina_snapshot_para_nuevo_calculo(monkeypatch, t
     conn.close()
     assert estado == "abierta"
     assert snapshot is None
+
+
+
+def test_cerrar_valorizacion_guarda_snapshot_y_cambia_estado(monkeypatch, tmp_path):
+    import core.complementos.gestor as gestor
+
+    conectar = _db_persistente(monkeypatch, tmp_path)
+    raiz = tmp_path / "complementos"
+    base_dir = raiz / "datos" / "pais-ecuador" / "base"
+    base_dir.mkdir(parents=True)
+    (base_dir / "indices_ipco_ecuador.json").write_text(
+        json.dumps(_indices()), encoding="utf-8")
+    monkeypatch.setattr(gestor, "raiz", lambda: raiz)
+
+    calculo = valorizacion._reajuste_ecuador_del_periodo(1, "2026-02-28", 1000)
+    monkeypatch.setattr(
+        valorizacion, "get_valorizacion_detalle",
+        lambda val_id: ([], {"reajuste": calculo}))
+
+    valorizacion.cerrar_valorizacion(10)
+
+    conn = conectar()
+    estado = conn.execute(
+        "SELECT estado FROM valorizaciones WHERE id=10").fetchone()["estado"]
+    snapshot = conn.execute(
+        "SELECT snapshot_json FROM valorizacion_reajuste_snapshot "
+        "WHERE valorizacion_id=10").fetchone()
+    conn.close()
+    assert estado == "cerrada"
+    assert snapshot is not None
+    assert json.loads(snapshot["snapshot_json"])["resultado"]["reajuste"] == 80.0
+
+
+def test_snapshot_alterado_no_se_recalcula_silenciosamente(monkeypatch, tmp_path):
+    conectar = _db_persistente(monkeypatch, tmp_path)
+    conn = conectar()
+    conn.execute(
+        "INSERT INTO valorizacion_reajuste_snapshot "
+        "(valorizacion_id, proyecto_id, periodo, snapshot_json, sha256) "
+        "VALUES (10, 1, '2026-02', '{\"resultado\":{}}', 'huella-incorrecta')")
+    conn.commit()
+    conn.close()
+
+    resultado = valorizacion._leer_snapshot_reajuste(10)
+    assert resultado["estado"] == "snapshot_invalido"
+    assert resultado["reajuste"] == 0.0
