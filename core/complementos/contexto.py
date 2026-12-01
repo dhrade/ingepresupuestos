@@ -360,6 +360,44 @@ class _Editor(api.Editor):
                 _escribir_ajustes(conn, self._pid, self._ops._complemento, nuevos_ajustes)
 
         self._hacer(self._ops._escribir, '', self._pid, 'presupuesto', cambio)
+    def reemplazar_pie(self, rubros):
+        """Reemplaza las líneas del Pie con validación y deshacer."""
+        filas = list(rubros)
+        if not 1 <= len(filas) <= 40:
+            raise api.ErrorComplemento("el Pie debe tener entre 1 y 40 líneas")
+        tipos = {"rubro", "pct_cd", "pct_sub", "pct_util", "subtotal"}
+        vistos = set()
+        normalizados = []
+        for n, r in enumerate(filas, 1):
+            if not isinstance(r, api.RubroPie):
+                raise api.ErrorComplemento(f"línea {n}: se esperaba RubroPie")
+            codigo = str(r.codigo or "").strip()[:80]
+            nombre = str(r.nombre or "").strip()[:120]
+            tipo = str(r.tipo or "").strip().lower()
+            if not codigo or not nombre or tipo not in tipos:
+                raise api.ErrorComplemento(f"línea {n}: código, nombre o tipo no válidos")
+            if codigo.casefold() in vistos:
+                raise api.ErrorComplemento(f"línea {n}: código de Pie duplicado ({codigo})")
+            vistos.add(codigo.casefold())
+            pct = _numero(r.pct, f"porcentaje de {nombre}")
+            if pct > 100:
+                raise api.ErrorComplemento(f"línea {n}: el porcentaje no puede superar 100")
+            if tipo == "subtotal" and pct:
+                raise api.ErrorComplemento(f"línea {n}: un subtotal no lleva porcentaje")
+            normalizados.append((codigo, nombre, pct, int(bool(r.activo)),
+                                 n - 1, tipo, int(bool(r.mostrar_pct)),
+                                 int(bool(r.destacado))))
+
+        def cambio(conn, proy):
+            if not conn.execute("SELECT 1 FROM proyectos WHERE id=?", (self._pid,)).fetchone():
+                raise ErrorMCP("el proyecto ya no existe")
+            conn.execute("DELETE FROM pie_rubros WHERE proyecto_id=?", (self._pid,))
+            conn.executemany(
+                "INSERT INTO pie_rubros (proyecto_id,codigo,nombre,pct,activo,orden,"
+                "tipo,mostrar_pct,destacado) VALUES (?,?,?,?,?,?,?,?,?)",
+                [(self._pid, *fila) for fila in normalizados])
+        self._hacer(self._ops._escribir, '', self._pid, 'presupuesto', cambio)
+
     def fijar_metrado(self, partida_id, cantidad, *, reemplazar_planilla=False):
         self._propia(partida_id)
         self._hacer(self._ops.set_metrado, partida_id,
