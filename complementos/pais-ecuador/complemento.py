@@ -661,7 +661,7 @@ def configurar_formula_contractual_ecuador(ctx):
     if datos.get("modalidad") != "precios_unitarios":
         raise api.ErrorComplemento("Solo se admite reajuste para contratos por precios unitarios.")
     fecha_base = str(datos.get("fecha_base") or "")
-    if not re.fullmatch(r"\\d{4}-\\d{2}", fecha_base):
+    if not re.fullmatch(r"\d{4}-\d{2}", fecha_base):
         raise api.ErrorComplemento("fecha_base debe tener formato YYYY-MM.")
     ambito = _texto(datos.get("ambito"), 100)
     anticipo = _numero(datos.get("anticipo_pct"), -1, 0, 1)
@@ -688,7 +688,7 @@ def configurar_formula_contractual_ecuador(ctx):
             indice_base = _numero(fila.get("indice_base"), -1, 0.000001, 1e12)
             fuente_base = _texto(fila.get("fuente_base"), 500)
             vigencia_base = _texto(fila.get("vigencia_base"), 7)
-            if not re.fullmatch(r"\\d{4}-\\d{2}", vigencia_base):
+            if not re.fullmatch(r"\d{4}-\d{2}", vigencia_base):
                 raise api.ErrorComplemento(f"Componente {codigo}: vigencia_base debe ser YYYY-MM.")
             componentes.append(modulo.Componente(
                 codigo, nombre, coef, tipo, indice_base, indice_base,
