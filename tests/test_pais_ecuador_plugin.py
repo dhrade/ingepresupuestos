@@ -34,6 +34,7 @@ def test_registra_accion_reporte_y_validador_apu():
         ("accion", "configurar-comercial"),
         ("accion", "gestionar-base-ecuador"),
         ("accion", "aplicar-catalogo-apu-ecuador"),
+        ("accion", "armar-apu-ecuador"),
         ("reporte", "apu-ecuador"),
         ("reporte", "simulacion-oferta-ecuador"),
         ("validador", "revision-apu-ecuador"),
@@ -253,7 +254,7 @@ def test_valor_csv_acepta_decimal_coma_y_punto_y_rechaza_ambiguos():
 def test_manifiesto_declara_api_3_para_almacenamiento_persistente():
     ruta = RAIZ / "complementos" / "pais-ecuador" / "complemento.json"
     manifiesto = json.loads(ruta.read_text(encoding="utf-8"))
-    assert manifiesto["api_version"] == 3
+    assert manifiesto["api_version"] == 4
     assert manifiesto["version"] == "1.1.0"
 
 
