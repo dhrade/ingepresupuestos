@@ -11,7 +11,7 @@ import io
 import json
 import math
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from ingepresupuestos import api
@@ -177,17 +177,25 @@ def calcular(remuneracion_mensual: float, *, sbu: float = SBU_2026,
 
 
 
+def _fecha_iso(valor: str, etiqueta: str) -> date:
+    texto = str(valor or "").strip()
+    for formato in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%Y/%m/%d"):
+        try:
+            return datetime.strptime(texto, formato).date()
+        except ValueError:
+            pass
+    raise api.ErrorComplemento(
+        f"{etiqueta}: usa YYYY-MM-DD o DD/MM/YYYY (también se acepta DD-MM-YYYY)."
+    )
+
+
 def vigente_en_fecha(trabajador: dict[str, Any], fecha_costos: str) -> bool:
-    """Comprueba vigencia inclusiva usando fechas ISO YYYY-MM-DD."""
+    """Comprueba vigencia inclusiva; admite fecha ISO o formatos habituales."""
     t = validar_trabajador(trabajador)
-    try:
-        fecha = date.fromisoformat(str(fecha_costos))
-        desde = date.fromisoformat(t["vigencia_desde"])
-        hasta = date.fromisoformat(t["vigencia_hasta"]) if t["vigencia_hasta"] else None
-    except (TypeError, ValueError):
-        raise api.ErrorComplemento(
-            "La fecha de costos del proyecto y las vigencias laborales deben usar YYYY-MM-DD."
-        ) from None
+    fecha = _fecha_iso(fecha_costos, "Fecha de costos del proyecto")
+    desde = _fecha_iso(t["vigencia_desde"], f"Vigencia inicial de {t['codigo']}")
+    hasta = (_fecha_iso(t["vigencia_hasta"], f"Vigencia final de {t['codigo']}")
+             if t["vigencia_hasta"] else None)
     if hasta is not None and hasta < desde:
         raise api.ErrorComplemento(
             f"La vigencia de {t['codigo']} termina antes de comenzar."
