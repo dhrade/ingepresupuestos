@@ -213,7 +213,124 @@ def aplicar_rubro_biblioteca(ctx):
     )
 
 
+
+def _modulo_mano_obra(ctx):
+    modulo = types.ModuleType("mano_obra_ecuador")
+    codigo = ctx.recurso("mano_obra_ecuador.py")
+    if isinstance(codigo, bytes):
+        codigo = codigo.decode("utf-8")
+    exec(compile(codigo, "mano_obra_ecuador.py", "exec"), modulo.__dict__)
+    return modulo
+
+
+def gestionar_catalogo_mano_obra(ctx):
+    modulo = _modulo_mano_obra(ctx)
+    actual_crudo = ctx.leer_datos("mano_obra_ecuador.json")
+    actual = (modulo.validar_catalogo(json.loads(actual_crudo))
+              if actual_crudo else {"pais_iso": "EC", "esquema": 1, "trabajadores": []})
+    ruta = ctx.pedir_archivo(("csv",))
+    if ruta is None:
+        ctx.avisar(f"Catálogo laboral Ecuador: {len(actual['trabajadores'])} categorías guardadas. No se modificaron datos.")
+        return
+    try:
+        with open(ruta, "rb") as archivo:
+            contenido = archivo.read(modulo.MAX_JSON + 1)
+    except OSError as exc:
+        raise api.ErrorComplemento(f"No se pudo leer el CSV: {exc}") from None
+    nuevo = modulo.leer_csv(contenido)
+    combinado = modulo.combinar(actual, nuevo)
+    if not ctx.preguntar(
+        f"Categorías actuales: {len(actual['trabajadores'])}. "
+        f"Registros importados: {len(nuevo['trabajadores'])}. "
+        "Los códigos coincidentes se actualizarán y los demás se conservarán. ¿Continuar?"
+    ):
+        ctx.avisar("No se modificó el catálogo laboral.")
+        return
+    ctx.guardar_datos("mano_obra_ecuador.json",
+                      json.dumps(combinado, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
+    ctx.avisar(f"Catálogo laboral guardado: {len(combinado['trabajadores'])} categorías. Verifica fuente y vigencia antes de ofertar.")
+
+
+def calcular_mano_obra_ecuador(ctx):
+    modulo = _modulo_mano_obra(ctx)
+    crudo = ctx.leer_datos("mano_obra_ecuador.json")
+    catalogo = (modulo.validar_catalogo(json.loads(crudo))
+                if crudo else {"pais_iso": "EC", "esquema": 1, "trabajadores": []})
+    if not catalogo["trabajadores"]:
+        ctx.avisar("El catálogo laboral está vacío. Importa primero las categorías y remuneraciones con su fuente y vigencia.")
+        return
+    por_nombre = {
+        f"{t['codigo']} — {t['ocupacion']} ({t['categoria']}) — {t['clasificacion']}": t
+        for t in catalogo["trabajadores"]
+    }
+    opciones = tuple(por_nombre)
+    r = ctx.pedir_datos(
+        "Costo horario de mano de obra — Ecuador",
+        [
+            api.Dato("trabajador", "Categoría / ocupación", "opcion", valor=opciones[0], opciones=opciones),
+            api.Dato("antiguedad", "¿Más de un año con el mismo empleador?", "si_no", valor=False),
+            api.Dato("jornada", "Horas de jornada diaria", "numero", valor=8, minimo=1, maximo=24, decimales=2, sufijo=" h"),
+        ],
+        texto="Se usa el SBU 2026 de USD 482 y el aporte patronal IESS del 11,15%, con fuente institucional. El décimo cuarto se calcula sobre SBU; el fondo de reserva solo se incluye si corresponde por antigüedad. Revisa el régimen laboral y los parámetros antes de usar el resultado en un APU."
+    )
+    if r is None:
+        return
+    trabajador = por_nombre.get(r.get("trabajador"))
+    if trabajador is None:
+        raise api.ErrorComplemento("La categoría seleccionada ya no está disponible.")
+    parametros = dict(modulo.PARAMETROS_2026)
+    calculo = modulo.calcular(
+        trabajador["remuneracion_mensual"], sbu=parametros["sbu"],
+        aporte_patronal_pct=parametros["aporte_patronal_iess_pct"],
+        fondo_reserva=bool(r.get("antiguedad")),
+        fondo_reserva_pct=parametros["fondo_reserva_pct"],
+        jornada_horas=r.get("jornada", 8),
+    )
+    snapshot = modulo.snapshot(trabajador, calculo, parametros)
+    historial_crudo = ctx.leer_datos("snapshots_mano_obra_ec.json")
+    try:
+        historial = json.loads(historial_crudo) if historial_crudo else []
+    except (ValueError, TypeError, RecursionError):
+        historial = []
+    if not isinstance(historial, list):
+        historial = []
+    historial.append(snapshot)
+    if len(historial) > 500:
+        historial = historial[-500:]
+    ctx.guardar_datos("snapshots_mano_obra_ec.json",
+                      json.dumps(historial, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
+    ctx.avisar(
+        f"{trabajador['ocupacion']} — {trabajador['categoria']}\n"
+        f"Remuneración mensual: USD {calculo['remuneracion_mensual']:.2f}\n"
+        f"Décimo tercero provisionado: USD {calculo['decimo_tercero_mensual']:.2f}/mes\n"
+        f"Décimo cuarto provisionado: USD {calculo['decimo_cuarto_mensual']:.2f}/mes\n"
+        f"Vacaciones provisionadas: USD {calculo['vacaciones_mensual']:.2f}/mes\n"
+        f"Aporte patronal IESS (11,15%): USD {calculo['aporte_patronal_iess_mensual']:.2f}/mes\n"
+        f"Fondo de reserva: USD {calculo['fondo_reserva_mensual']:.2f}/mes\n"
+        f"Costo laboral estimado: USD {calculo['costo_laboral_mensual']:.2f}/mes\n"
+        f"Costo horario normal: USD {calculo['costo_hora_normal']:.4f}/h\n"
+        f"Costo por jornada: USD {calculo['costo_jornada']:.2f}\n"
+        f"Hora suplementaria referencial (1,5): USD {calculo['hora_suplementaria_referencial']:.4f}\n"
+        f"Hora extraordinaria referencial (2,0): USD {calculo['hora_extraordinaria_referencial']:.4f}\n\n"
+        "Cálculo referencial: no incluye contribuciones adicionales, seguros, indemnizaciones ni reglas especiales. "
+        "Las horas suplementarias y extraordinarias requieren validar horario, autorización y régimen. "
+        f"Fuentes: {parametros['fuente_sbu']}; {parametros['fuente_iess']}; {parametros['fuente_fondo_reserva']}. Snapshot guardado."
+    )
+
+
 def registrar(app):
+    app.accion(
+        "gestionar-catalogo-mano-obra-ecuador",
+        "Importar / consultar salarios sectoriales y categorías laborales Ecuador…",
+        gestionar_catalogo_mano_obra,
+        ayuda="Importa CSV de categorías ocupacionales con remuneración mensual, clasificación, fuente y vigencia.",
+    )
+    app.accion(
+        "calcular-costo-mano-obra-ecuador",
+        "Calcular costo horario de mano de obra Ecuador…",
+        calcular_mano_obra_ecuador,
+        ayuda="Calcula remuneración, décimos, vacaciones, aporte patronal IESS y fondo de reserva cuando corresponde; guarda snapshot.",
+    )
     app.accion(
         "gestionar-biblioteca-rubros-ecuador",
         "Importar / consultar biblioteca de rubros APU Ecuador…",
