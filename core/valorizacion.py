@@ -59,10 +59,11 @@ def get_valorizacion(val_id: int) -> dict | None:
 
 
 def cerrar_valorizacion(val_id: int):
-    """Congela la valorización y fija el reajuste Ecuador calculado en ese momento."""
+    """Congela metrado y snapshot de reajuste en una misma transacción."""
     filas, resumen = get_valorizacion_detalle(val_id)
     if resumen:
-        _guardar_snapshot_reajuste(val_id, resumen)
+        _guardar_snapshot_reajuste(val_id, resumen, cerrar=True)
+        return
     conn = get_db()
     try:
         conn.execute(
@@ -472,7 +473,7 @@ def _indices_para_snapshot(contrato, resultado, periodo_planilla=""):
     ]
 
 
-def _guardar_snapshot_reajuste(val_id: int, resumen: dict) -> bool:
+def _guardar_snapshot_reajuste(val_id: int, resumen: dict, *, cerrar: bool = False) -> bool:
     """Guarda contrato, índices exactos y cálculo en el cierre de una planilla."""
     import hashlib
     import json
@@ -485,8 +486,23 @@ def _guardar_snapshot_reajuste(val_id: int, resumen: dict) -> bool:
             (val_id,)).fetchone()
         if not val:
             return False
-        contrato = _contrato_reajuste_ecuador(val["proyecto_id"])
-        if not contrato:
+        try:
+            proyecto = conn.execute(
+                "SELECT complementos_ajustes FROM proyectos WHERE id=?",
+                (val["proyecto_id"],)).fetchone()
+            todos = json.loads((proyecto["complementos_ajustes"] if proyecto else "") or "{}")
+            ajustes = todos.get("pais-ecuador", {}) if isinstance(todos, dict) else {}
+            contrato = json.loads(ajustes.get("reajuste_ecuador_contrato_json", "{}"))
+        except (TypeError, ValueError, AttributeError, RecursionError):
+            contrato = None
+        if not (isinstance(contrato, dict) and contrato.get("activo")
+                and contrato.get("pais_iso") == "EC"
+                and contrato.get("modalidad") == "precios_unitarios"):
+            if cerrar:
+                conn.execute(
+                    "UPDATE valorizaciones SET estado='cerrada' WHERE id=?",
+                    (val_id,))
+                conn.commit()
             return False
         resultado = resumen.get("reajuste") or {}
         snapshot = {
@@ -511,6 +527,10 @@ def _guardar_snapshot_reajuste(val_id: int, resumen: dict) -> bool:
             "VALUES (?,?,?,?,?)",
             (val_id, val["proyecto_id"], str(resultado.get("periodo") or ""),
              serializado, digest))
+        if cerrar:
+            conn.execute(
+                "UPDATE valorizaciones SET estado='cerrada' WHERE id=?",
+                (val_id,))
         conn.commit()
         return True
     finally:
@@ -527,14 +547,16 @@ def _leer_snapshot_reajuste(val_id: int):
     try:
         try:
             fila = conn.execute(
-                "SELECT snapshot_json, sha256, creado_en "
-                "FROM valorizacion_reajuste_snapshot WHERE valorizacion_id=?",
+                "SELECT s.snapshot_json, s.sha256, s.creado_en, v.estado "
+                "FROM valorizacion_reajuste_snapshot s "
+                "JOIN valorizaciones v ON v.id=s.valorizacion_id "
+                "WHERE s.valorizacion_id=?",
                 (val_id,)).fetchone()
         except sqlite3.Error:
             return None
     finally:
         conn.close()
-    if not fila:
+    if not fila or fila["estado"] != "cerrada":
         return None
     crudo = fila["snapshot_json"]
     digest = hashlib.sha256(crudo.encode("utf-8")).hexdigest()
