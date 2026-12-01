@@ -78,7 +78,8 @@ def registrar(app):
         "Consultar / importar base de datos Ecuador…",
         gestionar_base_ecuador,
         ayuda="Consulta los catálogos instalados e importa registros propios desde CSV con fuente y vigencia.",
-    )    app.accion(
+    )
+    app.accion(
         "aplicar-catalogo-apu-ecuador",
         "Aplicar precios del catálogo al APU del proyecto…",
         aplicar_catalogo_apu,
