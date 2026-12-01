@@ -63,14 +63,22 @@ def cerrar_valorizacion(val_id: int):
     filas, resumen = get_valorizacion_detalle(val_id)
     if resumen:
         _guardar_snapshot_reajuste(val_id, resumen)
-    obra_crud.set_estado('valorizaciones', val_id, abierto=False)
+    conn = get_db()
+    try:
+        conn.execute(
+            "UPDATE valorizaciones SET estado='cerrada' WHERE id=?", (val_id,))
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def reabrir_valorizacion(val_id: int):
     """Reabrir invalida el snapshot para que el próximo cierre vuelva a calcular."""
-    obra_crud.set_estado('valorizaciones', val_id, abierto=True)
     conn = get_db()
     try:
+        conn.execute("BEGIN")
+        conn.execute(
+            "UPDATE valorizaciones SET estado='abierta' WHERE id=?", (val_id,))
         conn.execute(
             "DELETE FROM valorizacion_reajuste_snapshot WHERE valorizacion_id=?",
             (val_id,))
