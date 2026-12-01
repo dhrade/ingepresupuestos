@@ -5745,7 +5745,8 @@ def _html_valorizacion(val: dict, proy: dict, filas: list, resumen: dict) -> str
     reajuste = resumen.get('reajuste') or {}
     if (reajuste.get('normativa', '').startswith('RGLOSNCP')
             or reajuste.get('snapshot')
-            or str(reajuste.get('motivo', '')).startswith('Reajuste Ecuador')):
+            or str(reajuste.get('motivo', '')).startswith('Reajuste Ecuador')
+            or reajuste.get('estado') == 'snapshot_invalido'):
         parts.append('<h3 style="margin-top:14pt">Reajuste contractual — Ecuador</h3>')
         if reajuste.get('aplica'):
             estado = ('Snapshot congelado' if reajuste.get('snapshot')
