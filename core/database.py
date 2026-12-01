@@ -600,6 +600,16 @@ def init_db():
             metrado_periodo REAL DEFAULT 0,
             UNIQUE(valorizacion_id, partida_id)
         );
+        -- Snapshot auditable del reajuste Ecuador. Se conserva aunque cambien
+        -- posteriormente los índices importados o la fórmula del proyecto.
+        CREATE TABLE IF NOT EXISTS valorizacion_reajuste_snapshot (
+            valorizacion_id INTEGER PRIMARY KEY REFERENCES valorizaciones(id) ON DELETE CASCADE,
+            proyecto_id INTEGER NOT NULL REFERENCES proyectos(id) ON DELETE CASCADE,
+            periodo TEXT DEFAULT '',
+            snapshot_json TEXT NOT NULL,
+            sha256 TEXT NOT NULL,
+            creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
         -- Control de Obra · Fase A: parte diario / cuaderno de obra. El metrado
         -- ejecutado por día se acumula (push) hacia el metrado_periodo de la
         -- valorización cuyo período contiene la fecha. Modelo MIXTO: si una
