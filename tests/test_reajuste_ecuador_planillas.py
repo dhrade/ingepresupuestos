@@ -294,3 +294,107 @@ def test_snapshot_no_se_muestra_mientras_planilla_sigue_abierta(monkeypatch, tmp
     conn.close()
 
     assert valorizacion._leer_snapshot_reajuste(10) is None
+
+
+def _criterios_db():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def test_reajuste_segmenta_por_partida_y_usa_periodo_revisado(monkeypatch):
+    conn = _criterios_db()
+    from core import ecuador_cronograma_contractual as expediente
+    expediente.asegurar_esquema(conn)
+    for partida, periodo in ((10, "2026-02"), (11, "2026-03")):
+        expediente.guardar_criterio_reajuste_partida(
+            conn, 20, 1, partida,
+            periodo_programado="2026-02",
+            periodo_ejecucion=periodo,
+            causa_desfase="entidad_contratante",
+            criterio_indice="revision_manual",
+            periodo_indice_aplicado=periodo,
+            soporte=f"Oficio de revisión partida {partida}",
+            revisado_por="Fiscalizador",
+            revisado_en="2026-04-01",
+        )
+    conn.commit()
+    monkeypatch.setattr(valorizacion, "get_db", lambda: conn)
+    monkeypatch.setattr(valorizacion, "_contrato_reajuste_ecuador",
+                        lambda proyecto: {"activo": True})
+    llamadas = []
+
+    def calcular(proyecto, periodo, monto):
+        llamadas.append((periodo, monto))
+        return {"aplica": True, "po": monto * 0.8, "pr": monto * 0.9,
+                "reajuste": monto * 0.1, "periodo": periodo}
+
+    monkeypatch.setattr(valorizacion, "_reajuste_ecuador_del_periodo", calcular)
+    resultado = valorizacion._reajuste_ecuador_por_partida(
+        1, 20, "2026-03-31", {10: 100.0, 11: 200.0})
+
+    assert llamadas == [("2026-02", 100.0), ("2026-03", 200.0)]
+    assert resultado["aplica"] is True
+    assert resultado["po"] == 240.0
+    assert resultado["pr"] == 270.0
+    assert resultado["reajuste"] == 30.0
+    assert [x["criterio"]["periodo_indice_aplicado"]
+            for x in resultado["detalle_partidas"]] == ["2026-02", "2026-03"]
+
+
+def test_reajuste_por_partida_no_totaliza_si_falta_criterio_revisado(monkeypatch):
+    conn = _criterios_db()
+    from core import ecuador_cronograma_contractual as expediente
+    expediente.asegurar_esquema(conn)
+    expediente.guardar_criterio_reajuste_partida(
+        conn, 20, 1, 10,
+        criterio_indice="revision_manual",
+        periodo_indice_aplicado="2026-02",
+        soporte="Acta de revisión", revisado_por="Fiscalizador",
+        revisado_en="2026-04-01",
+    )
+    conn.commit()
+    monkeypatch.setattr(valorizacion, "get_db", lambda: conn)
+    monkeypatch.setattr(valorizacion, "_contrato_reajuste_ecuador",
+                        lambda proyecto: {"activo": True})
+    monkeypatch.setattr(
+        valorizacion, "_reajuste_ecuador_del_periodo",
+        lambda proyecto, periodo, monto: {
+            "aplica": True, "po": monto, "pr": monto * 1.1,
+            "reajuste": monto * .1, "periodo": periodo,
+        })
+    resultado = valorizacion._reajuste_ecuador_por_partida(
+        1, 20, "2026-03-31", {10: 100.0, 11: 200.0})
+
+    assert resultado["aplica"] is False
+    assert resultado["estado"] == "incompleto"
+    assert resultado["reajuste"] == 0.0
+    assert any("Partida 11" in e for e in resultado["errores"])
+
+
+def test_snapshot_conserva_indices_de_varios_periodos_por_partida(monkeypatch, tmp_path):
+    import core.complementos.gestor as gestor
+
+    raiz = tmp_path
+    base = raiz / "datos" / "pais-ecuador" / "base"
+    base.mkdir(parents=True)
+    indices = _indices()
+    indices["indices"].extend([
+        {"codigo": "B1", "periodo": "2026-03", "ambito": "Nacional",
+         "valor": 560, "fuente": "INEC, marzo", "clasificacion": "oficial"},
+        {"codigo": "CEM", "periodo": "2026-03", "ambito": "Nacional",
+         "valor": 115, "fuente": "INEC IPCO, marzo", "clasificacion": "oficial"},
+    ])
+    (base / "indices_ipco_ecuador.json").write_text(
+        json.dumps(indices), encoding="utf-8")
+    monkeypatch.setattr(gestor, "raiz", lambda: raiz)
+    resultado = {
+        "detalle_partidas": [
+            {"criterio": {"periodo_indice_aplicado": "2026-02"}},
+            {"criterio": {"periodo_indice_aplicado": "2026-03"}},
+        ]
+    }
+    capturados = valorizacion._indices_para_snapshot(
+        _contrato(), resultado, "2026-03-31")
+    assert {x["periodo"] for x in capturados} == {"2026-02", "2026-03"}
+    assert len(capturados) == 4
