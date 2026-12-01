@@ -32,6 +32,7 @@ def test_registra_accion_reporte_y_validador_apu():
     assert registros == {
         ("accion", "configurar-apu"),
         ("accion", "configurar-comercial"),
+        ("accion", "gestionar-reajuste-precios-ecuador"),
         ("accion", "aplicar-comercial-al-pie-ecuador"),
         ("accion", "gestionar-base-ecuador"),
         ("accion", "aplicar-catalogo-apu-ecuador"),
@@ -261,7 +262,7 @@ def test_manifiesto_declara_api4_y_version_actual_del_complemento():
     ruta = RAIZ / "complementos" / "pais-ecuador" / "complemento.json"
     manifiesto = json.loads(ruta.read_text(encoding="utf-8"))
     assert manifiesto["api_version"] == 5
-    assert manifiesto["version"] == "1.6.0"
+    assert manifiesto["version"] == "1.7.0"
 
 
 def test_gestion_base_consulta_catalogo_local_y_filtros():
