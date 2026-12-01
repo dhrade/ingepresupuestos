@@ -659,3 +659,49 @@ def test_editor_api5_rechaza_codigos_de_pie_duplicados():
             api.RubroPie("GG", "Gastos generales", "pct_cd", 8),
             api.RubroPie("gg", "Otro gasto", "pct_cd", 2),
         ])
+
+
+def test_pie_nucleo_calcula_indirectos_utilidad_e_iva_en_orden_correcto(monkeypatch):
+    import sqlite3
+    import sys
+    from types import ModuleType
+    from core import pie
+
+    db = ModuleType("core.database")
+    db._rn = lambda valor, dec: round(valor, dec)
+    db.get_decimales_ppto = lambda: 2
+    monkeypatch.setitem(sys.modules, "core.database", db)
+
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.executescript(
+        "CREATE TABLE pie_rubros (proyecto_id INTEGER,codigo TEXT,nombre TEXT,"
+        "pct REAL,activo INTEGER,orden INTEGER,tipo TEXT,mostrar_pct INTEGER,destacado INTEGER);"
+        "CREATE TABLE gastos_generales (proyecto_id INTEGER,rubro TEXT,tipo TEXT,"
+        "precio REAL,cantidad REAL,pct_participacion REAL);"
+    )
+    filas = [
+        ("EC_IND_ADMIN_PCT", "Administración", 5, "pct_cd"),
+        ("EC_IND_TECNICO_PCT", "Personal técnico", 3, "pct_cd"),
+        ("SUB_CD_IND", "Subtotal CD + indirectos", 0, "subtotal"),
+        ("UTIL", "Utilidad", 10, "pct_sub"),
+        ("SUB", "Subtotal", 0, "subtotal"),
+        ("IGV", "IVA", 15, "pct_sub"),
+    ]
+    for orden, (codigo, nombre, pct, tipo) in enumerate(filas):
+        conn.execute(
+            "INSERT INTO pie_rubros VALUES (1,?,?,?,?,?,?,1,0)",
+            (codigo, nombre, pct, 1, orden, tipo),
+        )
+    lineas, total = pie.calcular_pie(conn, 1, 1000.0)
+    valores = {x["codigo"]: x["valor"] for x in lineas}
+    assert valores == {
+        "EC_IND_ADMIN_PCT": 50.0,
+        "EC_IND_TECNICO_PCT": 30.0,
+        "SUB_CD_IND": 1080.0,
+        "UTIL": 108.0,
+        "SUB": 1188.0,
+        "IGV": 178.2,
+    }
+    assert total == 1366.2
+    conn.close()
