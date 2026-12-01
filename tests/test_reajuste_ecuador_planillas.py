@@ -167,8 +167,10 @@ def _db_persistente(monkeypatch, tmp_path):
         "INSERT INTO valorizaciones VALUES (10, 1, '2026-02-28', 'abierta')")
     conn.commit()
     conn.close()
+    import core.obra_crud as obra_crud
     monkeypatch.setattr(database, "get_db", conectar)
     monkeypatch.setattr(valorizacion, "get_db", conectar)
+    monkeypatch.setattr(obra_crud, "get_db", conectar)
     return conectar
 
 
