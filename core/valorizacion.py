@@ -450,7 +450,7 @@ def _reajuste_ecuador_por_partida(proyecto_id: int, valorizacion_id: int,
         return {
             "aplica": False, "k": None, "monto": sum(importes.values()),
             "reajuste": 0.0, "estado": "incompleto",
-            "detalle_partidas": [],
+            "detalle_partidas": [], "normativa": "RGLOSNCP",
             "motivo": f"No se pudo leer el expediente contractual por partida: {exc}",
         }
     finally:
@@ -498,6 +498,7 @@ def _reajuste_ecuador_por_partida(proyecto_id: int, valorizacion_id: int,
             "aplica": False, "k": None, "monto": suma_monto,
             "reajuste": 0.0, "estado": "incompleto",
             "detalle_partidas": detalle, "errores": errores,
+            "normativa": "RGLOSNCP",
             "motivo": ("No se calculó un total de reajuste porque faltan criterios "
                        "revisados o índices verificables en una o más partidas."),
         }
@@ -507,6 +508,9 @@ def _reajuste_ecuador_por_partida(proyecto_id: int, valorizacion_id: int,
         "po": suma_po, "pr": suma_pr, "reajuste": suma_reajuste,
         "periodo": "por_partida", "periodo_planilla": str(periodo_planilla or ""),
         "detalle_partidas": detalle, "estado": "provisional",
+        "normativa": "RGLOSNCP",
+        "fecha_base": contrato.get("fecha_base", ""),
+        "ambito": contrato.get("ambito", ""),
         "motivo": ("Cálculo provisional segmentado por partida con períodos "
                    "expresamente revisados; sujeto a índices definitivos y revisión contractual."),
     }
