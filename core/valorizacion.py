@@ -59,12 +59,27 @@ def get_valorizacion(val_id: int) -> dict | None:
 
 
 def cerrar_valorizacion(val_id: int):
-    """Congela la valorización (no se puede editar su metrado)."""
+    """Congela la valorización y fija el reajuste Ecuador calculado en ese momento."""
+    filas, resumen = get_valorizacion_detalle(val_id)
+    if resumen:
+        _guardar_snapshot_reajuste(val_id, resumen)
     obra_crud.set_estado('valorizaciones', val_id, abierto=False)
 
 
 def reabrir_valorizacion(val_id: int):
+    """Reabrir invalida el snapshot para que el próximo cierre vuelva a calcular."""
     obra_crud.set_estado('valorizaciones', val_id, abierto=True)
+    conn = get_db()
+    try:
+        conn.execute(
+            "DELETE FROM valorizacion_reajuste_snapshot WHERE valorizacion_id=?",
+            (val_id,))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def set_periodo(val_id: int, periodo_desde: str, periodo_hasta: str) -> bool:
@@ -266,7 +281,8 @@ def get_valorizacion_detalle(val_id: int) -> tuple[list[dict], dict]:
             continue
         por_sub[f['sub_presupuesto_id']] = (
             por_sub.get(f['sub_presupuesto_id'], 0.0) + (f['act_val'] or 0))
-    resumen['reajuste'] = _reajuste_del_periodo(
+    reajuste_snapshot = _leer_snapshot_reajuste(val_id)
+    resumen['reajuste'] = reajuste_snapshot or _reajuste_del_periodo(
         pid, val['periodo_hasta'], resumen['act_val'], por_sub)
     return filas, resumen
 
@@ -383,6 +399,150 @@ def _reajuste_ecuador_del_periodo(proyecto_id: int, periodo: str, monto: float):
     except (OSError, KeyError, TypeError, ValueError, ImportError) as exc:
         return {"aplica": False, "k": None, "monto": monto, "reajuste": 0.0,
                 "motivo": f"Reajuste Ecuador no calculado: {exc}"}
+
+
+def _contrato_reajuste_ecuador(proyecto_id: int):
+    """Devuelve el snapshot contractual Ecuador activo, si existe."""
+    import json
+    conn = get_db()
+    try:
+        fila = conn.execute(
+            "SELECT complementos_ajustes FROM proyectos WHERE id=?", (proyecto_id,)
+        ).fetchone()
+    except Exception:
+        return None
+    finally:
+        conn.close()
+    try:
+        todos = json.loads((fila["complementos_ajustes"] if fila else "") or "{}")
+        ajustes = todos.get("pais-ecuador", {}) if isinstance(todos, dict) else {}
+        contrato = json.loads(ajustes.get("reajuste_ecuador_contrato_json", "{}"))
+        if (isinstance(contrato, dict) and contrato.get("activo")
+                and contrato.get("pais_iso") == "EC"
+                and contrato.get("modalidad") == "precios_unitarios"):
+            return contrato
+    except (TypeError, ValueError, AttributeError, RecursionError):
+        return None
+    return None
+
+
+def _indices_para_snapshot(contrato, resultado):
+    """Copia exactamente las filas de índice implicadas, sin depender de la base futura."""
+    import json
+    from pathlib import Path
+    try:
+        from core.complementos import gestor
+        ruta = (Path(gestor.raiz()) / "datos" / "pais-ecuador" / "base"
+                / "indices_ipco_ecuador.json")
+        base = json.loads(ruta.read_text(encoding="utf-8"))
+        indices = base.get("indices", [])
+    except (OSError, ValueError, TypeError, AttributeError):
+        return []
+    periodo = str((resultado or {}).get("periodo") or "")
+    ambito = str(contrato.get("ambito") or "").strip()
+    codigos = {
+        str(x.get("codigo") or "").upper()
+        for x in contrato.get("componentes", [])
+        if isinstance(x, dict) and x.get("tipo") != "mano_obra"
+    }
+    if any(isinstance(x, dict) and x.get("tipo") == "mano_obra"
+           for x in contrato.get("componentes", [])):
+        codigos.add(str(contrato.get("cuadrilla_codigo") or "B1").upper())
+    return [
+        dict(x) for x in indices
+        if isinstance(x, dict)
+        and str(x.get("codigo") or "").upper() in codigos
+        and str(x.get("periodo") or "") == periodo
+        and (not ambito or str(x.get("ambito") or "") == ambito)
+    ]
+
+
+def _guardar_snapshot_reajuste(val_id: int, resumen: dict) -> bool:
+    """Guarda contrato, índices exactos y cálculo en el cierre de una planilla."""
+    import hashlib
+    import json
+    from datetime import datetime, timezone
+
+    conn = get_db()
+    try:
+        val = conn.execute(
+            "SELECT proyecto_id, periodo_hasta FROM valorizaciones WHERE id=?",
+            (val_id,)).fetchone()
+        if not val:
+            return False
+        contrato = _contrato_reajuste_ecuador(val["proyecto_id"])
+        if not contrato:
+            return False
+        resultado = resumen.get("reajuste") or {}
+        snapshot = {
+            "esquema": 1,
+            "pais_iso": "EC",
+            "valorizacion_id": int(val_id),
+            "proyecto_id": int(val["proyecto_id"]),
+            "periodo_planilla": str(val["periodo_hasta"] or ""),
+            "capturado_en": datetime.now(timezone.utc).isoformat(),
+            "estado_snapshot": "calculado" if resultado.get("aplica") else "incompleto",
+            "contrato": contrato,
+            "indices": _indices_para_snapshot(contrato, resultado),
+            "resultado": resultado,
+        }
+        serializado = json.dumps(
+            snapshot, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False)
+        digest = hashlib.sha256(serializado.encode("utf-8")).hexdigest()
+        conn.execute(
+            "INSERT OR REPLACE INTO valorizacion_reajuste_snapshot "
+            "(valorizacion_id, proyecto_id, periodo, snapshot_json, sha256) "
+            "VALUES (?,?,?,?,?)",
+            (val_id, val["proyecto_id"], str(resultado.get("periodo") or ""),
+             serializado, digest))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+
+def _leer_snapshot_reajuste(val_id: int):
+    """Lee el snapshot congelado y verifica su huella SHA-256."""
+    import hashlib
+    import json
+    import sqlite3
+
+    conn = get_db()
+    try:
+        try:
+            fila = conn.execute(
+                "SELECT snapshot_json, sha256, creado_en "
+                "FROM valorizacion_reajuste_snapshot WHERE valorizacion_id=?",
+                (val_id,)).fetchone()
+        except sqlite3.Error:
+            return None
+    finally:
+        conn.close()
+    if not fila:
+        return None
+    crudo = fila["snapshot_json"]
+    digest = hashlib.sha256(crudo.encode("utf-8")).hexdigest()
+    if digest != fila["sha256"]:
+        return {
+            "aplica": False, "k": None, "reajuste": 0.0,
+            "estado": "snapshot_invalido",
+            "motivo": "El snapshot del reajuste no supera la verificación de integridad. No se recalculó automáticamente.",
+        }
+    try:
+        snapshot = json.loads(crudo)
+        resultado = dict(snapshot["resultado"])
+    except (ValueError, TypeError, KeyError):
+        return {
+            "aplica": False, "k": None, "reajuste": 0.0,
+            "estado": "snapshot_invalido",
+            "motivo": "El snapshot del reajuste está incompleto o dañado.",
+        }
+    resultado["snapshot"] = True
+    resultado["snapshot_hash"] = digest
+    resultado["snapshot_fecha"] = fila["creado_en"]
+    resultado["snapshot_estado"] = snapshot.get("estado_snapshot", "")
+    return resultado
 
 
 def _reajuste_del_periodo(proyecto_id: int, periodo_hasta: str,
