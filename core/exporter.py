@@ -2608,6 +2608,36 @@ def exportar_valorizacion(val_id):
                 x.get('coeficiente', ''), x.get('base', ''), x.get('periodo', ''),
                 x.get('relacion', ''), x.get('aporte', ''), x.get('fuente', ''),
             ])
+        partidas_reajuste = reajuste.get('detalle_partidas') or []
+        if partidas_reajuste:
+            wr.append([])
+            wr.append(["DESGLOSE POR PARTIDA"])
+            wr.merge_cells(start_row=wr.max_row, start_column=1,
+                           end_row=wr.max_row, end_column=9)
+            wr.append(["ID partida", "Período aplicado", "Criterio",
+                       "Causa registrada", "Revisor", "Fecha revisión",
+                       "Po", "Pr", "Reajuste"])
+            fila_partidas = wr.max_row
+            for cell in wr[fila_partidas]:
+                cell.font = Font(name='Inter', size=9, bold=True, color='FFFFFF')
+                cell.fill = PatternFill('solid', fgColor=C_HEAD)
+                cell.alignment = Alignment(horizontal='center', wrap_text=True)
+            for item in partidas_reajuste:
+                criterio = item.get('criterio') or {}
+                calculo = item.get('resultado') or {}
+                wr.append([
+                    item.get('partida_id', ''),
+                    criterio.get('periodo_indice_aplicado', ''),
+                    criterio.get('criterio_indice', ''),
+                    criterio.get('causa_desfase', ''),
+                    criterio.get('revisado_por', ''),
+                    criterio.get('revisado_en', ''),
+                    calculo.get('po', ''),
+                    calculo.get('pr', ''),
+                    calculo.get('reajuste', ''),
+                ])
+        for error in reajuste.get('errores', []):
+            wr.append(["Pendiente de revisión", str(error)])
         for col, width in zip("ABCDEFGHI", [16, 30, 16, 14, 16, 16, 16, 16, 38]):
             wr.column_dimensions[col].width = width
         for row in wr.iter_rows(min_row=2, max_row=fila_cabecera - 1):
