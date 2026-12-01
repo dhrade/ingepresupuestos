@@ -482,3 +482,54 @@ def test_api4_expone_operacion_transaccional_de_apu():
     )
     assert recurso.codigo == "EC-MAT-TEST"
     assert recurso.precio == 8.5
+
+def test_editor_api4_reemplaza_apu_y_guarda_ajustes_en_una_transaccion(monkeypatch):
+    import sqlite3
+    from core import partidas_ops
+    from core.complementos import contexto as contexto_core
+
+    class OperacionesFalsas:
+        _complemento = "pais-ecuador"
+
+        def _pid_de(self, partida_id):
+            return 1
+
+        def _escribir(self, herramienta, pid, nivel, cambio):
+            self.conn = sqlite3.connect(":memory:")
+            self.conn.row_factory = sqlite3.Row
+            self.conn.executescript(
+                "CREATE TABLE proyectos (id INTEGER PRIMARY KEY, jornada_laboral REAL, complementos_ajustes TEXT);"
+                "CREATE TABLE partidas (id INTEGER PRIMARY KEY, proyecto_id INTEGER, es_titulo INTEGER, es_subanalisis INTEGER, unidad TEXT, rendimiento REAL);"
+                "CREATE TABLE recursos (id INTEGER PRIMARY KEY AUTOINCREMENT, codigo TEXT, descripcion TEXT, tipo TEXT, unidad TEXT, precio REAL, indice_inei TEXT);"
+                "CREATE TABLE acu_items (id INTEGER PRIMARY KEY AUTOINCREMENT, partida_id INTEGER, recurso_id INTEGER, cuadrilla REAL, cantidad REAL, precio REAL, sub_partida_id INTEGER);"
+            )
+            self.conn.execute("INSERT INTO proyectos VALUES (1, 8, '{}')")
+            self.conn.execute("INSERT INTO partidas VALUES (10, 1, 0, 0, 'm2', 1)")
+            try:
+                resultado = cambio(self.conn, {})
+                self.conn.commit()
+                return resultado
+            except Exception:
+                self.conn.rollback()
+                raise
+
+    monkeypatch.setattr(partidas_ops, "_recalcular_pu", lambda conn, partida_id: None)
+    ops = OperacionesFalsas()
+    editor = contexto_core._Editor(ops, 1)
+    editor.reemplazar_apu(
+        10, 8.0,
+        [api.RecursoAPU(
+            codigo="EC-API4-01", descripcion="Cemento", tipo="MAT",
+            unidad="saco", precio=8.5, cantidad=2.0,
+        )],
+        ajustes={"snapshot_prueba": "fuente y vigencia"},
+    )
+    fila = ops.conn.execute(
+        "SELECT r.codigo, ai.cantidad, ai.precio FROM acu_items ai "
+        "JOIN recursos r ON r.id=ai.recurso_id WHERE ai.partida_id=10"
+    ).fetchone()
+    assert tuple(fila) == ("EC-API4-01", 2.0, 8.5)
+    ajustes = json.loads(ops.conn.execute(
+        "SELECT complementos_ajustes FROM proyectos WHERE id=1"
+    ).fetchone()[0])
+    assert ajustes["pais-ecuador"]["snapshot_prueba"] == "fuente y vigencia"
