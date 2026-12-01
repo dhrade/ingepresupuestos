@@ -819,8 +819,8 @@ class _ValorizacionesPanel(QWidget):
                 k=reajuste.get('k', '—'), periodo=reajuste.get('periodo', '—'),
                 base=reajuste.get('fecha_base', '—'))
             if lineas_detalle:
-                tooltip += "\\n" + "\\n".join(lineas_detalle)
-            tooltip += "\\n" + tr("Cálculo provisional. Revisar cronograma, ámbito y publicación definitiva de índices.")
+                tooltip += "\n" + "\n".join(lineas_detalle)
+            tooltip += "\n" + tr("Cálculo provisional. Revisar cronograma, ámbito y publicación definitiva de índices.")
             self.lbl_resumen.setToolTip(tooltip)
         else:
             self.lbl_resumen.setToolTip(reajuste.get('motivo', '') or '')
