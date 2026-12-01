@@ -2,7 +2,7 @@
   "esquema": 1,
   "id": "pais-ecuador",
   "nombre": "Ecuador — Construcción y Presupuestos",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "autor": "IngePresupuestos — adaptación comunitaria Ecuador",
   "licencia": "GPL-3.0-or-later",
   "descripcion": "Complemento integral Ecuador con base de datos local persistente, catálogos APU, importación CSV con trazabilidad de fuente y vigencia, ficha de parámetros y reportes. La base inicial no inventa salarios, precios, rendimientos ni series oficiales; los datos importados permanecen al actualizar el complemento.",
