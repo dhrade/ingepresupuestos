@@ -65,6 +65,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-macos-monterey.txt
           python -m pip check
+          python -m pip show cryptography pypdfium2
 
       - name: Descargar modelo RAG opcional
         run: |
