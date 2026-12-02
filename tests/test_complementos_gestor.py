@@ -463,3 +463,23 @@ def test_ecuador_se_instala_y_activa_desde_el_gestor_visual(admin, monkeypatch):
     _pulsar(dlg, 'pais-ecuador', 'desactivar')
     assert not gestor.uno('pais-ecuador').activo
     assert not any(x.id == 'pais-ecuador' for x in cargador.cargados())
+
+
+def test_configuracion_abre_el_gestor_desde_la_seccion_complementos(monkeypatch):
+    from views import configuracion_view
+
+    llamadas = []
+
+    class DialogoGestor:
+        def __init__(self, parent=None):
+            llamadas.append(("crear", parent))
+        def exec(self):
+            llamadas.append(("abrir", None))
+
+    monkeypatch.setattr(
+        "views.complementos_dialog.ComplementosDialog", DialogoGestor
+    )
+    padre = object()
+    assert any(x[0] == "complementos" for x in configuracion_view.ConfiguracionView._SECCIONES)
+    configuracion_view.ConfiguracionView._abrir_complementos(padre)
+    assert llamadas == [("crear", padre), ("abrir", None)]
