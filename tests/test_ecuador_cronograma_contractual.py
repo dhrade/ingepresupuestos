@@ -237,7 +237,7 @@ def test_contexto_real_conecta_expediente_con_sqlite_y_transacciones(tmp_path, m
         "partida", {"partida_id": 10, "valorizacion_id": 20}
     )
     assert partida["criterio_reajuste"]["periodo_indice_aplicado"] == "2026-03"
-    assert partida["fechas"]["causa_desfase"] == "entidad_contratante"
+    assert partida["fechas_partida"]["causa_desfase"] == "entidad_contratante"
 
     conn = abrir()
     try:
