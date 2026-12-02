@@ -72,6 +72,8 @@ jobs:
           REPORT="$RUNNER_TEMP/macho-monterey-report.txt"
           : > "$REPORT"
           COUNT=0
+          FAIL=0
+          find "$APP" -type f -print0 > "$RUNNER_TEMP/macho-files.list"
           while IFS= read -r -d '' FILE_PATH; do
             DESCRIPTION="$(file -b "$FILE_PATH" || true)"
             if [[ "$DESCRIPTION" != *"Mach-O"* ]]; then
@@ -83,24 +85,36 @@ jobs:
             echo "Arquitecturas: $ARCHS" | tee -a "$REPORT"
             if [[ " $ARCHS " != *" x86_64 "* ]]; then
               echo "::error file=$FILE_PATH::Binario sin arquitectura Intel x86_64"
-              exit 1
+              FAIL=1
+              continue
             fi
             BUILD_INFO="$(vtool -show-build "$FILE_PATH" 2>&1 || true)"
-            printf '%s\\n' "$BUILD_INFO" >> "$REPORT"
-            if ! printf '%s\\n' "$BUILD_INFO" | grep -q 'minos '; then
-              echo "::error file=$FILE_PATH::No se pudo verificar minos del binario"
-              exit 1
+            MINOS_LIST="$(printf '%s\\n' "$BUILD_INFO" | sed -nE 's/.*minos ([0-9]+\\.[0-9]+).*/\\1/p')"
+            if [[ -z "$MINOS_LIST" ]]; then
+              # Bibliotecas antiguas usan LC_VERSION_MIN_MACOSX en vez de LC_BUILD_VERSION.
+              LOAD_COMMANDS="$(otool -l "$FILE_PATH" 2>&1 || true)"
+              MINOS_LIST="$(printf '%s\\n' "$LOAD_COMMANDS" | awk '/cmd LC_VERSION_MIN_MACOSX/{legacy=1;next} legacy && $1=="version"{print $2;legacy=0} /cmd LC_BUILD_VERSION/{modern=1;next} modern && $1=="minos"{print $2;modern=0}')"
+            fi
+            printf 'Deployment targets: %s\\n' "$MINOS_LIST" | tee -a "$REPORT"
+            if [[ -z "$MINOS_LIST" ]]; then
+              echo "::error file=$FILE_PATH::No se pudo verificar el deployment target del binario"
+              FAIL=1
+              continue
             fi
             while IFS= read -r MINOS; do
-              if [[ -z "$MINOS" ]]; then continue; fi
+              [[ -z "$MINOS" ]] && continue
               if ! python -c 'import sys; v=tuple(map(int,sys.argv[1].split("."))); raise SystemExit(0 if v <= (12,0) else 1)' "$MINOS"; then
                 echo "::error file=$FILE_PATH::Requiere macOS $MINOS, posterior a Monterey 12.0"
-                exit 1
+                FAIL=1
               fi
-            done < <(printf '%s\\n' "$BUILD_INFO" | sed -nE 's/.*minos ([0-9]+\\.[0-9]+).*/\\1/p')
-          done < <(find "$APP" -type f -print0)
+            done <<< "$MINOS_LIST"
+          done < "$RUNNER_TEMP/macho-files.list"
           if [[ "$COUNT" -eq 0 ]]; then
             echo "::error::No se encontraron binarios Mach-O para validar"
+            exit 1
+          fi
+          if [[ "$FAIL" -ne 0 ]]; then
+            echo "::error::Uno o más binarios no superaron la validación Intel/Monterey"
             exit 1
           fi
           echo "Binarios Mach-O verificados: $COUNT" | tee -a "$REPORT"
