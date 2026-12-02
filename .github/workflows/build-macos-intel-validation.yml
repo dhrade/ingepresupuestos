@@ -62,15 +62,49 @@ jobs:
       - name: Compilar aplicación
         run: pyinstaller ingepresupuestos.spec --noconfirm
 
-      - name: Verificar compatibilidad mínima con Monterey
+      - name: Verificar todos los binarios Intel y compatibilidad Monterey
+        shell: bash
         run: |
-          APP=dist/ingepresupuestos.app/Contents/MacOS/ingepresupuestos
-          test -x "$APP"
-          vtool -show-build "$APP" | tee "$RUNNER_TEMP/build-target.txt"
-          if grep -Eq "minos (13|14|15|1[6-9])\\." "$RUNNER_TEMP/build-target.txt"; then
-            echo "::error::El ejecutable requiere macOS posterior a Monterey"
+          set -euo pipefail
+          APP="dist/ingepresupuestos.app"
+          test -d "$APP"
+          test -x "$APP/Contents/MacOS/ingepresupuestos"
+          REPORT="$RUNNER_TEMP/macho-monterey-report.txt"
+          : > "$REPORT"
+          COUNT=0
+          while IFS= read -r -d '' FILE_PATH; do
+            DESCRIPTION="$(file -b "$FILE_PATH" || true)"
+            if [[ "$DESCRIPTION" != *"Mach-O"* ]]; then
+              continue
+            fi
+            COUNT=$((COUNT + 1))
+            echo "== $FILE_PATH ==" | tee -a "$REPORT"
+            ARCHS="$(lipo -archs "$FILE_PATH" 2>/dev/null || true)"
+            echo "Arquitecturas: $ARCHS" | tee -a "$REPORT"
+            if [[ " $ARCHS " != *" x86_64 "* ]]; then
+              echo "::error file=$FILE_PATH::Binario sin arquitectura Intel x86_64"
+              exit 1
+            fi
+            BUILD_INFO="$(vtool -show-build "$FILE_PATH" 2>&1 || true)"
+            printf '%s\\n' "$BUILD_INFO" >> "$REPORT"
+            if ! printf '%s\\n' "$BUILD_INFO" | grep -q 'minos '; then
+              echo "::error file=$FILE_PATH::No se pudo verificar minos del binario"
+              exit 1
+            fi
+            while IFS= read -r MINOS; do
+              if [[ -z "$MINOS" ]]; then continue; fi
+              if ! python -c 'import sys; v=tuple(map(int,sys.argv[1].split("."))); raise SystemExit(0 if v <= (12,0) else 1)' "$MINOS"; then
+                echo "::error file=$FILE_PATH::Requiere macOS $MINOS, posterior a Monterey 12.0"
+                exit 1
+              fi
+            done < <(printf '%s\\n' "$BUILD_INFO" | sed -nE 's/.*minos ([0-9]+\\.[0-9]+).*/\\1/p')
+          done < <(find "$APP" -type f -print0)
+          if [[ "$COUNT" -eq 0 ]]; then
+            echo "::error::No se encontraron binarios Mach-O para validar"
             exit 1
           fi
+          echo "Binarios Mach-O verificados: $COUNT" | tee -a "$REPORT"
+          cat "$REPORT"
 
       - name: Comprobar arranque de la aplicación
         run: |
