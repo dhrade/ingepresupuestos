@@ -16,9 +16,11 @@ openai>=1.0.0
 rapidfuzz>=3.0.0
 odfpy>=1.4.1
 pypdf>=4.0.0
+# PDFium: fijado a wheel compatible con macOS 12 (las versiones recientes requieren macOS 13+).
+pypdfium2==4.30.0
 pyinstaller>=6.0.0
 Pillow>=10.0.0
-cryptography>=42.0.0
+cryptography==44.0.3  # Última línea validada para despliegue Monterey; evita OpenSSL con target macOS 15.
 # pyodbc omitido en macOS; no se usa en la ruta darwin.
 access-parser>=0.0.6
 # RAG Fase 2 — recuperación semántica de partidas (embeddings estáticos, sin
