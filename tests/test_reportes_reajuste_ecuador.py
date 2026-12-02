@@ -104,3 +104,31 @@ def test_excel_valorizacion_genera_hoja_y_desglose_por_partida(monkeypatch):
         "2026-04-01", 200.0, 220.0, 20.0,
     ):
         assert esperado in celdas
+
+
+
+def test_pdf_valorizacion_renderiza_archivo_pdf_real(tmp_path, monkeypatch):
+    """Ejecuta QTextDocument/QPdfWriter; no se limita a comprobar la plantilla HTML."""
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+    val, proy, filas, resumen = _datos()
+    monkeypatch.setattr(pdf_reports, "get_decimales_metrado", lambda: 2)
+    monkeypatch.setattr(pdf_reports, "get_decimales_ppto", lambda: 2)
+    monkeypatch.setattr(pdf_reports, "_moneda_simbolo", lambda _m: "$")
+    monkeypatch.setattr(pdf_reports, "_brand_colors", lambda *a: ("#000000", "#111111", "#222222"))
+    monkeypatch.setattr(pdf_reports, "colores_titulos", lambda: {i: "#222222" for i in range(10)})
+    monkeypatch.setattr(pdf_reports, "get_formato", lambda _pid=None: dict(pdf_reports.FORMATO_CLAVES))
+
+    html = pdf_reports._html_valorizacion(val, proy, filas, resumen)
+    salida = tmp_path / "valorizacion-ecuador.pdf"
+    renderer = pdf_reports._PdfRenderer(
+        proy, "Valorización Ecuador", with_cover=False, paper="A4", orient="landscape"
+    )
+    renderer.render_to_file(html, str(salida))
+
+    datos = salida.read_bytes()
+    assert datos.startswith(b"%PDF-")
+    assert len(datos) > 1000
+    assert b"%%EOF" in datos[-1024:]
+    assert app is not None
