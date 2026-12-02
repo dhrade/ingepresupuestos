@@ -117,7 +117,7 @@ def test_pdf_valorizacion_renderiza_archivo_pdf_real(tmp_path, monkeypatch):
     monkeypatch.setattr(pdf_reports, "get_decimales_ppto", lambda: 2)
     monkeypatch.setattr(pdf_reports, "_moneda_simbolo", lambda _m: "$")
     monkeypatch.setattr(pdf_reports, "_brand_colors", lambda *a: ("#000000", "#111111", "#222222"))
-    monkeypatch.setattr(pdf_reports, "colores_titulos", lambda: {i: "#222222" for i in range(10)})
+    monkeypatch.setattr(pdf_reports, "colores_titulos", lambda *a, **k: {i: "#222222" for i in range(10)})
     monkeypatch.setattr(pdf_reports, "get_formato", lambda _pid=None: dict(pdf_reports.FORMATO_CLAVES))
 
     html = pdf_reports._html_valorizacion(val, proy, filas, resumen)
