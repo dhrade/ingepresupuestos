@@ -76,6 +76,8 @@ jobs:
         run: python -m pytest -q --noconftest tests/test_pais_ecuador_plugin.py tests/test_biblioteca_rubros_ecuador.py tests/test_mano_obra_ecuador.py tests/test_reajuste_ecuador_planillas.py tests/test_ecuador_cronograma_contractual.py
 
       - name: Probar salida de reportes del reajuste por partida Ecuador
+        env:
+          QT_QPA_PLATFORM: offscreen
         run: python -m pytest -q --noconftest tests/test_reportes_reajuste_ecuador.py
 
       - name: Probar instalación, activación y desactivación visual del complemento Ecuador
