@@ -1,0 +1,108 @@
+name: Validar aplicación macOS Intel (Monterey)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feature/ecuador-plugin"
+    paths:
+      - ".github/workflows/build-macos-intel-validation.yml"
+      - "requirements-macos-monterey.txt"
+      - "ingepresupuestos.spec"
+      - "main.py"
+      - "core/**"
+      - "views/**"
+      - "models/**"
+      - "utils/**"
+      - "resources/**"
+      - "complementos/**"
+      - "ingepresupuestos/**"
+      - "scripts/**"
+      - "tests/**"
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    name: Aplicación Intel x86_64 para Monterey
+    runs-on: macos-15-intel
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+      CMAKE_OSX_DEPLOYMENT_TARGET: "12.0"
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v5
+
+      - name: Preparar Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar mdbtools
+        run: brew install mdbtools
+
+      - name: Instalar dependencias para Monterey
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-macos-monterey.txt
+          python -m pip check
+
+      - name: Descargar modelo RAG opcional
+        run: |
+          mkdir -p resources/models
+          if curl -fsSL "https://downloads.ingepresupuestos.com/models/potion-multilingual-128M.tar.gz" -o "$RUNNER_TEMP/m2v.tar.gz"; then
+            tar -xzf "$RUNNER_TEMP/m2v.tar.gz" -C resources/models/
+            echo "Modelo RAG incorporado"
+          else
+            echo "::warning::Modelo RAG no disponible; la aplicación usará búsqueda difusa"
+          fi
+
+      - name: Compilar aplicación
+        run: pyinstaller ingepresupuestos.spec --noconfirm
+
+      - name: Verificar compatibilidad mínima con Monterey
+        run: |
+          APP=dist/ingepresupuestos.app/Contents/MacOS/ingepresupuestos
+          test -x "$APP"
+          vtool -show-build "$APP" | tee "$RUNNER_TEMP/build-target.txt"
+          if grep -Eq "minos (13|14|15|1[6-9])\\." "$RUNNER_TEMP/build-target.txt"; then
+            echo "::error::El ejecutable requiere macOS posterior a Monterey"
+            exit 1
+          fi
+
+      - name: Comprobar arranque de la aplicación
+        run: |
+          APP=dist/ingepresupuestos.app/Contents/MacOS/ingepresupuestos
+          QT_QPA_PLATFORM=offscreen "$APP" > "$RUNNER_TEMP/arranque.log" 2>&1 &
+          PID=$!
+          sleep 20
+          if kill -0 "$PID" 2>/dev/null; then
+            echo "La aplicación sigue ejecutándose después de 20 segundos"
+            kill "$PID" || true
+          else
+            echo "::error::La aplicación se cerró durante el arranque"
+            cat "$RUNNER_TEMP/arranque.log"
+            exit 1
+          fi
+          tail -30 "$RUNNER_TEMP/arranque.log" || true
+
+      - name: Crear imagen DMG Intel
+        run: |
+          VERSION=$(grep '^CURRENT_VERSION' core/update_manager.py | head -1 | cut -d'"' -f2)
+          DMG="dist/IngePresupuestos-${VERSION}-macos-x86_64-monterey.dmg"
+          mkdir -p "$RUNNER_TEMP/dmg"
+          cp -R dist/ingepresupuestos.app "$RUNNER_TEMP/dmg/IngePresupuestos.app"
+          ln -s /Applications "$RUNNER_TEMP/dmg/Applications"
+          hdiutil create -volname "IngePresupuestos" -srcfolder "$RUNNER_TEMP/dmg" -ov -format UDZO "$DMG"
+          shasum -a 256 "$DMG"
+          ls -lh "$DMG"
+
+      - name: Publicar instalador de prueba
+        uses: actions/upload-artifact@v4
+        with:
+          name: ingepresupuestos-macos-intel-monterey
+          path: dist/*macos-x86_64-monterey.dmg
+          if-no-files-found: error
+          retention-days: 30
