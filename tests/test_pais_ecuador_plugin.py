@@ -1017,3 +1017,40 @@ def test_base_ecuador_incluye_salarios_fuentes_y_plantillas_apu():
     assert len(base["datos"]["salarios"]) == 15
     assert len(base["datos"]["rubros"]) == 7
     assert any(x["institucion"] == "INEC" for x in base["fuentes_consultadas"])
+
+
+def test_base_ecuador_migra_instalaciones_anteriores_sin_perder_datos_usuario():
+    class ContextoDatos:
+        def __init__(self):
+            self.guardado = None
+            self.base_anterior = {
+                "pais_iso": "EC",
+                "esquema": 1,
+                "moneda": "USD",
+                "datos": {
+                    "salarios": [], "materiales": [{
+                        "codigo": "MAT-LOCAL", "descripcion": "Material propio",
+                        "unidad": "u", "valor": 2.5, "fuente": "Proveedor",
+                        "vigencia": "2026-12", "clasificacion": "personalizada",
+                    }],
+                    "equipos": [], "rendimientos": [], "rubros": [], "indices": [],
+                },
+                "actualizado_en": None,
+            }
+
+        def leer_datos(self, nombre):
+            return json.dumps(self.base_anterior)
+
+        def recurso(self, nombre):
+            return (RAIZ / "complementos" / "pais-ecuador" / nombre).read_bytes()
+
+        def guardar_datos(self, nombre, contenido):
+            self.guardado = json.loads(contenido)
+
+    ctx = ContextoDatos()
+    base = complemento._base_ecuador(ctx)
+    assert len(base["datos"]["salarios"]) == 15
+    assert len(base["datos"]["rubros"]) == 7
+    assert base["datos"]["materiales"][0]["codigo"] == "MAT-LOCAL"
+    assert ctx.guardado is not None
+    assert ctx.guardado["datos"]["materiales"][0]["valor"] == 2.5
