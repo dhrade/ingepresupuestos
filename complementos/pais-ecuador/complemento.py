@@ -175,6 +175,21 @@ def aplicar_rubro_biblioteca(ctx):
     partida = por_partida.get(respuesta.get("partida"))
     if rubro is None or partida is None:
         raise api.ErrorComplemento("La selección ya no está disponible. Vuelve a ejecutar la acción.")
+    sin_precio = [
+        c for c in rubro["componentes"]
+        if _numero(c.get("precio"), "precio del componente", 0) <= 0
+    ]
+    if sin_precio:
+        faltantes = ", ".join(
+            f"{c['codigo']} — {c['descripcion']}" for c in sin_precio[:12]
+        )
+        ctx.avisar(
+            "Esta plantilla APU todavía no tiene precios cotizados para todos sus "
+            "componentes. No se modificó el presupuesto. Completa los precios con "
+            "cotizaciones verificables e importa la biblioteca actualizada. "
+            f"Componentes pendientes: {faltantes}"
+        )
+        return
     if any(i.es_subpartida or i.es_porcentaje for i in partida.acu):
         raise api.ErrorComplemento(
             "La partida contiene subpartidas o recursos porcentuales. "
