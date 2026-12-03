@@ -252,7 +252,7 @@ def test_base_ecuador_carga_salarios_y_rubros_sin_inventar_precios():
     assert len(base["datos"]["materiales"]) == 8
     assert len(base["datos"]["equipos"]) == 4
     assert len(base["datos"]["rendimientos"]) == 7
-    assert len(base["datos"]["indices"]) == 154
+    assert len(base["datos"]["indices"]) == 454
     assert base["actualizado_en"] == "2026-12-02"
 
 
@@ -269,7 +269,7 @@ def test_manifiesto_declara_api6_y_version_actual_del_complemento():
     ruta = RAIZ / "complementos" / "pais-ecuador" / "complemento.json"
     manifiesto = json.loads(ruta.read_text(encoding="utf-8"))
     assert manifiesto["api_version"] == 6
-    assert manifiesto["version"] == "2.2.0"
+    assert manifiesto["version"] == "2.3.0"
 
 
 def test_gestion_base_consulta_catalogo_local_y_filtros():
@@ -1040,17 +1040,17 @@ def test_indices_ipco_oficiales_se_siembran_hasta_ultimo_periodo_definitivo():
 
     ctx = ContextoDatos()
     base = complemento._indices_ipco_actuales(ctx)
-    assert len(base["indices"]) == 154
+    assert len(base["indices"]) == 454
     acero = sorted(
         (x for x in base["indices"] if x["codigo"] == "IPCO-ACERO-BARRAS"),
         key=lambda x: x["periodo"],
     )
-    assert len(acero) == 11
+    assert len(acero) == 13
     assert acero[0]["periodo"] == "2025-10"
-    assert acero[-1]["periodo"] == "2026-08"
-    assert acero[-1]["valor"] == 339.12
+    assert acero[-1]["periodo"] == "2026-10"
+    assert acero[-1]["valor"] == 359.57
     assert all(x["ambito"] == "NACIONAL" and x["clasificacion"] == "oficial" for x in acero)
-    assert not any(x["periodo"] == "2026-09" for x in base["indices"])
+    assert any(x["periodo"] == "2026-09" for x in acero)
     assert json.loads(ctx.datos["indices_ipco_ecuador.json"])["indices"]
 
 
