@@ -1797,7 +1797,7 @@ def aplicar_catalogo_apu(ctx):
                     or fila.get("clasificacion") not in _CLASIFICACIONES):
                 continue
             valor = _numero(fila.get("valor"), -1.0, 0.0, 1_000_000_000.0)
-            if valor < 0:
+            if valor <= 0:
                 continue
             rid = insumo.recurso_id
             if rid in ids_ambiguos:
@@ -1888,7 +1888,7 @@ def armar_apu_ecuador(ctx):
             clasificacion = fila.get("clasificacion")
             valor = _numero(fila.get("valor"), -1.0, 0.0, 1_000_000_000.0)
             if (not codigo or not descripcion or not unidad or not fuente or
-                    not vigencia or clasificacion not in _CLASIFICACIONES or valor < 0):
+                    not vigencia or clasificacion not in _CLASIFICACIONES or valor <= 0):
                 continue
             clave = f"{tipo}::{codigo}"
             if clave in recursos_catalogo:
