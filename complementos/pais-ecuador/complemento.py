@@ -84,9 +84,16 @@ def _modulo_biblioteca(ctx):
 
 
 def _biblioteca_actual(ctx, modulo):
+    """Carga la biblioteca del usuario o siembra las plantillas incluidas al activar Ecuador."""
     contenido = ctx.leer_datos("biblioteca_rubros.json")
     if not contenido:
-        return {"pais_iso": "EC", "esquema": 1, "rubros": []}
+        contenido = ctx.recurso("datos/biblioteca_rubros_inicial.json")
+        if isinstance(contenido, bytes):
+            contenido = contenido.decode("utf-8")
+        biblioteca = modulo.leer_json(contenido)
+        serializado = json.dumps(biblioteca, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        ctx.guardar_datos("biblioteca_rubros.json", serializado)
+        return biblioteca
     return modulo.leer_json(contenido)
 
 
@@ -96,10 +103,19 @@ def gestionar_biblioteca_rubros(ctx):
     actual = _biblioteca_actual(ctx, modulo)
     ruta = ctx.pedir_archivo(("json",))
     if ruta is None:
-        ctx.avisar(
-            f"Biblioteca Ecuador: {len(actual['rubros'])} rubros guardados. "
-            "No se modificaron datos."
-        )
+        lineas = [
+            f"Biblioteca Ecuador: {len(actual['rubros'])} rubros disponibles.",
+            "Las plantillas iniciales no contienen precios ni rendimientos oficiales.",
+            "Edita y verifica cada APU según el proyecto y las cotizaciones locales.",
+            "",
+        ]
+        for rubro in actual["rubros"][:30]:
+            lineas.append(
+                f"{rubro['codigo']} — {rubro['descripcion']} ({rubro['unidad']}) | "
+                f"Rendimiento de plantilla: {rubro['rendimiento']:g} "
+                f"unidades/jornada | {len(rubro['componentes'])} componentes"
+            )
+        ctx.avisar("\\n".join(lineas))
         return
     try:
         with open(ruta, "rb") as archivo:
@@ -223,11 +239,25 @@ def _modulo_mano_obra(ctx):
     return modulo
 
 
+def _catalogo_laboral_actual(ctx, modulo):
+    """Carga categorías laborales iniciales documentadas y conserva cambios del usuario."""
+    crudo = ctx.leer_datos("mano_obra_ecuador.json")
+    if not crudo:
+        crudo = ctx.recurso("datos/mano_obra_ecuador_inicial.json")
+        if isinstance(crudo, bytes):
+            crudo = crudo.decode("utf-8")
+        catalogo = modulo.validar_catalogo(json.loads(crudo))
+        ctx.guardar_datos(
+            "mano_obra_ecuador.json",
+            json.dumps(catalogo, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
+        )
+        return catalogo
+    return modulo.validar_catalogo(json.loads(crudo))
+
+
 def gestionar_catalogo_mano_obra(ctx):
     modulo = _modulo_mano_obra(ctx)
-    actual_crudo = ctx.leer_datos("mano_obra_ecuador.json")
-    actual = (modulo.validar_catalogo(json.loads(actual_crudo))
-              if actual_crudo else {"pais_iso": "EC", "esquema": 1, "trabajadores": []})
+    actual = _catalogo_laboral_actual(ctx, modulo)
     ruta = ctx.pedir_archivo(("csv",))
     if ruta is None:
         ctx.avisar(f"Catálogo laboral Ecuador: {len(actual['trabajadores'])} categorías guardadas. No se modificaron datos.")
@@ -262,9 +292,7 @@ def incorporar_mano_obra_apu_ecuador(ctx):
         ctx.avisar("El proyecto no tiene fecha de costos. Registra una fecha para comprobar qué tabla salarial está vigente.")
         return
     modulo = _modulo_mano_obra(ctx)
-    crudo = ctx.leer_datos("mano_obra_ecuador.json")
-    catalogo = (modulo.validar_catalogo(json.loads(crudo))
-                if crudo else {"pais_iso": "EC", "esquema": 1, "trabajadores": []})
+    catalogo = _catalogo_laboral_actual(ctx, modulo)
     vigentes = [t for t in catalogo["trabajadores"]
                 if modulo.vigente_en_fecha(t, p.fecha_costos)]
     if not vigentes:
@@ -435,9 +463,7 @@ def incorporar_mano_obra_apu_ecuador(ctx):
 
 def calcular_mano_obra_ecuador(ctx):
     modulo = _modulo_mano_obra(ctx)
-    crudo = ctx.leer_datos("mano_obra_ecuador.json")
-    catalogo = (modulo.validar_catalogo(json.loads(crudo))
-                if crudo else {"pais_iso": "EC", "esquema": 1, "trabajadores": []})
+    catalogo = _catalogo_laboral_actual(ctx, modulo)
     if not catalogo["trabajadores"]:
         ctx.avisar("El catálogo laboral está vacío. Importa primero las categorías y remuneraciones con su fuente y vigencia.")
         return
