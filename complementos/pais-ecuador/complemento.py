@@ -625,10 +625,65 @@ def aplicar_comercial_al_pie(ctx):
 
 
 
+def _indices_ipco_actuales(ctx):
+    """Carga series INEC definitivas incluidas y combina las importadas por el usuario."""
+    semilla_cruda = ctx.recurso("datos/indices_ipco_inicial.json")
+    if isinstance(semilla_cruda, bytes):
+        semilla_cruda = semilla_cruda.decode("utf-8")
+    try:
+        semilla = json.loads(semilla_cruda)
+    except (ValueError, TypeError, RecursionError):
+        raise api.ErrorComplemento("La biblioteca inicial de índices IPCO no es válida.") from None
+    crudo = ctx.leer_datos("indices_ipco_ecuador.json")
+    if crudo:
+        try:
+            actual = json.loads(crudo)
+        except (ValueError, TypeError, RecursionError):
+            raise api.ErrorComplemento("La base de índices está dañada.") from None
+        if not isinstance(actual, dict) or actual.get("pais_iso") != "EC" or not isinstance(actual.get("indices"), list):
+            raise api.ErrorComplemento("La estructura de la base de índices no es compatible.")
+        por_clave = {
+            (x.get("codigo"), x.get("periodo"), x.get("ambito")): x
+            for x in semilla["indices"] if isinstance(x, dict)
+        }
+        # Los datos importados por el usuario prevalecen sobre la semilla.
+        for x in actual["indices"]:
+            if isinstance(x, dict):
+                por_clave[(x.get("codigo"), x.get("periodo"), x.get("ambito"))] = x
+        base = dict(semilla)
+        base["indices"] = list(por_clave.values())
+    else:
+        base = semilla
+    serializado = json.dumps(base, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    if not crudo or json.dumps(json.loads(crudo), ensure_ascii=False, separators=(",", ":"), allow_nan=False) != serializado:
+        ctx.guardar_datos("indices_ipco_ecuador.json", serializado)
+    return base
+
+
 def gestionar_reajuste_precios_ecuador(ctx):
-    """Importa series IPCO/IPC del INEC al almacenamiento local del complemento."""
+    """Consulta series INEC incluidas o importa actualizaciones CSV trazables."""
     archivo = ctx.pedir_archivo(("csv",))
     if not archivo:
+        base = _indices_ipco_actuales(ctx)
+        por_codigo = {}
+        for fila in base["indices"]:
+            por_codigo.setdefault(fila["codigo"], []).append(fila)
+        lineas = [
+            f"Biblioteca IPCO Ecuador: {len(base['indices'])} índices oficiales.",
+            "Fuente: Boletín INEC-IPCO No. 318, septiembre 2026.",
+            "Incluye octubre 2025 a agosto 2026; agosto es definitivo.",
+            "Septiembre 2026 se excluyó porque el boletín lo marca provisional.",
+            "Los índices no sustituyen los coeficientes de la fórmula contractual.",
+            "",
+        ]
+        for codigo, filas in sorted(por_codigo.items()):
+            filas.sort(key=lambda x: x["periodo"])
+            lineas.append(
+                f"{codigo} — {filas[0]['nombre']} | "
+                f"{filas[0]['periodo']} a {filas[-1]['periodo']} | "
+                f"último índice definitivo: {filas[-1]['valor']:g}"
+            )
+        ctx.avisar("\\n".join(lineas))
         return
     if isinstance(archivo, tuple):
         contenido = archivo[-1]
@@ -651,7 +706,7 @@ def gestionar_reajuste_precios_ecuador(ctx):
             fuente = _texto(f.get("fuente"), 500)
             clasificacion = _texto(f.get("clasificacion"), 20).lower()
             valor = _valor_csv(f.get("valor"))
-            if not codigo or not re.fullmatch(r"\d{4}-\d{2}", periodo):
+            if not codigo or not re.fullmatch(r"\\d{4}-\\d{2}", periodo):
                 raise ValueError(f"Fila {n}: período inválido; usa YYYY-MM.")
             if valor is None or valor <= 0 or not fuente:
                 raise ValueError(f"Fila {n}: índice positivo y fuente obligatorios.")
@@ -663,20 +718,14 @@ def gestionar_reajuste_precios_ecuador(ctx):
             raise ValueError("El CSV debe contener entre 1 y 20.000 filas.")
     except (UnicodeDecodeError, csv.Error, ValueError, TypeError) as exc:
         raise api.ErrorComplemento(f"No se importó: {exc}") from None
-    crudo = ctx.leer_datos("indices_ipco_ecuador.json")
-    try:
-        base = json.loads(crudo) if crudo else {"pais_iso": "EC", "esquema": 1, "indices": []}
-    except (ValueError, TypeError):
-        raise api.ErrorComplemento("La base de índices está dañada.") from None
-    if not isinstance(base, dict) or base.get("pais_iso") != "EC" or not isinstance(base.get("indices"), list):
-        raise api.ErrorComplemento("La estructura de la base de índices no es compatible.")
+    base = _indices_ipco_actuales(ctx)
     por_clave = {(x.get("codigo"), x.get("periodo"), x.get("ambito")): x
                  for x in base["indices"] if isinstance(x, dict)}
     for x in filas:
         por_clave[(x["codigo"], x["periodo"], x["ambito"])] = x
     base["indices"] = list(por_clave.values())
     ctx.guardar_datos("indices_ipco_ecuador.json",
-                      json.dumps(base, ensure_ascii=False, separators=(",", ":")))
+                      json.dumps(base, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
     ctx.avisar(f"Se guardaron {len(filas)} índices con fuente y clasificación. La importación no modifica contratos ni planillas.")
 
 
