@@ -4,168 +4,168 @@
   "trabajadores": [
     {
       "codigo": "MO-PEON",
-      "categoria": "Peón",
+      "categoria": "E2 (primera y segunda categoría)",
       "ocupacion": "Peón",
       "remuneracion_mensual": 494.53,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
       "codigo": "MO-AY-ALB",
-      "categoria": "Ayudante de albañil",
+      "categoria": "E2 (primera y segunda categoría)",
       "ocupacion": "Ayudante de albañil",
       "remuneracion_mensual": 494.53,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
       "codigo": "MO-AY-CARP",
-      "categoria": "Ayudante de carpintero",
+      "categoria": "E2 (primera y segunda categoría)",
       "ocupacion": "Ayudante de carpintero",
       "remuneracion_mensual": 494.53,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
       "codigo": "MO-AY-ELEC",
-      "categoria": "Ayudante de electricista",
+      "categoria": "E2 (primera y segunda categoría)",
       "ocupacion": "Ayudante de electricista",
       "remuneracion_mensual": 494.53,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
       "codigo": "MO-AY-FIER",
-      "categoria": "Ayudante de fierrero",
+      "categoria": "E2 (primera y segunda categoría)",
       "ocupacion": "Ayudante de fierrero",
       "remuneracion_mensual": 494.53,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
       "codigo": "MO-AY-PLOM",
-      "categoria": "Ayudante de plomero",
+      "categoria": "E2 (primera y segunda categoría)",
       "ocupacion": "Ayudante de plomero",
       "remuneracion_mensual": 494.53,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
       "codigo": "MO-ALB",
-      "categoria": "Albañil",
+      "categoria": "D2 (tercera categoría)",
       "ocupacion": "Albañil",
       "remuneracion_mensual": 500.98,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
-      "codigo": "MO-OP-EQ-LIV",
-      "categoria": "Operador de equipo liviano",
+      "codigo": "MO-OP-LIV",
+      "categoria": "D2 (tercera categoría)",
       "ocupacion": "Operador de equipo liviano",
       "remuneracion_mensual": 500.98,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
       "codigo": "MO-FIER",
-      "categoria": "Fierrero",
+      "categoria": "D2 (tercera categoría)",
       "ocupacion": "Fierrero",
       "remuneracion_mensual": 500.98,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
       "codigo": "MO-CARP",
-      "categoria": "Carpintero",
+      "categoria": "D2 (tercera categoría)",
       "ocupacion": "Carpintero",
       "remuneracion_mensual": 500.98,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
       "codigo": "MO-MAM",
-      "categoria": "Mampostero",
+      "categoria": "D2 (tercera categoría)",
       "ocupacion": "Mampostero",
       "remuneracion_mensual": 500.98,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
       "codigo": "MO-ENL",
-      "categoria": "Enlucidor",
+      "categoria": "D2 (tercera categoría)",
       "ocupacion": "Enlucidor",
       "remuneracion_mensual": 500.98,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
       "codigo": "MO-MAESTRO",
-      "categoria": "Maestro de obra",
+      "categoria": "C2 (cuarta categoría)",
       "ocupacion": "Maestro de obra",
       "remuneracion_mensual": 530.14,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
       "codigo": "MO-TOPO",
-      "categoria": "Topógrafo",
+      "categoria": "C1 (quinta categoría / topografía)",
       "ocupacion": "Topógrafo",
       "remuneracion_mensual": 558.54,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     },
     {
       "codigo": "MO-OP-EXC",
-      "categoria": "Operador de excavadora",
+      "categoria": "C1 (operadores de equipo pesado)",
       "ocupacion": "Operador de excavadora",
       "remuneracion_mensual": 558.54,
       "clasificacion": "oficial",
       "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
       "vigencia_desde": "2026-01-01",
       "vigencia_hasta": "",
-      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar el régimen y la categoría exacta antes de ofertar."
+      "observaciones": "Valor mensual transcrito de la tabla 2026. El costo horario se calcula según jornada, días productivos y derecho a fondo de reserva; verificar régimen y categoría exacta antes de ofertar."
     }
   ]
 }
