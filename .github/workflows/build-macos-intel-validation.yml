@@ -91,13 +91,13 @@ jobs:
             exit 1
           fi
           PLUGIN_DIR="${MANIFEST%/complemento.json}"
-          for REQUIRED in complemento.py biblioteca_rubros.py mano_obra_ecuador.py reajuste_precios_ecuador.py datos/base_ecuador.json datos/biblioteca_rubros_inicial.json datos/mano_obra_ecuador_inicial.json; do
+          for REQUIRED in complemento.py biblioteca_rubros.py mano_obra_ecuador.py reajuste_precios_ecuador.py datos/base_ecuador.json datos/biblioteca_rubros_inicial.json datos/mano_obra_ecuador_inicial.json datos/indices_ipco_inicial.json; do
             test -s "$PLUGIN_DIR/$REQUIRED" || {
               echo "::error::Falta dentro de la aplicación: $REQUIRED"
               exit 1
             }
           done
-          python - "$PLUGIN_DIR/complemento.json" "$PLUGIN_DIR/datos/base_ecuador.json" "$PLUGIN_DIR/datos/biblioteca_rubros_inicial.json" "$PLUGIN_DIR/datos/mano_obra_ecuador_inicial.json" <<'PY'
+          python - "$PLUGIN_DIR/complemento.json" "$PLUGIN_DIR/datos/base_ecuador.json" "$PLUGIN_DIR/datos/biblioteca_rubros_inicial.json" "$PLUGIN_DIR/datos/mano_obra_ecuador_inicial.json" "$PLUGIN_DIR/datos/indices_ipco_inicial.json" <<'PY'
           import json, sys
           for path in sys.argv[1:]:
               with open(path, encoding="utf-8") as f:
