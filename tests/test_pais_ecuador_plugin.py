@@ -269,7 +269,7 @@ def test_manifiesto_declara_api6_y_version_actual_del_complemento():
     ruta = RAIZ / "complementos" / "pais-ecuador" / "complemento.json"
     manifiesto = json.loads(ruta.read_text(encoding="utf-8"))
     assert manifiesto["api_version"] == 6
-    assert manifiesto["version"] == "2.1.0"
+    assert manifiesto["version"] == "2.2.0"
 
 
 def test_gestion_base_consulta_catalogo_local_y_filtros():
@@ -380,7 +380,7 @@ def test_gestion_base_archivo_invalido_no_guarda_parcialmente(tmp_path):
         def guardar_datos(self, nombre, contenido):
             # Solo se permite inicializar la plantilla; el CSV inválido no debe alterar el catálogo.
             assert nombre == complemento._ARCHIVO_BASE
-            assert json.loads(contenido)["datos"]["materiales"] == []
+            assert len(json.loads(contenido)["datos"]["materiales"]) == 8
 
         def avisar(self, texto):
             pass
@@ -898,67 +898,6 @@ def test_accion_expediente_guarda_criterio_con_ids_y_soporte_seleccionados():
     assert datos["periodo_indice_aplicado"] == "2026-03"
     assert datos["soporte"] == "Acta de fiscalización 014"
     assert "se guardó" in ctx.avisos[-1]
-
-
-def test_biblioteca_apu_inicial_se_siembra_automaticamente_y_es_consultable():
-    class ContextoDatos:
-        def __init__(self):
-            self.datos = {}
-
-        def leer_datos(self, nombre):
-            return self.datos.get(nombre)
-
-        def guardar_datos(self, nombre, contenido):
-            self.datos[nombre] = contenido
-
-        def recurso(self, nombre):
-            return (RAIZ / "complementos" / "pais-ecuador" / nombre).read_bytes()
-
-    ctx = ContextoDatos()
-    modulo = complemento._modulo_biblioteca(ctx)
-    biblioteca = complemento._biblioteca_actual(ctx, modulo)
-    assert len(biblioteca["rubros"]) == 7
-    assert {r["codigo"] for r in biblioteca["rubros"]} >= {
-        "EC-HOR-001", "EC-MAM-001", "EC-ENL-001", "EC-ACE-001",
-        "EC-EXC-001", "EC-EXC-002", "EC-REP-001",
-    }
-    assert ctx.leer_datos("biblioteca_rubros.json")
-    assert all(c["precio"] == 0 for r in biblioteca["rubros"] for c in r["componentes"])
-    assert all("Sin cotización" in c["fuente"] for r in biblioteca["rubros"] for c in r["componentes"])
-
-
-def test_catalogo_laboral_inicial_carga_salarios_camicon_2026_documentados():
-    class ContextoDatos:
-        def __init__(self):
-            self.datos = {}
-
-        def leer_datos(self, nombre):
-            return self.datos.get(nombre)
-
-        def guardar_datos(self, nombre, contenido):
-            self.datos[nombre] = contenido
-
-        def recurso(self, nombre):
-            return (RAIZ / "complementos" / "pais-ecuador" / nombre).read_bytes()
-
-    ctx = ContextoDatos()
-    modulo = complemento._modulo_mano_obra(ctx)
-    catalogo = complemento._catalogo_laboral_actual(ctx, modulo)
-    assert len(catalogo["trabajadores"]) == 15
-    peon = next(t for t in catalogo["trabajadores"] if t["codigo"] == "MO-PEON")
-    assert peon["ocupacion"] == "Peón"
-    assert peon["remuneracion_mensual"] == 494.53
-    assert peon["clasificacion"] == "oficial"
-    assert "CAMICON" in peon["fuente"]
-    assert ctx.leer_datos("mano_obra_ecuador.json")
-
-
-def test_base_ecuador_incluye_salarios_fuentes_y_plantillas_apu():
-    base = json.loads((RAIZ / "complementos" / "pais-ecuador" / "datos" / "base_ecuador.json").read_text(encoding="utf-8"))
-    assert base["pais_iso"] == "EC"
-    assert len(base["datos"]["salarios"]) == 15
-    assert len(base["datos"]["rubros"]) == 7
-    assert any(x["institucion"] == "INEC" for x in base["fuentes_consultadas"])
 
 
 def test_biblioteca_apu_inicial_se_siembra_automaticamente_y_es_consultable():
