@@ -686,11 +686,26 @@ def gestionar_reajuste_precios_ecuador(ctx):
         ctx.avisar("\n".join(lineas))
         return
     if isinstance(archivo, tuple):
-        contenido = archivo[-1]
-    else:
+        posible_contenido = archivo[-1]
+        if isinstance(posible_contenido, bytes):
+            contenido = posible_contenido
+        else:
+            ruta = archivo[0]
+            try:
+                with open(ruta, "rb") as entrada:
+                    contenido = entrada.read(5 * 1024 * 1024 + 1)
+            except OSError as exc:
+                raise api.ErrorComplemento(f"No se pudo leer el CSV seleccionado: {exc}") from None
+    elif isinstance(archivo, bytes):
         contenido = archivo
-    if isinstance(contenido, str):
-        contenido = contenido.encode("utf-8")
+    elif isinstance(archivo, str) or hasattr(archivo, "__fspath__"):
+        try:
+            with open(archivo, "rb") as entrada:
+                contenido = entrada.read(5 * 1024 * 1024 + 1)
+        except OSError as exc:
+            raise api.ErrorComplemento(f"No se pudo leer el CSV seleccionado: {exc}") from None
+    else:
+        raise api.ErrorComplemento("No se recibió un archivo CSV válido.")
     if not isinstance(contenido, bytes) or len(contenido) > 5 * 1024 * 1024:
         raise api.ErrorComplemento("El CSV debe pesar como máximo 5 MB.")
     try:
