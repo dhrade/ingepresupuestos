@@ -1467,10 +1467,23 @@ _CLASIFICACIONES = ("oficial", "referencial", "personalizada")
 
 
 def _base_ecuador(ctx):
+    """Abre la base persistente y agrega semillas nuevas sin borrar datos del usuario."""
+    plantilla_cruda = ctx.recurso("datos/base_ecuador.json")
+    if isinstance(plantilla_cruda, bytes):
+        plantilla_cruda = plantilla_cruda.decode("utf-8")
+    try:
+        plantilla = json.loads(plantilla_cruda)
+    except (ValueError, TypeError, RecursionError):
+        raise api.ErrorComplemento("La plantilla incluida de la base Ecuador no es válida.") from None
+
     crudo = ctx.leer_datos(_ARCHIVO_BASE)
     if crudo is None:
-        crudo = ctx.recurso("datos/base_ecuador.json").decode("utf-8")
-        ctx.guardar_datos(_ARCHIVO_BASE, crudo)
+        base = plantilla
+        ctx.guardar_datos(
+            _ARCHIVO_BASE,
+            json.dumps(base, ensure_ascii=False, indent=2, allow_nan=False),
+        )
+        return base
     try:
         base = json.loads(crudo)
     except (ValueError, TypeError, RecursionError):
@@ -1480,9 +1493,45 @@ def _base_ecuador(ctx):
     if (not isinstance(base, dict) or base.get("pais_iso") != "EC"
             or not isinstance(base.get("datos"), dict)):
         raise api.ErrorComplemento("La estructura de la base de datos Ecuador no es compatible.")
+
+    cambio = False
     for categoria in _CATEGORIAS_BASE:
         if not isinstance(base["datos"].get(categoria), list):
             base["datos"][categoria] = []
+            cambio = True
+        existentes = {
+            str(f.get("codigo", "")).strip().casefold()
+            for f in base["datos"][categoria] if isinstance(f, dict) and f.get("codigo")
+        }
+        for fila in plantilla["datos"].get(categoria, []):
+            codigo = str(fila.get("codigo", "")).strip().casefold()
+            if codigo and codigo not in existentes:
+                base["datos"][categoria].append(fila)
+                existentes.add(codigo)
+                cambio = True
+
+    fuentes = base.setdefault("fuentes_consultadas", [])
+    if not isinstance(fuentes, list):
+        fuentes = []
+        base["fuentes_consultadas"] = fuentes
+        cambio = True
+    urls = {str(f.get("url", "")) for f in fuentes if isinstance(f, dict)}
+    for fuente in plantilla.get("fuentes_consultadas", []):
+        if fuente.get("url") not in urls:
+            fuentes.append(fuente)
+            urls.add(fuente.get("url"))
+            cambio = True
+    if base.get("version_estructura") != plantilla.get("version_estructura"):
+        base["version_estructura"] = plantilla.get("version_estructura")
+        cambio = True
+    if base.get("actualizado_en") is None and plantilla.get("actualizado_en"):
+        base["actualizado_en"] = plantilla["actualizado_en"]
+        cambio = True
+    if cambio:
+        ctx.guardar_datos(
+            _ARCHIVO_BASE,
+            json.dumps(base, ensure_ascii=False, indent=2, allow_nan=False),
+        )
     return base
 
 
