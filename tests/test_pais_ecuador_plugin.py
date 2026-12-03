@@ -266,7 +266,7 @@ def test_manifiesto_declara_api6_y_version_actual_del_complemento():
     ruta = RAIZ / "complementos" / "pais-ecuador" / "complemento.json"
     manifiesto = json.loads(ruta.read_text(encoding="utf-8"))
     assert manifiesto["api_version"] == 6
-    assert manifiesto["version"] == "2.0.0"
+    assert manifiesto["version"] == "2.1.0"
 
 
 def test_gestion_base_consulta_catalogo_local_y_filtros():
