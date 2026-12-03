@@ -151,9 +151,183 @@
         "clasificacion": "oficial"
       }
     ],
-    "materiales": [],
-    "equipos": [],
-    "rendimientos": [],
+    "materiales": [
+      {
+        "codigo": "CEM-GU-50",
+        "descripcion": "Cemento Portland tipo GU, saco 50 kg",
+        "unidad": "saco",
+        "valor": 0,
+        "fuente": "Plantilla técnica APU Ecuador; sin cotización ni precio oficial. Ingresar precio local documentado antes de usar en un presupuesto.",
+        "vigencia": "Pendiente de cotización",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "ARENA-LAV",
+        "descripcion": "Arena lavada para hormigón",
+        "unidad": "m3",
+        "valor": 0,
+        "fuente": "Plantilla técnica APU Ecuador; sin cotización ni precio oficial. Ingresar precio local documentado antes de usar en un presupuesto.",
+        "vigencia": "Pendiente de cotización",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "RIPIO-TRIT",
+        "descripcion": "Ripio triturado para hormigón",
+        "unidad": "m3",
+        "valor": 0,
+        "fuente": "Plantilla técnica APU Ecuador; sin cotización ni precio oficial. Ingresar precio local documentado antes de usar en un presupuesto.",
+        "vigencia": "Pendiente de cotización",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "AGUA",
+        "descripcion": "Agua para mezclado",
+        "unidad": "m3",
+        "valor": 0,
+        "fuente": "Plantilla técnica APU Ecuador; sin cotización ni precio oficial. Ingresar precio local documentado antes de usar en un presupuesto.",
+        "vigencia": "Pendiente de cotización",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "BLOQ-15",
+        "descripcion": "Bloque de hormigón de 15 cm",
+        "unidad": "u",
+        "valor": 0,
+        "fuente": "Plantilla técnica APU Ecuador; sin cotización ni precio oficial. Ingresar precio local documentado antes de usar en un presupuesto.",
+        "vigencia": "Pendiente de cotización",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "ARENA-MORT",
+        "descripcion": "Arena para mortero",
+        "unidad": "m3",
+        "valor": 0,
+        "fuente": "Plantilla técnica APU Ecuador; sin cotización ni precio oficial. Ingresar precio local documentado antes de usar en un presupuesto.",
+        "vigencia": "Pendiente de cotización",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "ACERO-REF",
+        "descripcion": "Acero de refuerzo corrugado",
+        "unidad": "kg",
+        "valor": 0,
+        "fuente": "Plantilla técnica APU Ecuador; sin cotización ni precio oficial. Ingresar precio local documentado antes de usar en un presupuesto.",
+        "vigencia": "Pendiente de cotización",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "ALAMBRE-REC",
+        "descripcion": "Alambre recocido",
+        "unidad": "kg",
+        "valor": 0,
+        "fuente": "Plantilla técnica APU Ecuador; sin cotización ni precio oficial. Ingresar precio local documentado antes de usar en un presupuesto.",
+        "vigencia": "Pendiente de cotización",
+        "clasificacion": "personalizada"
+      }
+    ],
+    "equipos": [
+      {
+        "codigo": "MEZ-1S",
+        "descripcion": "Concretera de un saco",
+        "unidad": "h",
+        "valor": 0,
+        "fuente": "Plantilla técnica APU Ecuador; sin cotización ni precio oficial. Ingresar precio local documentado antes de usar en un presupuesto.",
+        "vigencia": "Pendiente de cotización",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "CORTADORA-AC",
+        "descripcion": "Cortadora/dobladora de acero",
+        "unidad": "h",
+        "valor": 0,
+        "fuente": "Plantilla técnica APU Ecuador; sin cotización ni precio oficial. Ingresar precio local documentado antes de usar en un presupuesto.",
+        "vigencia": "Pendiente de cotización",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "RETRO",
+        "descripcion": "Retroexcavadora",
+        "unidad": "h",
+        "valor": 0,
+        "fuente": "Plantilla técnica APU Ecuador; sin cotización ni precio oficial. Ingresar precio local documentado antes de usar en un presupuesto.",
+        "vigencia": "Pendiente de cotización",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "EST-TOTAL",
+        "descripcion": "Estación total y accesorios",
+        "unidad": "h",
+        "valor": 0,
+        "fuente": "Plantilla técnica APU Ecuador; sin cotización ni precio oficial. Ingresar precio local documentado antes de usar en un presupuesto.",
+        "vigencia": "Pendiente de cotización",
+        "clasificacion": "personalizada"
+      }
+    ],
+    "rendimientos": [
+      {
+        "codigo": "EC-HOR-001",
+        "descripcion": "Hormigón simple f'c=210 kg/cm² preparado en obra",
+        "unidad": "m3",
+        "valor": 8,
+        "fuente": "Rendimiento de plantilla técnica; no oficial. Verificar con cuadrilla, método constructivo y condiciones de obra.",
+        "vigencia": "Plantilla base 2026-12; requiere validación",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "EC-MAM-001",
+        "descripcion": "Mampostería de bloque de hormigón de 15 cm",
+        "unidad": "m2",
+        "valor": 10,
+        "fuente": "Rendimiento de plantilla técnica; no oficial. Verificar con cuadrilla, método constructivo y condiciones de obra.",
+        "vigencia": "Plantilla base 2026-12; requiere validación",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "EC-ENL-001",
+        "descripcion": "Enlucido vertical con mortero cemento-arena",
+        "unidad": "m2",
+        "valor": 12,
+        "fuente": "Rendimiento de plantilla técnica; no oficial. Verificar con cuadrilla, método constructivo y condiciones de obra.",
+        "vigencia": "Plantilla base 2026-12; requiere validación",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "EC-ACE-001",
+        "descripcion": "Acero de refuerzo cortado, doblado y colocado",
+        "unidad": "kg",
+        "valor": 100,
+        "fuente": "Rendimiento de plantilla técnica; no oficial. Verificar con cuadrilla, método constructivo y condiciones de obra.",
+        "vigencia": "Plantilla base 2026-12; requiere validación",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "EC-EXC-001",
+        "descripcion": "Excavación manual en suelo común",
+        "unidad": "m3",
+        "valor": 2,
+        "fuente": "Rendimiento de plantilla técnica; no oficial. Verificar con cuadrilla, método constructivo y condiciones de obra.",
+        "vigencia": "Plantilla base 2026-12; requiere validación",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "EC-EXC-002",
+        "descripcion": "Excavación con retroexcavadora en suelo común",
+        "unidad": "m3",
+        "valor": 20,
+        "fuente": "Rendimiento de plantilla técnica; no oficial. Verificar con cuadrilla, método constructivo y condiciones de obra.",
+        "vigencia": "Plantilla base 2026-12; requiere validación",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "EC-REP-001",
+        "descripcion": "Replanteo y nivelación topográfica",
+        "unidad": "m2",
+        "valor": 500,
+        "fuente": "Rendimiento de plantilla técnica; no oficial. Verificar con cuadrilla, método constructivo y condiciones de obra.",
+        "vigencia": "Plantilla base 2026-12; requiere validación",
+        "clasificacion": "personalizada"
+      }
+    ],
     "rubros": [
       {
         "codigo": "EC-HOR-001",
