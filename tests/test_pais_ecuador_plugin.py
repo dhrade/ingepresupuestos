@@ -241,14 +241,16 @@ def test_modalidad_oferta_no_modifica_precio_unitario_y_separa_utilidad():
     assert tabla.filas[0][9] == 20.0
 
 
-def test_base_ecuador_incluye_catalogos_vacios_sin_inventar_valores():
+def test_base_ecuador_carga_salarios_y_rubros_sin_inventar_precios():
     ruta = RAIZ / "complementos" / "pais-ecuador" / "datos" / "base_ecuador.json"
     base = json.loads(ruta.read_text(encoding="utf-8"))
     assert base["pais_iso"] == "EC"
     assert base["moneda"] == "USD"
     assert set(base["datos"]) == set(complemento._CATEGORIAS_BASE)
-    assert all(base["datos"][k] == [] for k in complemento._CATEGORIAS_BASE)
-    assert base["actualizado_en"] is None
+    assert len(base["datos"]["salarios"]) == 15
+    assert len(base["datos"]["rubros"]) == 7
+    assert all(base["datos"][k] == [] for k in ("materiales", "equipos", "rendimientos", "indices"))
+    assert base["actualizado_en"] == "2026-12-02"
 
 
 def test_valor_csv_acepta_decimal_coma_y_punto_y_rechaza_ambiguos():
@@ -294,7 +296,9 @@ def test_gestion_base_consulta_catalogo_local_y_filtros():
     ctx = Contexto()
     complemento.gestionar_base_ecuador(ctx)
     assert len(ctx.mensajes) == 1
-    assert "No se encontraron registros" in ctx.mensajes[0]
+    assert "Registros encontrados:" in ctx.mensajes[0]
+    assert "EC-HOR-001" in ctx.mensajes[0]
+    assert "Plantilla APU" in ctx.mensajes[0]
 
 
 def test_gestion_base_importa_csv_y_persiste_trazabilidad(tmp_path):
