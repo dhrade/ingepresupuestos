@@ -2,9 +2,9 @@
   "esquema": 1,
   "pais_iso": "EC",
   "nombre": "Base de datos Ecuador — Construcción y Presupuestos",
-  "version_estructura": "EC-DB-1",
+  "version_estructura": "EC-DB-2",
   "moneda": "USD",
-  "politica": "Los valores oficiales se incorporan únicamente con fuente primaria, documento y vigencia verificables. Los catálogos iniciales no contienen precios, salarios, índices ni rendimientos inventados.",
+  "politica": "Los salarios se transcriben de la tabla CAMICON 2026 publicada por la Contraloría. Las plantillas APU son ejemplos editables sin precios ni rendimientos oficiales. Materiales, equipos e índices IPCO requieren cotización/importación con fuente y vigencia; no se inventan valores.",
   "categorias": {
     "salarios": "Salarios mínimos sectoriales y categorías ocupacionales de construcción",
     "materiales": "Materiales, unidades, precios y proveedores",
@@ -14,13 +14,235 @@
     "indices": "Índices IPCO y series para reajuste"
   },
   "datos": {
-    "salarios": [],
+    "salarios": [
+      {
+        "codigo": "MO-PEON",
+        "descripcion": "Peón",
+        "unidad": "USD/mes",
+        "valor": 494.53,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-AY-ALB",
+        "descripcion": "Ayudante de albañil",
+        "unidad": "USD/mes",
+        "valor": 494.53,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-AY-CARP",
+        "descripcion": "Ayudante de carpintero",
+        "unidad": "USD/mes",
+        "valor": 494.53,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-AY-ELEC",
+        "descripcion": "Ayudante de electricista",
+        "unidad": "USD/mes",
+        "valor": 494.53,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-AY-FIER",
+        "descripcion": "Ayudante de fierrero",
+        "unidad": "USD/mes",
+        "valor": 494.53,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-AY-PLOM",
+        "descripcion": "Ayudante de plomero",
+        "unidad": "USD/mes",
+        "valor": 494.53,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-ALB",
+        "descripcion": "Albañil",
+        "unidad": "USD/mes",
+        "valor": 500.98,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-OP-LIV",
+        "descripcion": "Operador de equipo liviano",
+        "unidad": "USD/mes",
+        "valor": 500.98,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-FIER",
+        "descripcion": "Fierrero",
+        "unidad": "USD/mes",
+        "valor": 500.98,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-CARP",
+        "descripcion": "Carpintero",
+        "unidad": "USD/mes",
+        "valor": 500.98,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-MAM",
+        "descripcion": "Mampostero",
+        "unidad": "USD/mes",
+        "valor": 500.98,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-ENL",
+        "descripcion": "Enlucidor",
+        "unidad": "USD/mes",
+        "valor": 500.98,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-MAESTRO",
+        "descripcion": "Maestro de obra",
+        "unidad": "USD/mes",
+        "valor": 530.14,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-TOPO",
+        "descripcion": "Topógrafo",
+        "unidad": "USD/mes",
+        "valor": 558.54,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      },
+      {
+        "codigo": "MO-OP-EXC",
+        "descripcion": "Operador de excavadora",
+        "unidad": "USD/mes",
+        "valor": 558.54,
+        "fuente": "Contraloría General del Estado — Tabla CAMICON, Salarios mínimos por ley 2026",
+        "vigencia": "2026-01-01",
+        "clasificacion": "oficial"
+      }
+    ],
     "materiales": [],
     "equipos": [],
     "rendimientos": [],
-    "rubros": [],
+    "rubros": [
+      {
+        "codigo": "EC-HOR-001",
+        "descripcion": "Hormigón simple f'c=210 kg/cm² preparado en obra",
+        "unidad": "m3",
+        "valor": 0,
+        "fuente": "Plantilla APU inicial; sin precio ni rendimiento oficial. Consultar biblioteca de rubros.",
+        "vigencia": "Plantilla base 2026-12",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "EC-MAM-001",
+        "descripcion": "Mampostería de bloque de hormigón de 15 cm",
+        "unidad": "m2",
+        "valor": 0,
+        "fuente": "Plantilla APU inicial; sin precio ni rendimiento oficial. Consultar biblioteca de rubros.",
+        "vigencia": "Plantilla base 2026-12",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "EC-ENL-001",
+        "descripcion": "Enlucido vertical con mortero cemento-arena",
+        "unidad": "m2",
+        "valor": 0,
+        "fuente": "Plantilla APU inicial; sin precio ni rendimiento oficial. Consultar biblioteca de rubros.",
+        "vigencia": "Plantilla base 2026-12",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "EC-ACE-001",
+        "descripcion": "Acero de refuerzo cortado, doblado y colocado",
+        "unidad": "kg",
+        "valor": 0,
+        "fuente": "Plantilla APU inicial; sin precio ni rendimiento oficial. Consultar biblioteca de rubros.",
+        "vigencia": "Plantilla base 2026-12",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "EC-EXC-001",
+        "descripcion": "Excavación manual en suelo común",
+        "unidad": "m3",
+        "valor": 0,
+        "fuente": "Plantilla APU inicial; sin precio ni rendimiento oficial. Consultar biblioteca de rubros.",
+        "vigencia": "Plantilla base 2026-12",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "EC-EXC-002",
+        "descripcion": "Excavación con retroexcavadora en suelo común",
+        "unidad": "m3",
+        "valor": 0,
+        "fuente": "Plantilla APU inicial; sin precio ni rendimiento oficial. Consultar biblioteca de rubros.",
+        "vigencia": "Plantilla base 2026-12",
+        "clasificacion": "personalizada"
+      },
+      {
+        "codigo": "EC-REP-001",
+        "descripcion": "Replanteo y nivelación topográfica",
+        "unidad": "m2",
+        "valor": 0,
+        "fuente": "Plantilla APU inicial; sin precio ni rendimiento oficial. Consultar biblioteca de rubros.",
+        "vigencia": "Plantilla base 2026-12",
+        "clasificacion": "personalizada"
+      }
+    ],
     "indices": []
   },
-  "fuentes_consultadas": [],
-  "actualizado_en": null
+  "fuentes_consultadas": [
+    {
+      "institucion": "Contraloría General del Estado / CAMICON",
+      "documento": "Salarios mínimos por ley 2026",
+      "url": "https://www.contraloria.gob.ec/WFDescarga.aspx?id=2821&tipo=doc",
+      "vigencia": "2026-01-01",
+      "alcance": "Remuneraciones mensuales por categoría; verificar condiciones de vigencia y costo horario."
+    },
+    {
+      "institucion": "INEC",
+      "documento": "Índice de Precios de la Construcción (IPCO)",
+      "url": "https://www.ecuadorencifras.gob.ec/indice-de-precios-de-la-construccion-ipco-2/",
+      "vigencia": "Publicación mensual",
+      "alcance": "Índices de materiales, equipo y maquinaria; importar la serie mensual para reajuste."
+    },
+    {
+      "institucion": "INEC - ANDA",
+      "documento": "Serie histórica IPCO nacional y por tipo de obra",
+      "url": "https://anda.inec.gob.ec/anda5/index.php/catalog/1320/related-materials",
+      "vigencia": "Serie histórica desde 2006 según catálogo",
+      "alcance": "Descargas Excel/ZIP oficiales para integración de índices."
+    }
+  ],
+  "actualizado_en": "2026-12-02"
 }
