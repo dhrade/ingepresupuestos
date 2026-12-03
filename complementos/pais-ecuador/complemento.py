@@ -1521,16 +1521,36 @@ def _base_ecuador(ctx):
         if not isinstance(base["datos"].get(categoria), list):
             base["datos"][categoria] = []
             cambio = True
-        existentes = {
-            str(f.get("codigo", "")).strip().casefold()
-            for f in base["datos"][categoria] if isinstance(f, dict) and f.get("codigo")
-        }
-        for fila in plantilla["datos"].get(categoria, []):
-            codigo = str(fila.get("codigo", "")).strip().casefold()
-            if codigo and codigo not in existentes:
-                base["datos"][categoria].append(fila)
-                existentes.add(codigo)
-                cambio = True
+        if categoria == "indices":
+            existentes = {
+                (
+                    str(f.get("codigo", "")).strip().casefold(),
+                    str(f.get("periodo", f.get("vigencia", ""))).strip(),
+                    str(f.get("ambito", "")).strip().casefold(),
+                )
+                for f in base["datos"][categoria] if isinstance(f, dict) and f.get("codigo")
+            }
+            for fila in plantilla["datos"].get(categoria, []):
+                clave = (
+                    str(fila.get("codigo", "")).strip().casefold(),
+                    str(fila.get("periodo", fila.get("vigencia", ""))).strip(),
+                    str(fila.get("ambito", "")).strip().casefold(),
+                )
+                if clave[0] and clave not in existentes:
+                    base["datos"][categoria].append(fila)
+                    existentes.add(clave)
+                    cambio = True
+        else:
+            existentes = {
+                str(f.get("codigo", "")).strip().casefold()
+                for f in base["datos"][categoria] if isinstance(f, dict) and f.get("codigo")
+            }
+            for fila in plantilla["datos"].get(categoria, []):
+                codigo = str(fila.get("codigo", "")).strip().casefold()
+                if codigo and codigo not in existentes:
+                    base["datos"][categoria].append(fila)
+                    existentes.add(codigo)
+                    cambio = True
 
     fuentes = base.setdefault("fuentes_consultadas", [])
     if not isinstance(fuentes, list):
