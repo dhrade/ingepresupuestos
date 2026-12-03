@@ -1,0 +1,459 @@
+{
+  "pais_iso": "EC",
+  "esquema": 1,
+  "nombre": "Biblioteca inicial de plantillas APU Ecuador",
+  "nota": "Plantillas de estructura técnica para iniciar la configuración. No contienen precios ni rendimientos oficiales; los precios están en cero y las cantidades/rendimientos deben validarse y ajustarse al proyecto, especificaciones, cuadrillas y condiciones locales.",
+  "rubros": [
+    {
+      "codigo": "EC-HOR-001",
+      "descripcion": "Hormigón simple f'c=210 kg/cm² preparado en obra",
+      "unidad": "m3",
+      "especialidad": "Estructuras y hormigones",
+      "rendimiento": 8,
+      "jornada_horas": 8,
+      "fuente": "Plantilla técnica inicial del complemento Ecuador; no es ficha oficial ni cotización. Verificar cantidades, cuadrillas y rendimiento en la obra antes de usar.",
+      "vigencia": "Plantilla base 2026-12; sin cotización",
+      "clasificacion": "personalizada",
+      "componentes": [
+        {
+          "tipo": "MAT",
+          "codigo": "CEM-GU-50",
+          "descripcion": "Cemento Portland tipo GU, saco 50 kg",
+          "unidad": "saco",
+          "cantidad": 7,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MAT",
+          "codigo": "ARENA-LAV",
+          "descripcion": "Arena lavada para hormigón",
+          "unidad": "m3",
+          "cantidad": 0.56,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MAT",
+          "codigo": "RIPIO-TRIT",
+          "descripcion": "Ripio triturado para hormigón",
+          "unidad": "m3",
+          "cantidad": 0.84,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MAT",
+          "codigo": "AGUA",
+          "descripcion": "Agua para mezclado",
+          "unidad": "m3",
+          "cantidad": 0.18,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "EQ",
+          "codigo": "MEZ-1S",
+          "descripcion": "Concretera de un saco",
+          "unidad": "h",
+          "cantidad": 0.4,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MO",
+          "codigo": "ALBANIL",
+          "descripcion": "Albañil",
+          "unidad": "hh",
+          "cantidad": 0,
+          "precio": 0,
+          "cuadrilla": 1,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MO",
+          "codigo": "PEON",
+          "descripcion": "Peón",
+          "unidad": "hh",
+          "cantidad": 0,
+          "precio": 0,
+          "cuadrilla": 2,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        }
+      ]
+    },
+    {
+      "codigo": "EC-MAM-001",
+      "descripcion": "Mampostería de bloque de hormigón de 15 cm",
+      "unidad": "m2",
+      "especialidad": "Mampostería",
+      "rendimiento": 10,
+      "jornada_horas": 8,
+      "fuente": "Plantilla técnica inicial del complemento Ecuador; no es ficha oficial ni cotización. Verificar cantidades, cuadrillas y rendimiento en la obra antes de usar.",
+      "vigencia": "Plantilla base 2026-12; sin cotización",
+      "clasificacion": "personalizada",
+      "componentes": [
+        {
+          "tipo": "MAT",
+          "codigo": "BLOQ-15",
+          "descripcion": "Bloque de hormigón de 15 cm",
+          "unidad": "u",
+          "cantidad": 12.5,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MAT",
+          "codigo": "CEM-GU-50",
+          "descripcion": "Cemento Portland tipo GU, saco 50 kg",
+          "unidad": "saco",
+          "cantidad": 0.15,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MAT",
+          "codigo": "ARENA-MORT",
+          "descripcion": "Arena para mortero",
+          "unidad": "m3",
+          "cantidad": 0.025,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MAT",
+          "codigo": "AGUA",
+          "descripcion": "Agua para mortero",
+          "unidad": "m3",
+          "cantidad": 0.008,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MO",
+          "codigo": "MAMPOSTERO",
+          "descripcion": "Mampostero",
+          "unidad": "hh",
+          "cantidad": 0,
+          "precio": 0,
+          "cuadrilla": 1,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MO",
+          "codigo": "AY-ALB",
+          "descripcion": "Ayudante de albañil",
+          "unidad": "hh",
+          "cantidad": 0,
+          "precio": 0,
+          "cuadrilla": 1,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        }
+      ]
+    },
+    {
+      "codigo": "EC-ENL-001",
+      "descripcion": "Enlucido vertical con mortero cemento-arena",
+      "unidad": "m2",
+      "especialidad": "Acabados y enlucidos",
+      "rendimiento": 12,
+      "jornada_horas": 8,
+      "fuente": "Plantilla técnica inicial del complemento Ecuador; no es ficha oficial ni cotización. Verificar cantidades, cuadrillas y rendimiento en la obra antes de usar.",
+      "vigencia": "Plantilla base 2026-12; sin cotización",
+      "clasificacion": "personalizada",
+      "componentes": [
+        {
+          "tipo": "MAT",
+          "codigo": "CEM-GU-50",
+          "descripcion": "Cemento Portland tipo GU, saco 50 kg",
+          "unidad": "saco",
+          "cantidad": 0.12,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MAT",
+          "codigo": "ARENA-MORT",
+          "descripcion": "Arena para mortero",
+          "unidad": "m3",
+          "cantidad": 0.025,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MAT",
+          "codigo": "AGUA",
+          "descripcion": "Agua para mortero",
+          "unidad": "m3",
+          "cantidad": 0.008,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MO",
+          "codigo": "ENLUCIDOR",
+          "descripcion": "Enlucidor",
+          "unidad": "hh",
+          "cantidad": 0,
+          "precio": 0,
+          "cuadrilla": 1,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MO",
+          "codigo": "PEON",
+          "descripcion": "Peón",
+          "unidad": "hh",
+          "cantidad": 0,
+          "precio": 0,
+          "cuadrilla": 1,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        }
+      ]
+    },
+    {
+      "codigo": "EC-ACE-001",
+      "descripcion": "Acero de refuerzo cortado, doblado y colocado",
+      "unidad": "kg",
+      "especialidad": "Estructuras y acero",
+      "rendimiento": 100,
+      "jornada_horas": 8,
+      "fuente": "Plantilla técnica inicial del complemento Ecuador; no es ficha oficial ni cotización. Verificar cantidades, cuadrillas y rendimiento en la obra antes de usar.",
+      "vigencia": "Plantilla base 2026-12; sin cotización",
+      "clasificacion": "personalizada",
+      "componentes": [
+        {
+          "tipo": "MAT",
+          "codigo": "ACERO-REF",
+          "descripcion": "Acero de refuerzo corrugado",
+          "unidad": "kg",
+          "cantidad": 1.05,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MAT",
+          "codigo": "ALAMBRE-REC",
+          "descripcion": "Alambre recocido",
+          "unidad": "kg",
+          "cantidad": 0.01,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "EQ",
+          "codigo": "CORTADORA-AC",
+          "descripcion": "Cortadora/dobladora de acero",
+          "unidad": "h",
+          "cantidad": 0.01,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MO",
+          "codigo": "FIERRERO",
+          "descripcion": "Fierrero",
+          "unidad": "hh",
+          "cantidad": 0,
+          "precio": 0,
+          "cuadrilla": 1,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MO",
+          "codigo": "AY-FIERRERO",
+          "descripcion": "Ayudante de fierrero",
+          "unidad": "hh",
+          "cantidad": 0,
+          "precio": 0,
+          "cuadrilla": 1,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        }
+      ]
+    },
+    {
+      "codigo": "EC-EXC-001",
+      "descripcion": "Excavación manual en suelo común",
+      "unidad": "m3",
+      "especialidad": "Movimiento de tierras",
+      "rendimiento": 2,
+      "jornada_horas": 8,
+      "fuente": "Plantilla técnica inicial del complemento Ecuador; no es ficha oficial ni cotización. Verificar cantidades, cuadrillas y rendimiento en la obra antes de usar.",
+      "vigencia": "Plantilla base 2026-12; sin cotización",
+      "clasificacion": "personalizada",
+      "componentes": [
+        {
+          "tipo": "MO",
+          "codigo": "PEON",
+          "descripcion": "Peón",
+          "unidad": "hh",
+          "cantidad": 0,
+          "precio": 0,
+          "cuadrilla": 4,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        }
+      ]
+    },
+    {
+      "codigo": "EC-EXC-002",
+      "descripcion": "Excavación con retroexcavadora en suelo común",
+      "unidad": "m3",
+      "especialidad": "Movimiento de tierras",
+      "rendimiento": 20,
+      "jornada_horas": 8,
+      "fuente": "Plantilla técnica inicial del complemento Ecuador; no es ficha oficial ni cotización. Verificar cantidades, cuadrillas y rendimiento en la obra antes de usar.",
+      "vigencia": "Plantilla base 2026-12; sin cotización",
+      "clasificacion": "personalizada",
+      "componentes": [
+        {
+          "tipo": "EQ",
+          "codigo": "RETRO",
+          "descripcion": "Retroexcavadora",
+          "unidad": "h",
+          "cantidad": 0.05,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MO",
+          "codigo": "OP-RETRO",
+          "descripcion": "Operador de retroexcavadora",
+          "unidad": "hh",
+          "cantidad": 0,
+          "precio": 0,
+          "cuadrilla": 1,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MO",
+          "codigo": "PEON",
+          "descripcion": "Peón para apoyo y señalización",
+          "unidad": "hh",
+          "cantidad": 0,
+          "precio": 0,
+          "cuadrilla": 1,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        }
+      ]
+    },
+    {
+      "codigo": "EC-REP-001",
+      "descripcion": "Replanteo y nivelación topográfica",
+      "unidad": "m2",
+      "especialidad": "Preliminares y topografía",
+      "rendimiento": 500,
+      "jornada_horas": 8,
+      "fuente": "Plantilla técnica inicial del complemento Ecuador; no es ficha oficial ni cotización. Verificar cantidades, cuadrillas y rendimiento en la obra antes de usar.",
+      "vigencia": "Plantilla base 2026-12; sin cotización",
+      "clasificacion": "personalizada",
+      "componentes": [
+        {
+          "tipo": "EQ",
+          "codigo": "EST-TOTAL",
+          "descripcion": "Estación total y accesorios",
+          "unidad": "h",
+          "cantidad": 0.016,
+          "precio": 0,
+          "cuadrilla": 0,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MO",
+          "codigo": "TOPOGRAFO",
+          "descripcion": "Topógrafo",
+          "unidad": "hh",
+          "cantidad": 0,
+          "precio": 0,
+          "cuadrilla": 1,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        },
+        {
+          "tipo": "MO",
+          "codigo": "CADENERO",
+          "descripcion": "Cadenero",
+          "unidad": "hh",
+          "cantidad": 0,
+          "precio": 0,
+          "cuadrilla": 1,
+          "fuente": "Sin cotización: ingresar precio local documentado",
+          "vigencia": "Pendiente de cotización",
+          "clasificacion": "personalizada"
+        }
+      ]
+    }
+  ]
+}
