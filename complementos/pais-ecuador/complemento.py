@@ -679,11 +679,11 @@ def gestionar_reajuste_precios_ecuador(ctx):
         for codigo, filas in sorted(por_codigo.items()):
             filas.sort(key=lambda x: x["periodo"])
             lineas.append(
-                f"{codigo} — {filas[0]['nombre']} | "
+                f"{codigo} — {filas[0].get('nombre', codigo)} | "
                 f"{filas[0]['periodo']} a {filas[-1]['periodo']} | "
                 f"último índice definitivo: {filas[-1]['valor']:g}"
             )
-        ctx.avisar("\\n".join(lineas))
+        ctx.avisar("\n".join(lineas))
         return
     if isinstance(archivo, tuple):
         contenido = archivo[-1]
@@ -706,7 +706,7 @@ def gestionar_reajuste_precios_ecuador(ctx):
             fuente = _texto(f.get("fuente"), 500)
             clasificacion = _texto(f.get("clasificacion"), 20).lower()
             valor = _valor_csv(f.get("valor"))
-            if not codigo or not re.fullmatch(r"\\d{4}-\\d{2}", periodo):
+            if not codigo or not re.fullmatch(r"\d{4}-\d{2}", periodo):
                 raise ValueError(f"Fila {n}: período inválido; usa YYYY-MM.")
             if valor is None or valor <= 0 or not fuente:
                 raise ValueError(f"Fila {n}: índice positivo y fuente obligatorios.")
