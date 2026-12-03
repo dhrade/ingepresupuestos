@@ -1,0 +1,208 @@
+name: Validar aplicación macOS Intel (Monterey)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-macos-intel-validation.yml"
+      - "requirements-macos-monterey.txt"
+      - "ingepresupuestos.spec"
+      - "main.py"
+      - "core/**"
+      - "views/**"
+      - "models/**"
+      - "utils/**"
+      - "resources/**"
+      - "complementos/**"
+      - "ingepresupuestos/**"
+      - "scripts/**"
+      - "tests/**"
+  push:
+    branches:
+      - "feature/ecuador-plugin"
+    paths:
+      - ".github/workflows/build-macos-intel-validation.yml"
+      - "requirements-macos-monterey.txt"
+      - "ingepresupuestos.spec"
+      - "main.py"
+      - "core/**"
+      - "views/**"
+      - "models/**"
+      - "utils/**"
+      - "resources/**"
+      - "complementos/**"
+      - "ingepresupuestos/**"
+      - "scripts/**"
+      - "tests/**"
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    name: Aplicación Intel x86_64 para Monterey
+    runs-on: macos-15-intel
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+      CMAKE_OSX_DEPLOYMENT_TARGET: "12.0"
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v5
+
+      - name: Preparar Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar mdbtools
+        run: brew install mdbtools
+
+      - name: Instalar dependencias para Monterey
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-macos-monterey.txt
+          python -m pip check
+          python -m pip show cryptography pypdfium2
+
+      - name: Descargar modelo RAG opcional
+        run: |
+          mkdir -p resources/models
+          if curl -fsSL "https://downloads.ingepresupuestos.com/models/potion-multilingual-128M.tar.gz" -o "$RUNNER_TEMP/m2v.tar.gz"; then
+            tar -xzf "$RUNNER_TEMP/m2v.tar.gz" -C resources/models/
+            echo "Modelo RAG incorporado"
+          else
+            echo "::warning::Modelo RAG no disponible; la aplicación usará búsqueda difusa"
+          fi
+
+      - name: Compilar aplicación
+        run: pyinstaller ingepresupuestos.spec --noconfirm
+
+      - name: Verificar que el complemento Ecuador esté incluido
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="dist/ingepresupuestos.app"
+          MANIFEST="$(find "$APP/Contents" -type f -path '*/complementos/pais-ecuador/complemento.json' -print -quit)"
+          if [[ -z "$MANIFEST" ]]; then
+            echo "::error::No se encontró el manifiesto del complemento Ecuador dentro de la aplicación"
+            exit 1
+          fi
+          PLUGIN_DIR="${MANIFEST%/complemento.json}"
+          for REQUIRED in complemento.py biblioteca_rubros.py mano_obra_ecuador.py reajuste_precios_ecuador.py datos/base_ecuador.json datos/biblioteca_rubros_inicial.json datos/mano_obra_ecuador_inicial.json datos/indices_ipco_inicial.json; do
+            test -s "$PLUGIN_DIR/$REQUIRED" || {
+              echo "::error::Falta dentro de la aplicación: $REQUIRED"
+              exit 1
+            }
+          done
+          python - "$PLUGIN_DIR/complemento.json" "$PLUGIN_DIR/datos/base_ecuador.json" "$PLUGIN_DIR/datos/biblioteca_rubros_inicial.json" "$PLUGIN_DIR/datos/mano_obra_ecuador_inicial.json" "$PLUGIN_DIR/datos/indices_ipco_inicial.json" <<'PY'
+          import json, sys
+          for path in sys.argv[1:]:
+              with open(path, encoding="utf-8") as f:
+                  json.load(f)
+              print(f"JSON válido: {path}")
+          PY
+          echo "Complemento Ecuador y base de datos incluidos correctamente"
+
+      - name: Verificar todos los binarios Intel y compatibilidad Monterey
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="dist/ingepresupuestos.app"
+          test -d "$APP"
+          test -x "$APP/Contents/MacOS/ingepresupuestos"
+          REPORT="$RUNNER_TEMP/macho-monterey-report.txt"
+          : > "$REPORT"
+          COUNT=0
+          FAIL=0
+          find "$APP" -type f -print0 > "$RUNNER_TEMP/macho-files.list"
+          while IFS= read -r -d '' FILE_PATH; do
+            DESCRIPTION="$(file -b "$FILE_PATH" || true)"
+            if [[ "$DESCRIPTION" != *"Mach-O"* ]]; then
+              continue
+            fi
+            COUNT=$((COUNT + 1))
+            echo "== $FILE_PATH ==" | tee -a "$REPORT"
+            ARCHS="$(lipo -archs "$FILE_PATH" 2>/dev/null || true)"
+            echo "Arquitecturas: $ARCHS" | tee -a "$REPORT"
+            if [[ " $ARCHS " != *" x86_64 "* ]]; then
+              echo "::error file=$FILE_PATH::Binario sin arquitectura Intel x86_64"
+              FAIL=1
+              continue
+            fi
+            BUILD_INFO="$(vtool -show-build "$FILE_PATH" 2>&1 || true)"
+            MINOS_LIST="$(printf '%s\\n' "$BUILD_INFO" | sed -nE 's/.*minos ([0-9]+\\.[0-9]+).*/\\1/p')"
+            if [[ -z "$MINOS_LIST" ]]; then
+              LOAD_COMMANDS="$(otool -l "$FILE_PATH" 2>&1 || true)"
+              MINOS_LIST="$(printf '%s\\n' "$LOAD_COMMANDS" | awk '/cmd LC_VERSION_MIN_MACOSX/{legacy=1;next} legacy && $1=="version"{print $2;legacy=0} /cmd LC_BUILD_VERSION/{modern=1;next} modern && $1=="minos"{print $2;modern=0}')"
+            fi
+            printf 'Deployment targets: %s\\n' "$MINOS_LIST" | tee -a "$REPORT"
+            if [[ -z "$MINOS_LIST" ]]; then
+              echo "::error file=$FILE_PATH::No se pudo verificar el deployment target del binario"
+              FAIL=1
+              continue
+            fi
+            while IFS= read -r MINOS; do
+              [[ -z "$MINOS" ]] && continue
+              if ! python -c 'import sys; v=tuple(map(int,sys.argv[1].split("."))); raise SystemExit(0 if v <= (12,0) else 1)' "$MINOS"; then
+                echo "::error file=$FILE_PATH::Requiere macOS $MINOS, posterior a Monterey 12.0"
+                FAIL=1
+              fi
+            done <<< "$MINOS_LIST"
+          done < "$RUNNER_TEMP/macho-files.list"
+          if [[ "$COUNT" -eq 0 ]]; then
+            echo "::error::No se encontraron binarios Mach-O para validar"
+            exit 1
+          fi
+          if [[ "$FAIL" -ne 0 ]]; then
+            echo "::error::Uno o más binarios no superaron la validación Intel/Monterey"
+            exit 1
+          fi
+          echo "Binarios Mach-O verificados: $COUNT" | tee -a "$REPORT"
+          cat "$REPORT"
+
+      - name: Comprobar arranque de la aplicación
+        run: |
+          APP=dist/ingepresupuestos.app/Contents/MacOS/ingepresupuestos
+          QT_QPA_PLATFORM=offscreen "$APP" > "$RUNNER_TEMP/arranque.log" 2>&1 &
+          PID=$!
+          sleep 20
+          if kill -0 "$PID" 2>/dev/null; then
+            echo "La aplicación sigue ejecutándose después de 20 segundos"
+            kill "$PID" || true
+            wait "$PID" 2>/dev/null || true
+          else
+            echo "::error::La aplicación se cerró durante el arranque"
+            cat "$RUNNER_TEMP/arranque.log"
+            exit 1
+          fi
+          tail -30 "$RUNNER_TEMP/arranque.log" || true
+
+      - name: Crear imagen DMG Intel
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(grep '^CURRENT_VERSION' core/update_manager.py | head -1 | cut -d'"' -f2)
+          DMG="dist/IngePresupuestos-${VERSION}-macos-x86_64-monterey.dmg"
+          STAGE="$RUNNER_TEMP/ingepresupuestos-dmg-stage"
+          IMAGE="$RUNNER_TEMP/IngePresupuestos-${VERSION}.dmg"
+          rm -rf "$STAGE" "$IMAGE" "$DMG"
+          mkdir -p "$STAGE"
+          ditto dist/ingepresupuestos.app "$STAGE/IngePresupuestos.app"
+          # No se añade el enlace /Applications: en el runner Intel provocó
+          # hdiutil "Resource busy". El usuario podrá copiar la app a Aplicaciones.
+          hdiutil create -volname "IngePresupuestos" -srcfolder "$STAGE" -ov -format UDZO "$IMAGE"
+          hdiutil verify "$IMAGE"
+          cp "$IMAGE" "$DMG"
+          shasum -a 256 "$DMG"
+          ls -lh "$DMG"
+
+      - name: Publicar instalador de prueba
+        uses: actions/upload-artifact@v4
+        with:
+          name: ingepresupuestos-macos-intel-monterey
+          path: dist/*macos-x86_64-monterey.dmg
+          if-no-files-found: error
+          retention-days: 30

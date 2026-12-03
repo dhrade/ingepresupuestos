@@ -1,0 +1,53 @@
+{
+  "esquema": 1,
+  "id": "pais-ecuador",
+  "nombre": "Ecuador — Construcción y Presupuestos",
+  "version": "2.3.0",
+  "autor": "IngePresupuestos — adaptación comunitaria Ecuador",
+  "licencia": "GPL-3.0-or-later",
+  "descripcion": "Complemento Ecuador con siete plantillas APU, salarios CAMICON 2026, 103 series nacionales IPCO de octubre 2026 y catálogos trazables.",
+  "api_version": 6,
+  "codigo": "complemento.py",
+  "categorias": [
+    "paises",
+    "reportes",
+    "revision"
+  ],
+  "vocabulario": [
+    {
+      "idioma": "es",
+      "pais": "EC",
+      "textos": {
+        "ACU": "APU",
+        "Análisis de Costos Unitarios": "Análisis de Precios Unitarios",
+        "Análisis de costo unitario": "Análisis de precio unitario",
+        "Costo Unitario": "Precio Unitario",
+        "Costo unitario": "Precio unitario",
+        "Costo Directo": "Costo Directo",
+        "Índices INEI": "Índices IPCO — INEC"
+      }
+    }
+  ],
+  "indices": [
+    {
+      "clave": "IPCO",
+      "nombre": "Índice de Precios de la Construcción (IPCO) — INEC",
+      "valores": []
+    },
+    {
+      "clave": "IPC",
+      "nombre": "Índice de Precios al Consumidor — INEC",
+      "valores": []
+    }
+  ],
+  "traducciones": {
+    "en": {
+      "nombre": "Ecuador — Construction and Cost Estimates",
+      "descripcion": "Ecuador construction and estimating profile with importable APU and labor catalogs, hourly labor cost integration into APU labor lines using crew size and productivity, traceable snapshots, work-item library, overhead and profit simulation."
+    },
+    "pt_BR": {
+      "nombre": "Equador — Construção e Orçamentos",
+      "descripcion": "Perfil de construção e orçamentação do Equador, com catálogos importáveis de APU e mão de obra, integração de custos horários por equipe e produtividade, registros rastreáveis, biblioteca de serviços, simulação de custos indiretos e lucro e reajuste contratual por fórmula polinomial."
+    }
+  }
+}

@@ -312,10 +312,12 @@ Listas de textos que se suman a las del programa; y los
 
 ## API de Python
 
+La API 5 añade `Editor.reemplazar_pie`: un complemento puede sustituir las líneas del Pie de un proyecto en una transacción deshacible y guardar sus ajustes en la misma operación. `RubroPie` admite `rubro`, `pct_cd`, `pct_sub`, `pct_util` y `subtotal`. La escritura pasa por el editor del programa; no se permite acceso SQL directo desde el complemento.
+
 Solo `from ingepresupuestos import api`. Lo demás (`core`, `views`, la base de
 datos) cambia sin aviso, y `--validar-complemento` lo señala. `api.API_VERSION`
-es 2: sube al **añadir** algo. Lo hecho para la 1 sigue valiendo sin cambios; si
-usas algo marcado como **API 2**, declara `"api_version": 2`.
+es 4: sube al **añadir** algo. Las funciones anteriores siguen disponibles; declara
+en `complemento.json` la versión mínima que utiliza tu complemento.
 
 `registrar(app)` es obligatoria:
 
@@ -352,6 +354,7 @@ costo_directo total`, y `hojas()` (sin títulos).
 - **API 2**: `Metrado(filas, partida_id | nueva)`, `FilaMetrado(descripcion,
   estructuras, elementos, veces, area, largo, ancho, alto, diametro, kg_m)` y
   `api.acero_kg_m("1/2\"")` (la tabla de la planilla de acero; `None` si no está)
+- **API 4**: `RecursoAPU(codigo, descripcion, tipo, unidad, precio, cantidad, cuadrilla=0)`. `editar.reemplazar_apu` acepta recursos `MAT`, `MO`, `EQ` y `SC`, y puede guardar `ajustes` en la misma transacción; no acepta insumos porcentuales, que pertenecen al pie del presupuesto. La cuadrilla y el rendimiento derivan cantidades de mano de obra/equipos por hora o día según las reglas del núcleo. Los recursos nuevos se incorporan al catálogo general del programa; los precios se guardan como foto del proyecto.
 - **`from ingepresupuestos import piezas`** (API 2): `metrar` y `reporte_metrado`
   (formulario → cuentas → destino), `numero` y `texto` para leer
   ajustes, `pct`, `cuadrar`, `sumar_titulos`, `capitulos`, `recorrer`,
@@ -365,7 +368,17 @@ el encabezado, el pie y el tema del usuario— y el Excel. No se admite HTML.
 
 **`ctx`** — `presupuesto`, `recurso("datos/x.csv")` (bytes de un archivo del
 paquete), `indice(clave)`, `avisar(texto)`, `preguntar(texto)`,
-`pedir_archivo(("csv",))` y `editar`:
+`pedir_archivo(("csv",))`, el almacenamiento persistente (API 3) y `editar`:
+
+**Almacenamiento propio del complemento (API 3).** `ctx.leer_datos("catalogo.json")`
+lee texto UTF-8 guardado por ese complemento, o devuelve `None` si aún no existe.
+`ctx.guardar_datos("catalogo.json", contenido)` lo guarda de forma privada en
+`USER_DATA_DIR/complementos/datos/<id>/base/`, separado de los archivos instalados.
+Admite nombres simples `.json` y `.csv`, hasta 5 MB. Los datos sobreviven a
+actualizaciones y desinstalaciones del código; no se comparten entre complementos
+ni se guardan dentro del proyecto. El complemento debe validar el contenido y
+conservar copias de seguridad si cambia su formato.
+
 
 | | |
 |---|---|
@@ -374,6 +387,7 @@ paquete), `indice(clave)`, `avisar(texto)`, `preguntar(texto)`,
 | `editar.fijar_precio(recurso_id, precio)` | solo en este proyecto |
 | `editar.renombrar(partida_id, texto)` | |
 | `editar.fijar_precios({recurso_id: precio})` | API 2: varios, en un solo paso de deshacer |
+| `editar.reemplazar_apu(partida_id, rendimiento, [RecursoAPU…], ajustes=None)` | API 4: reemplaza el análisis completo en una transacción deshacible; crea o reutiliza recursos por código y conserva el precio vigente del proyecto |
 | `editar.agregar_metrados([Metrado…], ajustes=None)` | API 2: partidas nuevas, filas en las planillas (también de acero) y los ajustes, en un solo paso de deshacer. Nunca borra filas; se niega ante un metrado a mano, una planilla de otra clase o un modelo BIM |
 | `editar.simular_precios({recurso_id: precio})` | API 2: los `Totales(costo_directo, total)` que saldrían; no guarda |
 
@@ -446,3 +460,94 @@ Cualquier otro se muestra con la línea del complemento donde ocurrió.
 - El vocabulario no llega a los reportes.
 - Los cambios de país, vocabulario o unidades se ven al volver a abrir cada
   ventana.
+
+
+## Complemento Ecuador: mano de obra y costo horario
+
+El complemento «Ecuador — Construcción y Presupuestos» incorpora un motor
+referencial de costo horario laboral. La acción **Importar / consultar salarios
+sectoriales y categorías laborales Ecuador** recibe un CSV UTF-8 con estas
+columnas obligatorias:
+
+`codigo,categoria,ocupacion,remuneracion_mensual,clasificacion,fuente,vigencia_desde`
+
+Columnas opcionales: `vigencia_hasta,observaciones`. La clasificación debe ser
+`oficial`, `referencial` o `personalizada`. Cada fila conserva su fuente y
+vigencia; los códigos coincidentes se actualizan y los demás se mantienen.
+
+La acción **Calcular costo horario de mano de obra Ecuador** calcula por
+separado remuneración mensual, décimo tercero, décimo cuarto, vacaciones,
+aporte patronal IESS y fondo de reserva cuando el trabajador cumple más de un
+año con el mismo empleador. Guarda un snapshot de la categoría y parámetros
+utilizados.
+
+Parámetros incorporados para 2026: SBU USD 482 (Acuerdo Ministerial
+MDT-2025-195), aporte patronal IESS 11,15% (IESS) y contribución adicional de
+planillas 1% separada del IESS (Disposición General Décima Primera del Código
+Orgánico Monetario y Financiero). El fondo de reserva se modela al 8,33% desde
+que corresponde por antigüedad. El décimo cuarto usa el SBU, no el salario
+sectorial. El costo horario anual utiliza 234 días productivos × horas diarias,
+como referencia de la tabla CAMICON 2026; conserva este divisor en el snapshot.
+La provisión vacacional se presenta por separado y no se suma de nuevo al costo
+anual porque la remuneración anual ya incorpora el pago de los períodos de
+vacaciones y el divisor usa días productivos. Las horas suplementarias y extraordinarias se
+muestran como referencia matemática; deben revisarse las condiciones legales,
+horarios y autorizaciones aplicables.
+
+**Importante:** no se precarga una tabla sectorial completa ni se certifican
+remuneraciones por categoría. Debe importarse la tabla vigente aplicable al
+sector de construcción, conservando el documento, fuente y fecha. El cálculo
+no incluye automáticamente contribuciones adicionales, seguros, indemnizaciones
+ni regímenes especiales, y todavía no inserta automáticamente el costo horario
+en las líneas MO del APU: primero se debe verificar la correspondencia de
+unidades, cuadrillas y rendimiento con el motor de cálculo del núcleo.
+
+
+### Integración de mano de obra ecuatoriana en el APU
+
+La acción **Incorporar mano de obra al APU Ecuador** conecta el catálogo laboral
+importado con el motor APU del programa:
+
+1. Exige que el proyecto esté en Dólares y tenga fecha de costos.
+2. Solo ofrece categorías cuya vigencia incluya la fecha de costos del proyecto.
+   Las fechas admiten `YYYY-MM-DD`, `DD/MM/YYYY` y `DD-MM-YYYY`.
+3. Permite seleccionar la partida, su rendimiento y una o varias categorías con
+   el tamaño de cada cuadrilla y la condición de fondo de reserva.
+4. Calcula el costo horario con la remuneración mensual y los parámetros del
+   perfil laboral; crea recursos tipo `MO`, unidad `hh`, precio igual al costo
+   horario cargado y cuadrilla igual al número de trabajadores.
+5. El núcleo deriva las horas por unidad mediante
+   `cuadrilla / rendimiento × jornada del proyecto`; no se introduce a mano
+   una cantidad horaria duplicada.
+6. Reemplaza las líneas MO anteriores de la partida seleccionada, conserva
+   materiales, equipos y subcontratos, y se niega a modificar partidas con
+   subpartidas o componentes porcentuales que no pueda reconstruir.
+7. Guarda el detalle salarial, fuente, vigencia, jornada, rendimiento y costo
+   horario en el snapshot del proyecto dentro de la misma transacción del APU.
+
+La acción requiere confirmación antes de escribir. Si la tabla no tiene una
+categoría vigente para la fecha del proyecto, no ofrece valores alternativos ni
+aplica salarios caducados. Los precios existentes en el proyecto siguen la
+política de precio único del núcleo; los códigos laborales incluyen la fecha de
+vigencia para distinguir revisiones de la tabla.
+
+
+### Reajuste de precios y fórmula polinómica ecuatoriana
+
+El complemento incorpora un motor de cálculo de la fórmula polinómica contractual
+ecuatoriana y una acción para importar índices mensuales IPCO/IPC del INEC al
+almacenamiento local. El CSV requiere `codigo,periodo,ambito,valor,fuente,clasificacion`;
+el período es `YYYY-MM`. Se conservan fuente, ámbito, período y clasificación.
+No se mezclan series INEC/Ecuador con series INEI/Perú ni se inventan valores.
+
+El motor valida los arts. 380–397 del RGLOSNCP: coeficientes al milésimo y suma
+1,000; máximo diez componentes principales; X no mayor a 0,200; mano de obra
+mediante cuadrilla tipo contractual B1/Bo; X mediante IPCO no principal por
+tipología y, cuando no exista, IPC general INEC. Po descuenta la parte proporcional
+del anticipo. La fórmula y cuadrilla deben cargarse desde el contrato.
+
+La aplicación a planillas deberá respetar la fecha base contractual (índices
+vigentes treinta días antes del cierre de ofertas), períodos de pago, cronograma
+vigente y reglas de mora; calcular reajustes provisionales y reliquidación
+definitiva cuando se publiquen índices definitivos. Importar índices no modifica
+contratos ni planillas por sí solo.

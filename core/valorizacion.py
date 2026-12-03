@@ -59,12 +59,36 @@ def get_valorizacion(val_id: int) -> dict | None:
 
 
 def cerrar_valorizacion(val_id: int):
-    """Congela la valorización (no se puede editar su metrado)."""
-    obra_crud.set_estado('valorizaciones', val_id, abierto=False)
+    """Congela metrado y snapshot de reajuste en una misma transacción."""
+    filas, resumen = get_valorizacion_detalle(val_id)
+    if resumen:
+        _guardar_snapshot_reajuste(val_id, resumen, cerrar=True)
+        return
+    conn = get_db()
+    try:
+        conn.execute(
+            "UPDATE valorizaciones SET estado='cerrada' WHERE id=?", (val_id,))
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def reabrir_valorizacion(val_id: int):
-    obra_crud.set_estado('valorizaciones', val_id, abierto=True)
+    """Reabrir invalida el snapshot para que el próximo cierre vuelva a calcular."""
+    conn = get_db()
+    try:
+        conn.execute("BEGIN")
+        conn.execute(
+            "UPDATE valorizaciones SET estado='abierta' WHERE id=?", (val_id,))
+        conn.execute(
+            "DELETE FROM valorizacion_reajuste_snapshot WHERE valorizacion_id=?",
+            (val_id,))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def set_periodo(val_id: int, periodo_desde: str, periodo_hasta: str) -> bool:
@@ -266,9 +290,416 @@ def get_valorizacion_detalle(val_id: int) -> tuple[list[dict], dict]:
             continue
         por_sub[f['sub_presupuesto_id']] = (
             por_sub.get(f['sub_presupuesto_id'], 0.0) + (f['act_val'] or 0))
-    resumen['reajuste'] = _reajuste_del_periodo(
-        pid, val['periodo_hasta'], resumen['act_val'], por_sub)
+    reajuste_snapshot = _leer_snapshot_reajuste(val_id)
+    importes_partida = {
+        int(f['id']): float(f.get('act_val') or 0)
+        for f in filas if not f['es_titulo'] and float(f.get('act_val') or 0) != 0
+    }
+    if reajuste_snapshot:
+        resumen['reajuste'] = reajuste_snapshot
+    elif _contrato_reajuste_ecuador(pid):
+        resumen['reajuste'] = _reajuste_ecuador_por_partida(
+            pid, val_id, val['periodo_hasta'], importes_partida)
+    else:
+        resumen['reajuste'] = _reajuste_del_periodo(
+            pid, val['periodo_hasta'], resumen['act_val'], por_sub)
     return filas, resumen
+
+
+def _reajuste_ecuador_del_periodo(proyecto_id: int, periodo: str, monto: float):
+    """Calcula el reajuste ecuatoriano si el proyecto tiene fórmula contractual configurada.
+
+    La fórmula y la base son snapshots del contrato; los índices del período
+    se leen de la base privada importada por el complemento Ecuador. No usa
+    índices peruanos ni modifica la planilla.
+    """
+    import json
+    import re
+    import sqlite3
+    from pathlib import Path
+    from core.database import get_db
+
+    conn = get_db()
+    try:
+        try:
+            fila = conn.execute(
+                "SELECT complementos_ajustes FROM proyectos WHERE id=?", (proyecto_id,)
+            ).fetchone()
+        except sqlite3.Error:
+            # Bases antiguas sin almacenamiento de complementos siguen usando
+            # el motor que ya tenían; la integración Ecuador no debe romperlas.
+            return None
+    finally:
+        conn.close()
+    try:
+        todos = json.loads((fila["complementos_ajustes"] if fila else "") or "{}")
+        ajustes = todos.get("pais-ecuador", {}) if isinstance(todos, dict) else {}
+        contrato = json.loads(ajustes.get("reajuste_ecuador_contrato_json", "{}"))
+    except (TypeError, ValueError, AttributeError, RecursionError):
+        return None
+    if not isinstance(contrato, dict) or not contrato.get("activo"):
+        return None
+    if contrato.get("pais_iso") != "EC" or contrato.get("modalidad") != "precios_unitarios":
+        return {"aplica": False, "k": None, "monto": monto, "reajuste": 0.0,
+                "motivo": "El reajuste Ecuador requiere un contrato por precios unitarios."}
+    periodo = str(periodo or "").replace("/", "-")
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", periodo):
+        periodo = periodo[:7]
+    elif re.fullmatch(r"\d{2}-\d{2}-\d{4}", periodo):
+        periodo = f"{periodo[6:10]}-{periodo[3:5]}"
+    if not re.fullmatch(r"\d{4}-\d{2}", periodo):
+        return {"aplica": False, "k": None, "monto": monto, "reajuste": 0.0,
+                "motivo": "La planilla no tiene un período YYYY-MM válido."}
+
+    try:
+        from core.complementos import gestor
+        ruta = Path(gestor.raiz()) / "datos" / "pais-ecuador" / "base" / "indices_ipco_ecuador.json"
+        base = json.loads(ruta.read_text(encoding="utf-8"))
+        indices = base.get("indices", [])
+        spec = Path(__file__).resolve().parents[1] / "complementos" / "pais-ecuador" / "reajuste_precios_ecuador.py"
+        import importlib.util
+        modulo_spec = importlib.util.spec_from_file_location("reajuste_precios_ecuador_runtime", spec)
+        modulo = importlib.util.module_from_spec(modulo_spec)
+        import sys
+        sys.modules[modulo_spec.name] = modulo
+        modulo_spec.loader.exec_module(modulo)
+        ambito = str(contrato.get("ambito") or "").strip()
+        periodo = str(periodo)
+        cuadrilla_codigo = str(contrato.get("cuadrilla_codigo") or "B1").upper()
+        componentes = []
+        cuadrilla_periodo = None
+        fuentes_clasificacion = []
+        for dato in contrato.get("componentes", []):
+            codigo = str(dato.get("codigo") or "").upper()
+            tipo = str(dato.get("tipo") or "principal")
+            if tipo == "mano_obra":
+                candidatos = [x for x in indices if str(x.get("codigo", "")).upper() == cuadrilla_codigo
+                              and x.get("periodo") == periodo
+                              and (not ambito or x.get("ambito") == ambito)]
+                if len(candidatos) != 1:
+                    raise ValueError(f"Falta un índice único {cuadrilla_codigo} para {periodo} y ámbito {ambito or 'sin especificar'}.")
+                cuadrilla_periodo = candidatos[0]["valor"]
+                fuentes_clasificacion.append(candidatos[0].get("clasificacion", ""))
+                componentes.append(modulo.Componente(
+                    codigo, dato.get("nombre", "Mano de obra"), dato.get("coeficiente"),
+                    "mano_obra"))
+            else:
+                candidatos = [x for x in indices if str(x.get("codigo", "")).upper() == codigo
+                              and x.get("periodo") == periodo
+                              and (not ambito or x.get("ambito") == ambito)]
+                if len(candidatos) != 1:
+                    raise ValueError(f"Falta un índice único {codigo} para {periodo} y ámbito {ambito or 'sin especificar'}.")
+                actual = candidatos[0]
+                fuentes_clasificacion.append(actual.get("clasificacion", ""))
+                componentes.append(modulo.Componente(
+                    codigo, dato.get("nombre", codigo), dato.get("coeficiente"),
+                    tipo, dato.get("indice_base"), actual.get("valor"),
+                    actual.get("fuente", ""), dato.get("vigencia_base", ""),
+                    actual.get("periodo", "")))
+        anticipo_pct = modulo.D(contrato.get("anticipo_pct", 0), "Porcentaje de anticipo")
+        if anticipo_pct < 0 or anticipo_pct > 1:
+            raise ValueError("El anticipo debe estar entre 0 y 1.")
+        anticipo = modulo.D(monto, "Monto de planilla") * anticipo_pct
+        resultado = modulo.calcular_reajuste(
+            monto, componentes, anticipo_proporcional=anticipo,
+            cuadrilla_base=contrato.get("cuadrilla_base"),
+            cuadrilla_periodo=cuadrilla_periodo)
+        return {
+            "aplica": True, "k": float(resultado.factor),
+            "monto": float(monto), "po": float(resultado.po),
+            "pr": float(resultado.pr), "reajuste": float(resultado.reajuste),
+            "periodo": periodo, "fecha_base": contrato.get("fecha_base", ""),
+            "ambito": ambito, "detalle": list(resultado.detalle),
+            "normativa": resultado.normativa,
+            "clasificacion_indices": sorted(set(fuentes_clasificacion)),
+            "estado": "provisional",
+            "motivo": "Cálculo provisional; debe revisarse contra el cronograma contractual y los índices definitivos del INEC.",
+        }
+    except (OSError, KeyError, TypeError, ValueError, ImportError) as exc:
+        return {"aplica": False, "k": None, "monto": monto, "reajuste": 0.0,
+                "motivo": f"Reajuste Ecuador no calculado: {exc}"}
+
+
+
+def _reajuste_ecuador_por_partida(proyecto_id: int, valorizacion_id: int,
+                                  periodo_planilla: str, importes: dict) -> dict:
+    """Calcula cada partida con el período expresamente revisado en su expediente.
+
+    Nunca infiere causalidad ni elige el período por sí solo. Toda partida con
+    importe exige criterio, período aplicado, responsable, fecha y soporte.
+    Si falta un dato, la planilla queda incompleta y no presenta un total
+    parcial como reajuste definitivo.
+    """
+    import sqlite3
+    contrato = _contrato_reajuste_ecuador(proyecto_id)
+    if not contrato:
+        return _reajuste_ecuador_del_periodo(
+            proyecto_id, periodo_planilla, sum(importes.values()))
+    conn = get_db()
+    try:
+        from core import ecuador_cronograma_contractual as expediente
+        expediente.asegurar_esquema(conn)
+        criterios = {
+            int(x["partida_id"]): dict(x)
+            for x in conn.execute(
+                "SELECT * FROM ecuador_reajuste_partida_criterio "
+                "WHERE proyecto_id=? AND valorizacion_id=?",
+                (proyecto_id, valorizacion_id))
+        }
+    except (sqlite3.Error, expediente.ErrorContratoEcuador) as exc:
+        return {
+            "aplica": False, "k": None, "monto": sum(importes.values()),
+            "reajuste": 0.0, "estado": "incompleto",
+            "detalle_partidas": [], "normativa": "RGLOSNCP",
+            "motivo": f"No se pudo leer el expediente contractual por partida: {exc}",
+        }
+    finally:
+        conn.close()
+
+    detalle, errores = [], []
+    suma_monto = sum(float(x or 0) for x in importes.values())
+    suma_po = suma_pr = suma_reajuste = 0.0
+    for partida_id, monto in sorted(importes.items()):
+        criterio = criterios.get(int(partida_id))
+        if not criterio:
+            errores.append(f"Partida {partida_id}: falta criterio revisado para esta planilla.")
+            continue
+        metodo = criterio.get("criterio_indice")
+        periodo = str(criterio.get("periodo_indice_aplicado") or "")
+        if metodo not in ("cronograma_vigente", "cronograma_original", "revision_manual"):
+            errores.append(f"Partida {partida_id}: criterio de índice pendiente de revisión.")
+            continue
+        if (not periodo or not criterio.get("revisado_por")
+                or not criterio.get("revisado_en") or not criterio.get("soporte")):
+            errores.append(
+                f"Partida {partida_id}: el período aplicado requiere responsable, "
+                "fecha de revisión y soporte documental.")
+            continue
+        resultado = _reajuste_ecuador_del_periodo(
+            proyecto_id, periodo, float(monto))
+        if not resultado or not resultado.get("aplica"):
+            errores.append(
+                f"Partida {partida_id} ({periodo}): "
+                f"{(resultado or {}).get('motivo', 'no se pudo calcular')}")
+            continue
+        registro = {
+            "partida_id": int(partida_id),
+            "monto_valorizado": float(monto),
+            "criterio": criterio,
+            "resultado": resultado,
+        }
+        detalle.append(registro)
+        suma_po += float(resultado.get("po") or 0)
+        suma_pr += float(resultado.get("pr") or 0)
+        suma_reajuste += float(resultado.get("reajuste") or 0)
+
+    if errores or len(detalle) != len(importes):
+        return {
+            "aplica": False, "k": None, "monto": suma_monto,
+            "reajuste": 0.0, "estado": "incompleto",
+            "detalle_partidas": detalle, "errores": errores,
+            "normativa": "RGLOSNCP",
+            "motivo": ("No se calculó un total de reajuste porque faltan criterios "
+                       "revisados o índices verificables en una o más partidas."),
+        }
+    factor = (suma_pr / suma_po) if suma_po else 0.0
+    return {
+        "aplica": True, "k": factor, "monto": suma_monto,
+        "po": suma_po, "pr": suma_pr, "reajuste": suma_reajuste,
+        "periodo": "por_partida", "periodo_planilla": str(periodo_planilla or ""),
+        "detalle_partidas": detalle, "estado": "provisional",
+        "normativa": "RGLOSNCP",
+        "fecha_base": contrato.get("fecha_base", ""),
+        "ambito": contrato.get("ambito", ""),
+        "motivo": ("Cálculo provisional segmentado por partida con períodos "
+                   "expresamente revisados; sujeto a índices definitivos y revisión contractual."),
+    }
+
+
+def _contrato_reajuste_ecuador(proyecto_id: int):
+    """Devuelve el snapshot contractual Ecuador activo, si existe."""
+    import json
+    conn = get_db()
+    try:
+        fila = conn.execute(
+            "SELECT complementos_ajustes FROM proyectos WHERE id=?", (proyecto_id,)
+        ).fetchone()
+    except Exception:
+        return None
+    finally:
+        conn.close()
+    try:
+        todos = json.loads((fila["complementos_ajustes"] if fila else "") or "{}")
+        ajustes = todos.get("pais-ecuador", {}) if isinstance(todos, dict) else {}
+        contrato = json.loads(ajustes.get("reajuste_ecuador_contrato_json", "{}"))
+        if (isinstance(contrato, dict) and contrato.get("activo")
+                and contrato.get("pais_iso") == "EC"
+                and contrato.get("modalidad") == "precios_unitarios"):
+            return contrato
+    except (TypeError, ValueError, AttributeError, RecursionError):
+        return None
+    return None
+
+
+def _indices_para_snapshot(contrato, resultado, periodo_planilla=""):
+    """Copia exactamente las filas de índice implicadas, sin depender de la base futura."""
+    import json
+    import re
+    from pathlib import Path
+    try:
+        from core.complementos import gestor
+        ruta = (Path(gestor.raiz()) / "datos" / "pais-ecuador" / "base"
+                / "indices_ipco_ecuador.json")
+        base = json.loads(ruta.read_text(encoding="utf-8"))
+        indices = base.get("indices", [])
+    except (OSError, ValueError, TypeError, AttributeError):
+        return []
+    periodos = set()
+    resultado = resultado or {}
+    if resultado.get("detalle_partidas"):
+        for item in resultado["detalle_partidas"]:
+            periodo_item = str((item.get("criterio") or {}).get("periodo_indice_aplicado") or "")
+            if re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", periodo_item):
+                periodos.add(periodo_item)
+    periodo = str(resultado.get("periodo") or "")
+    if not periodos:
+        if not periodo:
+            periodo = str(periodo_planilla or "").replace("/", "-")
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", periodo):
+                periodo = periodo[:7]
+            elif re.fullmatch(r"\d{2}-\d{2}-\d{4}", periodo):
+                periodo = f"{periodo[6:10]}-{periodo[3:5]}"
+        if re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", periodo):
+            periodos.add(periodo)
+    ambito = str(contrato.get("ambito") or "").strip()
+    codigos = {
+        str(x.get("codigo") or "").upper()
+        for x in contrato.get("componentes", [])
+        if isinstance(x, dict) and x.get("tipo") != "mano_obra"
+    }
+    if any(isinstance(x, dict) and x.get("tipo") == "mano_obra"
+           for x in contrato.get("componentes", [])):
+        codigos.add(str(contrato.get("cuadrilla_codigo") or "B1").upper())
+    return [
+        dict(x) for x in indices
+        if isinstance(x, dict)
+        and str(x.get("codigo") or "").upper() in codigos
+        and str(x.get("periodo") or "") in periodos
+        and (not ambito or str(x.get("ambito") or "") == ambito)
+    ]
+
+
+def _guardar_snapshot_reajuste(val_id: int, resumen: dict, *, cerrar: bool = False) -> bool:
+    """Guarda contrato, índices exactos y cálculo en el cierre de una planilla."""
+    import hashlib
+    import json
+    from datetime import datetime, timezone
+
+    conn = get_db()
+    try:
+        val = conn.execute(
+            "SELECT proyecto_id, periodo_hasta FROM valorizaciones WHERE id=?",
+            (val_id,)).fetchone()
+        if not val:
+            return False
+        try:
+            proyecto = conn.execute(
+                "SELECT complementos_ajustes FROM proyectos WHERE id=?",
+                (val["proyecto_id"],)).fetchone()
+            todos = json.loads((proyecto["complementos_ajustes"] if proyecto else "") or "{}")
+            ajustes = todos.get("pais-ecuador", {}) if isinstance(todos, dict) else {}
+            contrato = json.loads(ajustes.get("reajuste_ecuador_contrato_json", "{}"))
+        except (TypeError, ValueError, AttributeError, RecursionError):
+            contrato = None
+        if not (isinstance(contrato, dict) and contrato.get("activo")
+                and contrato.get("pais_iso") == "EC"
+                and contrato.get("modalidad") == "precios_unitarios"):
+            if cerrar:
+                conn.execute(
+                    "UPDATE valorizaciones SET estado='cerrada' WHERE id=?",
+                    (val_id,))
+                conn.commit()
+            return False
+        resultado = resumen.get("reajuste") or {}
+        snapshot = {
+            "esquema": 1,
+            "pais_iso": "EC",
+            "valorizacion_id": int(val_id),
+            "proyecto_id": int(val["proyecto_id"]),
+            "periodo_planilla": str(val["periodo_hasta"] or ""),
+            "capturado_en": datetime.now(timezone.utc).isoformat(),
+            "estado_snapshot": "calculado" if resultado.get("aplica") else "incompleto",
+            "contrato": contrato,
+            "indices": _indices_para_snapshot(contrato, resultado, val["periodo_hasta"]),
+            "expediente_por_partida": (
+                resultado.get("detalle_partidas", [])
+                if isinstance(resultado, dict) else []
+            ),
+            "resultado": resultado,
+        }
+        serializado = json.dumps(
+            snapshot, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False)
+        digest = hashlib.sha256(serializado.encode("utf-8")).hexdigest()
+        conn.execute(
+            "INSERT OR REPLACE INTO valorizacion_reajuste_snapshot "
+            "(valorizacion_id, proyecto_id, periodo, snapshot_json, sha256) "
+            "VALUES (?,?,?,?,?)",
+            (val_id, val["proyecto_id"], str(resultado.get("periodo") or ""),
+             serializado, digest))
+        if cerrar:
+            conn.execute(
+                "UPDATE valorizaciones SET estado='cerrada' WHERE id=?",
+                (val_id,))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+
+def _leer_snapshot_reajuste(val_id: int):
+    """Lee el snapshot congelado y verifica su huella SHA-256."""
+    import hashlib
+    import json
+    import sqlite3
+
+    conn = get_db()
+    try:
+        try:
+            fila = conn.execute(
+                "SELECT s.snapshot_json, s.sha256, s.creado_en, v.estado "
+                "FROM valorizacion_reajuste_snapshot s "
+                "JOIN valorizaciones v ON v.id=s.valorizacion_id "
+                "WHERE s.valorizacion_id=?",
+                (val_id,)).fetchone()
+        except sqlite3.Error:
+            return None
+    finally:
+        conn.close()
+    if not fila or fila["estado"] != "cerrada":
+        return None
+    crudo = fila["snapshot_json"]
+    digest = hashlib.sha256(crudo.encode("utf-8")).hexdigest()
+    if digest != fila["sha256"]:
+        return {
+            "aplica": False, "k": None, "reajuste": 0.0,
+            "estado": "snapshot_invalido",
+            "motivo": "El snapshot del reajuste no supera la verificación de integridad. No se recalculó automáticamente.",
+        }
+    try:
+        snapshot = json.loads(crudo)
+        resultado = dict(snapshot["resultado"])
+    except (ValueError, TypeError, KeyError):
+        return {
+            "aplica": False, "k": None, "reajuste": 0.0,
+            "estado": "snapshot_invalido",
+            "motivo": "El snapshot del reajuste está incompleto o dañado.",
+        }
+    resultado["snapshot"] = True
+    resultado["snapshot_hash"] = digest
+    resultado["snapshot_fecha"] = fila["creado_en"]
+    resultado["snapshot_estado"] = snapshot.get("estado_snapshot", "")
+    return resultado
 
 
 def _reajuste_del_periodo(proyecto_id: int, periodo_hasta: str,
@@ -280,6 +711,9 @@ def _reajuste_del_periodo(proyecto_id: int, periodo_hasta: str,
     fórmula polinómica es de las obras por contrata— y `aplica_formula` lo
     resuelve por la modalidad del proyecto.
     """
+    ecuador = _reajuste_ecuador_del_periodo(proyecto_id, str(periodo_hasta or ''), monto)
+    if ecuador is not None:
+        return ecuador
     from core.formula_polinomica import reajuste_de_valorizacion
     anio = mes = None
     try:

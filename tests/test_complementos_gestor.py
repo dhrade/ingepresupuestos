@@ -411,8 +411,11 @@ def test_incluidos_con_categoria_traducciones_e_imagen(d_):
     m = p.manifiesto
     assert m['categorias'] and set(m['traducciones']) == {'en', 'pt_BR'}
     assert all(set(t) == {'nombre', 'descripcion'} for t in m['traducciones'].values())
-    assert len(p.archivos[m['imagen']]) < 150_000
-    assert not cd.imagen_de(p).isNull()
+    # La imagen es opcional en el manifiesto: sin ella, el gestor usa
+    # las iniciales del complemento como respaldo visual.
+    if m.get('imagen'):
+        assert len(p.archivos[m['imagen']]) < 150_000
+        assert not cd.imagen_de(p).isNull()
 
 
 def test_solo_se_decodifica_lo_que_se_pinta(fuente, monkeypatch):
@@ -425,3 +428,58 @@ def test_solo_se_decodifica_lo_que_se_pinta(fuente, monkeypatch):
     QApplication.processEvents()
     assert len(cd._IMAGENES) == 1
     g.hide()
+
+
+
+def test_ecuador_se_instala_y_activa_desde_el_gestor_visual(admin, monkeypatch):
+    """Recorre el diálogo real con el paquete Ecuador y registra sus acciones."""
+    ecuador = RAIZ / 'complementos' / 'pais-ecuador'
+    monkeypatch.setattr(gestor, 'incluidos', lambda: [ecuador])
+    monkeypatch.setattr(
+        cd.ConsentimientoDialog, 'exec', lambda self: QDialog.Accepted,
+    )
+
+    dlg = cd.ComplementosDialog()
+    assert 'pais-ecuador' in dlg.explorar.tarjetas
+    _pulsar(dlg, 'pais-ecuador', 'instalar')
+
+    instalado = gestor.uno('pais-ecuador')
+    assert instalado is not None
+    assert instalado.estado == 'apagado'
+    assert not cargador.cargados()
+
+    _pulsar(dlg, 'pais-ecuador', 'activar')
+    instalado = gestor.uno('pais-ecuador')
+    assert instalado.activo
+    cargado = next(x for x in cargador.cargados() if x.id == 'pais-ecuador')
+    registros = {(x.clase, x.clave) for x in cargado.registros}
+    assert ('accion', 'gestionar-expediente-contractual-ecuador') in registros
+    assert ('accion', 'armar-apu-ecuador') in registros
+    assert ('accion', 'incorporar-mano-obra-apu-ecuador') in registros
+    assert ('accion', 'gestionar-reajuste-precios-ecuador') in registros
+    assert ('reporte', 'apu-ecuador') in registros
+    assert ('reporte', 'simulacion-oferta-ecuador') in registros
+
+    _pulsar(dlg, 'pais-ecuador', 'desactivar')
+    assert not gestor.uno('pais-ecuador').activo
+    assert not any(x.id == 'pais-ecuador' for x in cargador.cargados())
+
+
+def test_configuracion_abre_el_gestor_desde_la_seccion_complementos(monkeypatch):
+    from views import configuracion_view
+
+    llamadas = []
+
+    class DialogoGestor:
+        def __init__(self, parent=None):
+            llamadas.append(("crear", parent))
+        def exec(self):
+            llamadas.append(("abrir", None))
+
+    monkeypatch.setattr(
+        "views.complementos_dialog.ComplementosDialog", DialogoGestor
+    )
+    padre = object()
+    assert any(x[0] == "complementos" for x in configuracion_view.ConfiguracionView._SECCIONES)
+    configuracion_view.ConfiguracionView._abrir_complementos(padre)
+    assert llamadas == [("crear", padre), ("abrir", None)]

@@ -30,7 +30,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from types import MappingProxyType
 from typing import Any, Callable, Mapping, Sequence
 
-API_VERSION = 2
+API_VERSION = 6
 
 
 class ErrorComplemento(Exception):
@@ -267,6 +267,23 @@ class PartidaNueva:
 
 
 @dataclass(frozen=True)
+class RecursoAPU:
+    """Recurso que se incorpora al análisis de una partida. (API 4)
+
+    `precio` es el precio de catálogo solo si el recurso aún no tiene precio
+    dentro del proyecto. `cantidad` es consumo por unidad de partida; para
+    mano de obra/equipo por hora o día, `cuadrilla` y el rendimiento de la
+    partida determinan la cantidad con las reglas del núcleo.
+    """
+    codigo: str
+    descripcion: str
+    tipo: str
+    unidad: str
+    precio: float
+    cantidad: float
+    cuadrilla: float = 0.0
+
+@dataclass(frozen=True)
 class Aviso:
     texto: str
     nivel: str = 'aviso'         # aviso | error
@@ -317,6 +334,22 @@ class Dato:
     sufijo: str = ''
     ayuda: str = ''
     columnas: Sequence['Dato'] = ()
+
+
+@dataclass(frozen=True)
+class RubroPie:
+    """Línea del Pie del presupuesto configurable por un complemento. (API 5)
+
+    tipo: rubro | pct_cd | pct_sub | pct_util | subtotal.
+    Los porcentajes se expresan en puntos porcentuales (15 = 15%).
+    """
+    codigo: str
+    nombre: str
+    tipo: str
+    pct: float = 0.0
+    activo: bool = True
+    mostrar_pct: bool = True
+    destacado: bool = False
 
 
 @dataclass(frozen=True)
@@ -401,6 +434,20 @@ class Editor:
         """Agrega títulos y partidas, en orden. Devuelve sus ids."""
         raise NotImplementedError
 
+    def reemplazar_apu(self, partida_id: int, rendimiento: float,
+                       recursos: Sequence[RecursoAPU], *,
+                       ajustes: Mapping[str, Any] | None = None) -> None:
+        """Reemplaza el análisis de una partida en una transacción deshacible.
+        Conserva el precio único por recurso dentro del proyecto. (API 4)"""
+        raise NotImplementedError
+
+    def reemplazar_pie(self, rubros: Sequence[RubroPie], *, ajustes: Mapping[str, Any] | None = None) -> None:
+        """Reemplaza las líneas del Pie en una transacción deshacible. (API 5)
+        No borra los detalles de gastos generales; las líneas rubro conservan
+        sus importes por código cuando se vuelven a utilizar.
+        """
+        raise NotImplementedError
+
     def fijar_metrado(self, partida_id: int, cantidad: float, *,
                       reemplazar_planilla: bool = False) -> None:
         raise NotImplementedError
@@ -474,11 +521,29 @@ class Contexto:
         """Ruta de un archivo que elige el usuario, o None."""
         raise NotImplementedError
 
+    def leer_datos(self, nombre: str) -> str | None:
+        """Lee un archivo UTF-8 del almacenamiento persistente de ESTE complemento.
+        Solo nombres simples .json/.csv; None si aún no existe. (API 3)"""
+        raise NotImplementedError
+
+    def expediente_contractual_ecuador(self, accion: str, datos: Mapping[str, Any] | None = None) -> Any:
+        """Lee o registra expediente contractual Ecuador en la BD del proyecto. (API 6)
+
+        Acciones: listar, cronograma, fechas_partida, reprogramacion,
+        eventos_planilla, criterio_reajuste, partida y planilla.
+        """
+        raise NotImplementedError
+
+    def guardar_datos(self, nombre: str, contenido: str) -> None:
+        """Guarda texto UTF-8 en el almacenamiento privado del complemento,
+        separado de los archivos instalados y persistente al actualizarlo. (API 3)"""
+        raise NotImplementedError
+
 
 __all__ = [
     'API_VERSION', 'Aplicacion', 'Aviso', 'Campos', 'Columna', 'Contexto',
     'Dato', 'Documento', 'Editor', 'ErrorComplemento', 'Fila', 'FilaMetrado', 'Insumo', 'InsumoTotal',
-    'LineaMetrado', 'LineaPie', 'Metrado', 'Moneda', 'Parrafo', 'Partida', 'PartidaNueva', 'Presupuesto',
+    'LineaMetrado', 'LineaPie', 'Metrado', 'Moneda', 'Parrafo', 'Partida', 'PartidaNueva', 'Presupuesto', 'RecursoAPU', 'RubroPie',
     'SaltoPagina', 'Tabla', 'Titulo', 'Totales', 'acero_kg_m',
     'idioma', 'redondear',
 ]

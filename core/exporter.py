@@ -2569,6 +2569,91 @@ def exportar_valorizacion(val_id):
     # Inmovilizar las filas del encabezado (quedan fijas al hacer scroll).
     ws.freeze_panes = ws.cell(row=data_start, column=1)
     _setup_impresion(ws, n_filas_encabezado=_filas_hdr(ws, 8), n_cols=N, proyecto=proyecto)
+
+    reajuste = resumen.get('reajuste') or {}
+    if (reajuste.get('normativa', '').startswith('RGLOSNCP')
+            or reajuste.get('snapshot')
+            or str(reajuste.get('motivo', '')).startswith('Reajuste Ecuador')
+            or reajuste.get('estado') == 'snapshot_invalido'):
+        wr = wb.create_sheet("Reajuste Ecuador")
+        wr.sheet_view.showGridLines = False
+        wr.append(["REAJUSTE CONTRACTUAL — ECUADOR"])
+        wr.merge_cells("A1:H1")
+        wr["A1"].font = Font(name='Inter', size=13, bold=True, color='FFFFFF')
+        wr["A1"].fill = PatternFill('solid', fgColor=C_HEAD)
+        wr.append(["Estado", "Snapshot congelado" if reajuste.get('snapshot') else
+                   ("Provisional" if reajuste.get('aplica') else "No calculado")])
+        wr.append(["Período de índices", reajuste.get('periodo', '')])
+        wr.append(["Fecha base", reajuste.get('fecha_base', '')])
+        wr.append(["Ámbito", reajuste.get('ambito', '')])
+        wr.append(["Po (menos anticipo proporcional)", reajuste.get('po', '')])
+        wr.append(["Factor K", reajuste.get('k', '')])
+        wr.append(["Pr", reajuste.get('pr', '')])
+        wr.append(["Reajuste (Pr − Po)", reajuste.get('reajuste', 0)])
+        if reajuste.get('snapshot_hash'):
+            wr.append(["Huella SHA-256", reajuste.get('snapshot_hash')])
+        if not reajuste.get('aplica'):
+            wr.append(["Motivo", reajuste.get('motivo', 'Faltan datos')])
+        wr.append([])
+        fila_cabecera = wr.max_row + 1
+        wr.append(["Código", "Componente", "Tipo", "Coeficiente",
+                   "Índice base", "Índice período", "Relación", "Aporte", "Fuente"])
+        for cell in wr[fila_cabecera]:
+            cell.font = Font(name='Inter', size=9, bold=True, color='FFFFFF')
+            cell.fill = PatternFill('solid', fgColor=C_HEAD)
+            cell.alignment = Alignment(horizontal='center', wrap_text=True)
+        for x in reajuste.get('detalle') or []:
+            wr.append([
+                x.get('codigo', ''), x.get('nombre', ''), x.get('tipo', ''),
+                x.get('coeficiente', ''), x.get('base', ''), x.get('periodo', ''),
+                x.get('relacion', ''), x.get('aporte', ''), x.get('fuente', ''),
+            ])
+        partidas_reajuste = reajuste.get('detalle_partidas') or []
+        if partidas_reajuste:
+            wr.append([])
+            wr.append(["DESGLOSE POR PARTIDA"])
+            wr.merge_cells(start_row=wr.max_row, start_column=1,
+                           end_row=wr.max_row, end_column=11)
+            wr.append(["Ítem", "Partida", "ID", "Período aplicado", "Criterio",
+                       "Causa registrada", "Revisor", "Fecha revisión",
+                       "Po", "Pr", "Reajuste"])
+            fila_partidas = wr.max_row
+            for cell in wr[fila_partidas]:
+                cell.font = Font(name='Inter', size=9, bold=True, color='FFFFFF')
+                cell.fill = PatternFill('solid', fgColor=C_HEAD)
+                cell.alignment = Alignment(horizontal='center', wrap_text=True)
+            partidas_por_id = {f.get('id'): f for f in filas if f.get('id') is not None}
+            for item in partidas_reajuste:
+                criterio = item.get('criterio') or {}
+                calculo = item.get('resultado') or {}
+                partida = partidas_por_id.get(item.get('partida_id'), {})
+                wr.append([
+                    partida.get('item', ''),
+                    partida.get('descripcion', ''),
+                    item.get('partida_id', ''),
+                    criterio.get('periodo_indice_aplicado', ''),
+                    criterio.get('criterio_indice', ''),
+                    criterio.get('causa_desfase', ''),
+                    criterio.get('revisado_por', ''),
+                    criterio.get('revisado_en', ''),
+                    calculo.get('po', ''),
+                    calculo.get('pr', ''),
+                    calculo.get('reajuste', ''),
+                ])
+        for error in reajuste.get('errores', []):
+            wr.append(["Pendiente de revisión", str(error)])
+        for col, width in zip("ABCDEFGHIJK", [12, 34, 10, 16, 20, 20, 18, 16, 16, 16, 18]):
+            wr.column_dimensions[col].width = width
+        for row in wr.iter_rows(min_row=2, max_row=fila_cabecera - 1):
+            for cell in row:
+                cell.font = Font(name='Inter', size=9, color='1F2A38')
+                cell.alignment = Alignment(vertical='top', wrap_text=True)
+        for row in wr.iter_rows(min_row=fila_cabecera + 1):
+            for cell in row:
+                cell.font = Font(name='Inter', size=9, color='1F2A38')
+                cell.alignment = Alignment(vertical='top', wrap_text=True)
+        wr.freeze_panes = f"A{fila_cabecera + 1}"
+
     buf = io.BytesIO(); _guardar_libro(wb, buf); buf.seek(0)
     return buf
 

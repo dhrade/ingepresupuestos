@@ -1,0 +1,117 @@
+name: Empaquetar complemento Ecuador
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "complementos/pais-ecuador/**"
+      - "tests/test_pais_ecuador_plugin.py"
+      - "tests/test_biblioteca_rubros_ecuador.py"
+      - "tests/test_mano_obra_ecuador.py"
+      - "tests/test_reajuste_ecuador_planillas.py"
+      - "tests/test_ecuador_cronograma_contractual.py"
+      - "tests/test_complementos_gestor.py"
+      - "tests/test_reportes_reajuste_ecuador.py"
+      - "core/ecuador_cronograma_contractual.py"
+      - "docs/expediente-contractual-ecuador.md"
+      - "core/valorizacion.py"
+      - "core/database.py"
+      - "views/control_obra_view.py"
+      - "core/pdf_reports.py"
+      - "core/exporter.py"
+      - ".github/workflows/package-ecuador-plugin.yml"
+      - "core/complementos/**"
+      - "ingepresupuestos/api.py"
+  push:
+    branches:
+      - "feature/ecuador-plugin"
+    paths:
+      - "complementos/pais-ecuador/**"
+      - "scripts/inspect_ipco_october_2026.py"
+      - "tests/test_pais_ecuador_plugin.py"
+      - "tests/test_biblioteca_rubros_ecuador.py"
+      - "tests/test_mano_obra_ecuador.py"
+      - "tests/test_reajuste_ecuador_planillas.py"
+      - "tests/test_ecuador_cronograma_contractual.py"
+      - "tests/test_complementos_gestor.py"
+      - "tests/test_reportes_reajuste_ecuador.py"
+      - "core/ecuador_cronograma_contractual.py"
+      - "docs/expediente-contractual-ecuador.md"
+      - "core/valorizacion.py"
+      - "core/pdf_reports.py"
+      - "core/exporter.py"
+      - "ingepresupuestos/api.py"
+      - ".github/workflows/package-ecuador-plugin.yml"
+      - "core/complementos/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validar-y-empaquetar:
+    name: Validar y generar ZIP instalable
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v5
+
+      - name: Preparar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Dependencias del sistema para Qt sin pantalla
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0
+
+      - name: Instalar herramienta de pruebas
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest werkzeug openpyxl "PySide6>=6.7,<7"
+
+      - name: Comprobar sintaxis de API, motor y complemento
+        run: python -m compileall -q ingepresupuestos/api.py core/complementos/contexto.py core/database.py core/valorizacion.py views/control_obra_view.py core/pdf_reports.py core/exporter.py core/ecuador_cronograma_contractual.py complementos/pais-ecuador/complemento.py complementos/pais-ecuador/biblioteca_rubros.py complementos/pais-ecuador/mano_obra_ecuador.py complementos/pais-ecuador/reajuste_precios_ecuador.py
+
+      - name: Validar manifiesto y pruebas del complemento
+        run: python -m pytest -q --noconftest tests/test_pais_ecuador_plugin.py tests/test_biblioteca_rubros_ecuador.py tests/test_mano_obra_ecuador.py tests/test_reajuste_ecuador_planillas.py tests/test_ecuador_cronograma_contractual.py
+
+      - name: Probar salida de reportes del reajuste por partida Ecuador
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q --noconftest tests/test_reportes_reajuste_ecuador.py
+
+      - name: Probar instalación, activación y desactivación visual del complemento Ecuador
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q --noconftest tests/test_complementos_gestor.py
+
+      - name: Crear ZIP mediante el empaquetador oficial
+        run: |
+          mkdir -p dist
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          from core.complementos import paquete
+
+          origen = Path("complementos/pais-ecuador")
+          manifiesto = origen / "complemento.json"
+          if not manifiesto.is_file():
+              raise SystemExit("Falta complemento.json")
+          datos = json.loads(manifiesto.read_text(encoding="utf-8"))
+          destino = Path("dist") / f"{datos['id']}-{datos['version']}.zip"
+          paquete.empaquetar(origen, destino)
+          verificado = paquete.leer_zip(destino)
+          if verificado.id != datos["id"]:
+              raise SystemExit("El ID del ZIP no coincide con el manifiesto")
+          print(f"Paquete válido: {destino} ({destino.stat().st_size} bytes)")
+          print(f"ID: {verificado.id} | versión: {verificado.manifiesto['version']}")
+          PY
+
+      - name: Publicar ZIP como artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: complemento-ecuador
+          path: dist/pais-ecuador-*.zip
+          if-no-files-found: error
+          retention-days: 30

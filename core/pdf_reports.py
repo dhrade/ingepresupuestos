@@ -5739,6 +5739,90 @@ def _html_valorizacion(val: dict, proy: dict, filas: list, resumen: dict) -> str
         '<table border="0" cellspacing="0" cellpadding="0" width="100%">'
         f'<thead><tr>{"".join(gh)}</tr><tr>{"".join(sh)}</tr></thead>'
         f'<tbody>{"".join(rows)}</tbody></table>')
+
+    # El reajuste contractual Ecuador se imprime como bloque independiente;
+    # la valorización base y sus metrados no se alteran.
+    reajuste = resumen.get('reajuste') or {}
+    if (reajuste.get('normativa', '').startswith('RGLOSNCP')
+            or reajuste.get('snapshot')
+            or str(reajuste.get('motivo', '')).startswith('Reajuste Ecuador')
+            or reajuste.get('estado') == 'snapshot_invalido'):
+        parts.append('<h3 style="margin-top:14pt">Reajuste contractual — Ecuador</h3>')
+        if reajuste.get('aplica'):
+            estado = ('Snapshot congelado' if reajuste.get('snapshot')
+                      else 'Cálculo provisional')
+            datos = [
+                ('Estado', estado),
+                ('Período de índices', str(reajuste.get('periodo', '—'))),
+                ('Fecha base', str(reajuste.get('fecha_base', '—'))),
+                ('Ámbito', str(reajuste.get('ambito', '—'))),
+                ('Po (menos anticipo proporcional)', d(reajuste.get('po'))),
+                ('Factor K', str(reajuste.get('k', '—'))),
+                ('Pr', d(reajuste.get('pr'))),
+                ('Valor del reajuste (Pr − Po)', d(reajuste.get('reajuste'))),
+            ]
+            trs = ''.join(
+                f'<tr><th align="left">{escape(k)}</th><td align="right">{escape(v)}</td></tr>'
+                for k, v in datos)
+            parts.append('<table class="data" width="100%"><tbody>' + trs + '</tbody></table>')
+            detalle = reajuste.get('detalle') or []
+            if detalle:
+                cab = ['Código', 'Componente', 'Coeficiente', 'Índice base',
+                       'Índice período', 'Relación', 'Aporte', 'Fuente']
+                trs = ['<tr>' + ''.join(f'<th>{escape(x)}</th>' for x in cab) + '</tr>']
+                for x in detalle:
+                    celdas = [
+                        x.get('codigo', ''), x.get('nombre', ''),
+                        x.get('coeficiente', ''), x.get('base', ''),
+                        x.get('periodo', ''), x.get('relacion', ''),
+                        x.get('aporte', ''), x.get('fuente', ''),
+                    ]
+                    trs.append('<tr>' + ''.join(
+                        f'<td>{escape(str(y))}</td>' for y in celdas) + '</tr>')
+                parts.append('<table class="data" width="100%"><tbody>'
+                             + ''.join(trs) + '</tbody></table>')
+            if reajuste.get('snapshot_hash'):
+                parts.append('<p><b>Huella SHA-256:</b> '
+                             + escape(str(reajuste['snapshot_hash'])) + '</p>')
+        else:
+            parts.append('<p><b>No calculado:</b> '
+                         + escape(str(reajuste.get('motivo', 'Faltan datos'))) + '</p>')
+            for error in reajuste.get('errores', []):
+                parts.append('<p>• ' + escape(str(error)) + '</p>')
+        partidas_reajuste = reajuste.get('detalle_partidas') or []
+        if partidas_reajuste:
+            parts.append('<h4>Desglose de reajuste por partida</h4>')
+            # La identidad legible sale de las mismas filas que se imprimen
+            # en la planilla; el ID se conserva para trazabilidad.
+            partidas_por_id = {f.get('id'): f for f in filas if f.get('id') is not None}
+            cab_partidas = ['Ítem', 'Partida', 'ID', 'Período aplicado',
+                            'Criterio', 'Causa registrada', 'Revisor',
+                            'Fecha revisión', 'Po', 'Pr', 'Reajuste']
+            trs_partidas = ['<tr>' + ''.join(
+                f'<th>{escape(x)}</th>' for x in cab_partidas) + '</tr>']
+            for item in partidas_reajuste:
+                criterio = item.get('criterio') or {}
+                calculo = item.get('resultado') or {}
+                partida = partidas_por_id.get(item.get('partida_id'), {})
+                celdas = [
+                    partida.get('item', ''),
+                    partida.get('descripcion', ''),
+                    item.get('partida_id', ''),
+                    criterio.get('periodo_indice_aplicado', ''),
+                    criterio.get('criterio_indice', ''),
+                    criterio.get('causa_desfase', ''),
+                    criterio.get('revisado_por', ''),
+                    criterio.get('revisado_en', ''),
+                    calculo.get('po', ''),
+                    calculo.get('pr', ''),
+                    calculo.get('reajuste', ''),
+                ]
+                trs_partidas.append('<tr>' + ''.join(
+                    f'<td>{escape(str(x))}</td>' for x in celdas) + '</tr>')
+            parts.append('<table class="data" width="100%"><tbody>'
+                         + ''.join(trs_partidas) + '</tbody></table>')
+        parts.append('<p style="font-size:8pt">El reajuste se presenta separado del valor contractual de la planilla. '
+                     'Si es provisional, requiere revisión del cronograma y de los índices definitivos.</p>')
     return "\n".join(parts)
 
 

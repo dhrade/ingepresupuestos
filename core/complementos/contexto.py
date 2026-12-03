@@ -13,6 +13,10 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import re
+import tempfile
+from pathlib import Path
 from types import MappingProxyType
 
 from core.mcp_operaciones import ErrorMCP, Operaciones
@@ -275,6 +279,129 @@ class _Editor(api.Editor):
                         sub_presupuesto_id, precios)
         return [x['item_id'] for x in r['added']]
 
+    def reemplazar_apu(self, partida_id, rendimiento, recursos, *, ajustes=None):
+        """Reemplaza el análisis completo en una sola transacción."""
+        self._propia(partida_id)
+        from ingepresupuestos.api import RecursoAPU
+        from core import partidas_ops
+        filas = list(recursos)
+        if not filas or len(filas) > 500:
+            raise api.ErrorComplemento("el APU debe tener entre 1 y 500 recursos")
+        rend = _numero(rendimiento, "rendimiento")
+        if rend <= 0:
+            raise api.ErrorComplemento("el rendimiento debe ser mayor que cero")
+        nuevos_ajustes = None if ajustes is None else _ajustes_ok(ajustes)
+        vistos = set()
+        for n, r in enumerate(filas, 1):
+            if not isinstance(r, RecursoAPU):
+                raise api.ErrorComplemento(f"recurso {n}: tipo de dato no válido")
+            codigo = str(r.codigo or "").strip()[:80]
+            descripcion = str(r.descripcion or "").strip()[:300]
+            tipo = str(r.tipo or "").strip().upper()
+            unidad = str(r.unidad or "").strip()[:20]
+            if not codigo or not descripcion or not unidad or tipo not in ("MAT", "MO", "EQ", "SC"):
+                raise api.ErrorComplemento(f"recurso {n}: código, descripción, tipo o unidad no válidos")
+            if unidad.startswith("%"):
+                raise api.ErrorComplemento("los recursos porcentuales deben configurarse en el pie del presupuesto, no como insumos ordinarios")
+            clave = (codigo.casefold(), tipo, unidad.casefold())
+            if clave in vistos:
+                raise api.ErrorComplemento(f"recurso {n}: código y unidad duplicados dentro del APU")
+            vistos.add(clave)
+            _numero(r.precio, f"precio del recurso {codigo}")
+            _numero(r.cantidad, f"cantidad del recurso {codigo}")
+            _numero(r.cuadrilla, f"cuadrilla del recurso {codigo}")
+            if r.cuadrilla > 0 and tipo in ("MO", "EQ"):
+                from core.database import recurso_por_dia, recurso_por_hora
+                if (recurso_por_dia(tipo, unidad) or recurso_por_hora(tipo, unidad)) and rend <= 0:
+                    raise api.ErrorComplemento(f"recurso {codigo}: falta rendimiento para calcular la cuadrilla")
+
+        def cambio(conn, proy):
+            partida = conn.execute(
+                "SELECT proyecto_id, es_titulo, es_subanalisis FROM partidas WHERE id=?",
+                (partida_id,)).fetchone()
+            if not partida or partida['proyecto_id'] != self._pid or partida['es_titulo'] or partida['es_subanalisis']:
+                raise ErrorMCP("la partida no admite un análisis APU")
+            conn.execute("UPDATE partidas SET rendimiento=? WHERE id=?", (rend, partida_id))
+            conn.execute("DELETE FROM acu_items WHERE partida_id=?", (partida_id,))
+            for r in filas:
+                codigo = str(r.codigo).strip()[:80]
+                descripcion = str(r.descripcion).strip()[:300]
+                tipo = str(r.tipo).strip().upper()
+                unidad = str(r.unidad).strip()[:20]
+                existentes = conn.execute(
+                    "SELECT id, descripcion, tipo, unidad FROM recursos WHERE codigo=?",
+                    (codigo,)).fetchall()
+                exactos = [x for x in existentes if x['tipo'] == tipo and
+                           (x['unidad'] or '').casefold() == unidad.casefold() and
+                           (x['descripcion'] or '').strip().casefold() == descripcion.casefold()]
+                if len(exactos) > 1 or (existentes and len(exactos) != 1):
+                    raise ErrorMCP(f"el código {codigo} ya existe con datos distintos o ambiguos en el catálogo general")
+                if exactos:
+                    recurso_id = exactos[0]['id']
+                else:
+                    recurso_id = conn.execute(
+                        "INSERT INTO recursos (codigo, descripcion, tipo, unidad, precio, indice_inei) VALUES (?,?,?,?,?,'')",
+                        (codigo, descripcion, tipo, unidad, float(r.precio))).lastrowid
+                precio_proyecto = conn.execute(
+                    "SELECT COALESCE(ai.precio, rc.precio, 0) precio, COUNT(*) n "
+                    "FROM acu_items ai JOIN partidas pa ON pa.id=ai.partida_id "
+                    "JOIN recursos rc ON rc.id=ai.recurso_id "
+                    "WHERE pa.proyecto_id=? AND ai.recurso_id=? AND ai.sub_partida_id IS NULL "
+                    "GROUP BY COALESCE(ai.precio, rc.precio, 0) ORDER BY n DESC, precio DESC LIMIT 1",
+                    (self._pid, recurso_id)).fetchone()
+                rid = partidas_ops.insertar_insumo(
+                    conn, partida_id, recurso_id, cuadrilla=float(r.cuadrilla),
+                    cantidad=float(r.cantidad))
+                if not precio_proyecto:
+                    conn.execute("UPDATE acu_items SET precio=? WHERE id=?",
+                                 (float(r.precio), rid))
+            partidas_ops._recalcular_pu(conn, partida_id)
+            if nuevos_ajustes is not None:
+                _escribir_ajustes(conn, self._pid, self._ops._complemento, nuevos_ajustes)
+
+        self._hacer(self._ops._escribir, '', self._pid, 'presupuesto', cambio)
+    def reemplazar_pie(self, rubros, *, ajustes=None):
+        """Reemplaza las líneas del Pie con validación y deshacer."""
+        filas = list(rubros)
+        if not 1 <= len(filas) <= 40:
+            raise api.ErrorComplemento("el Pie debe tener entre 1 y 40 líneas")
+        tipos = {"rubro", "pct_cd", "pct_sub", "pct_util", "subtotal"}
+        vistos = set()
+        normalizados = []
+        for n, r in enumerate(filas, 1):
+            if not isinstance(r, api.RubroPie):
+                raise api.ErrorComplemento(f"línea {n}: se esperaba RubroPie")
+            codigo = str(r.codigo or "").strip()[:80]
+            nombre = str(r.nombre or "").strip()[:120]
+            tipo = str(r.tipo or "").strip().lower()
+            if not codigo or not nombre or tipo not in tipos:
+                raise api.ErrorComplemento(f"línea {n}: código, nombre o tipo no válidos")
+            if codigo.casefold() in vistos:
+                raise api.ErrorComplemento(f"línea {n}: código de Pie duplicado ({codigo})")
+            vistos.add(codigo.casefold())
+            pct = _numero(r.pct, f"porcentaje de {nombre}")
+            if pct > 100:
+                raise api.ErrorComplemento(f"línea {n}: el porcentaje no puede superar 100")
+            if tipo == "subtotal" and pct:
+                raise api.ErrorComplemento(f"línea {n}: un subtotal no lleva porcentaje")
+            normalizados.append((codigo, nombre, pct, int(bool(r.activo)),
+                                 n - 1, tipo, int(bool(r.mostrar_pct)),
+                                 int(bool(r.destacado))))
+
+        nuevos_ajustes = None if ajustes is None else _ajustes_ok(ajustes)
+
+        def cambio(conn, proy):
+            if not conn.execute("SELECT 1 FROM proyectos WHERE id=?", (self._pid,)).fetchone():
+                raise ErrorMCP("el proyecto ya no existe")
+            conn.execute("DELETE FROM pie_rubros WHERE proyecto_id=?", (self._pid,))
+            conn.executemany(
+                "INSERT INTO pie_rubros (proyecto_id,codigo,nombre,pct,activo,orden,"
+                "tipo,mostrar_pct,destacado) VALUES (?,?,?,?,?,?,?,?,?)",
+                [(self._pid, *fila) for fila in normalizados])
+            if nuevos_ajustes is not None:
+                _escribir_ajustes(conn, self._pid, self._ops._complemento, nuevos_ajustes)
+        self._hacer(self._ops._escribir, '', self._pid, 'presupuesto', cambio)
+
     def fijar_metrado(self, partida_id, cantidad, *, reemplazar_planilla=False):
         self._propia(partida_id)
         self._hacer(self._ops.set_metrado, partida_id,
@@ -493,5 +620,114 @@ class ContextoReal(api.Contexto):
         except ErrorMCP as e:
             raise api.ErrorComplemento(str(e)) from None
 
+    def expediente_contractual_ecuador(self, accion, datos=None):
+        """Acceso acotado al expediente Ecuador, validado dentro del proyecto."""
+        datos = dict(datos or {})
+        permitidas = {
+            "listar", "cronograma", "fechas_partida", "reprogramacion",
+            "eventos_planilla", "criterio_reajuste", "partida", "planilla",
+        }
+        if accion not in permitidas:
+            raise api.ErrorComplemento("Operación de expediente Ecuador no reconocida.")
+        from core.database import get_db
+        from core import ecuador_cronograma_contractual as ec
+        if accion in ("listar", "partida", "planilla"):
+            conn = get_db()
+            try:
+                try:
+                    self.operaciones._proyecto(conn, self._pid)
+                except ErrorMCP as exc:
+                    raise api.ErrorComplemento(str(exc)) from None
+                if accion == "listar":
+                    partidas = [dict(x) for x in conn.execute(
+                        "SELECT id,item,descripcion FROM partidas WHERE proyecto_id=? "
+                        "AND COALESCE(es_titulo,0)=0 AND COALESCE(es_subanalisis,0)=0 "
+                        "ORDER BY item,id", (self._pid,))]
+                    planillas = [dict(x) for x in conn.execute(
+                        "SELECT id,periodo_hasta,estado FROM valorizaciones "
+                        "WHERE proyecto_id=? ORDER BY id DESC", (self._pid,))]
+                    return {"partidas": partidas, "planillas": planillas}
+                if accion == "partida":
+                    return ec.expediente_partida(
+                        conn, self._pid, int(datos["partida_id"]),
+                        int(datos["valorizacion_id"]) if datos.get("valorizacion_id") else None)
+                return ec.expediente_planilla(
+                    conn, int(datos["valorizacion_id"]), self._pid)
+            except (KeyError, TypeError, ValueError, ec.ErrorContratoEcuador) as exc:
+                raise api.ErrorComplemento(str(exc)) from None
+            finally:
+                conn.close()
+
+        def cambio(conn, proy):
+            ec.asegurar_esquema(conn)
+            valores = dict(datos)
+            try:
+                if accion == "cronograma":
+                    ec.guardar_cronograma_contractual(conn, self._pid, **valores)
+                elif accion == "fechas_partida":
+                    ec.guardar_fechas_partida(conn, self._pid, **valores)
+                elif accion == "reprogramacion":
+                    return ec.registrar_reprogramacion(conn, self._pid, **valores)
+                elif accion == "eventos_planilla":
+                    val_id = valores.pop("valorizacion_id")
+                    ec.guardar_eventos_planilla(conn, val_id, self._pid, **valores)
+                elif accion == "criterio_reajuste":
+                    val_id = valores.pop("valorizacion_id")
+                    ec.guardar_criterio_reajuste_partida(
+                        conn, val_id, self._pid, **valores)
+            except (KeyError, TypeError, ValueError, ec.ErrorContratoEcuador) as exc:
+                raise ErrorMCP(str(exc)) from None
+        try:
+            return self.operaciones._escribir(
+                "expediente-contractual-ecuador", self._pid, "presupuesto", cambio)
+        except ErrorMCP as exc:
+            raise api.ErrorComplemento(str(exc)) from None
+
     def pedir_archivo(self, extensiones=()):
         return self._ui.pedir_archivo(tuple(extensiones))
+
+    def _ruta_datos(self, nombre):
+        if not isinstance(nombre, str) or not re.fullmatch(
+                r"[a-zA-Z0-9_-]{1,48}\.(?:json|csv)", nombre):
+            raise api.ErrorComplemento(
+                "nombre de archivo no válido: usa un nombre simple .json o .csv")
+        from core.complementos import gestor
+        return gestor.raiz() / "datos" / self.complemento / "base" / nombre
+
+    def leer_datos(self, nombre):
+        ruta = self._ruta_datos(nombre)
+        try:
+            if ruta.stat().st_size > 5_000_000:
+                raise api.ErrorComplemento("el archivo de datos supera 5 MB")
+            return ruta.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return None
+        except UnicodeDecodeError:
+            raise api.ErrorComplemento("el archivo persistente no es UTF-8") from None
+        except OSError as e:
+            raise api.ErrorComplemento(f"no se pudo leer la base de datos ({e})") from None
+
+    def guardar_datos(self, nombre, contenido):
+        if not isinstance(contenido, str) or len(contenido.encode("utf-8")) > 5_000_000:
+            raise api.ErrorComplemento("el contenido debe ser texto UTF-8 de hasta 5 MB")
+        ruta = self._ruta_datos(nombre)
+        if ruta.suffix == ".json":
+            try:
+                json.loads(contenido)
+            except (ValueError, TypeError, RecursionError):
+                raise api.ErrorComplemento("el archivo JSON no es válido") from None
+        ruta.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        fd, temporal = tempfile.mkstemp(dir=ruta.parent, prefix=".datos-")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fh.write(contenido)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.chmod(temporal, 0o600)
+            os.replace(temporal, ruta)
+        except BaseException:
+            try:
+                os.unlink(temporal)
+            except OSError:
+                pass
+            raise

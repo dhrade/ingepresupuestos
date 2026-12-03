@@ -798,10 +798,44 @@ class _ValorizacionesPanel(QWidget):
     def _pintar_resumen(self, resumen):
         moneda = self._proy.get('moneda', 'Soles')
         pct = resumen.get('pct_fisico', 0) or 0
-        self.lbl_resumen.setText(
-            tr("Avance físico: {pct:.2f}%    ·    "
-            "Acumulado: {acumulado}    ·    "
-            "Saldo: {saldo}").format(pct=pct, acumulado=fmt_num(resumen.get('acu_val', 0), moneda), saldo=fmt_num(resumen.get('sal_val', 0), moneda)))
+        texto = tr("Avance físico: {pct:.2f}%    ·    "
+                   "Acumulado: {acumulado}    ·    "
+                   "Saldo: {saldo}").format(
+            pct=pct, acumulado=fmt_num(resumen.get('acu_val', 0), moneda),
+            saldo=fmt_num(resumen.get('sal_val', 0), moneda))
+        reajuste = resumen.get('reajuste') or {}
+        if reajuste.get('aplica') and reajuste.get('estado') == 'provisional' and reajuste.get('reajuste') is not None:
+            texto += tr("    ·    Reajuste provisional: {valor}").format(
+                valor=fmt_num(reajuste.get('reajuste', 0), moneda))
+            detalle = reajuste.get('detalle') or []
+            lineas_detalle = [
+                "{codigo}: p={coef} · base={base} · período={periodo} · fuente={fuente}".format(
+                    codigo=x.get('codigo', '—'), coef=x.get('coeficiente', '—'),
+                    base=x.get('base', '—'), periodo=x.get('periodo', '—'),
+                    fuente=x.get('fuente', '—'))
+                for x in detalle
+            ]
+            tooltip = tr("Factor K: {k} | Período: {periodo} | Fecha base: {base}.").format(
+                k=reajuste.get('k', '—'), periodo=reajuste.get('periodo', '—'),
+                base=reajuste.get('fecha_base', '—'))
+            if lineas_detalle:
+                tooltip += "\n" + "\n".join(lineas_detalle)
+            if reajuste.get('snapshot'):
+                tooltip += "\n" + tr("Snapshot congelado al cerrar: {fecha}").format(
+                    fecha=reajuste.get('snapshot_fecha', '—'))
+                tooltip += "\n" + tr("Huella SHA-256: {hash}").format(
+                    hash=reajuste.get('snapshot_hash', '—'))
+            tooltip += "\n" + tr("Cálculo provisional. Revisar cronograma, ámbito y publicación definitiva de índices.")
+            self.lbl_resumen.setToolTip(tooltip)
+        else:
+            mensaje = reajuste.get('motivo', '') or ''
+            if reajuste.get('snapshot'):
+                mensaje += "\n" + tr("Snapshot congelado: {fecha}").format(
+                    fecha=reajuste.get('snapshot_fecha', '—'))
+                mensaje += "\n" + tr("Huella SHA-256: {hash}").format(
+                    hash=reajuste.get('snapshot_hash', '—'))
+            self.lbl_resumen.setToolTip(mensaje)
+        self.lbl_resumen.setText(texto)
         self._sync_botones(resumen.get('estado'))
 
     def _set(self, row, col, text, *, pid_part=None, es_tit=False, nivel=1,
