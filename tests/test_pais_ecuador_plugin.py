@@ -285,7 +285,7 @@ def test_gestion_base_consulta_catalogo_local_y_filtros():
         def guardar_datos(self, nombre, contenido):
             # La primera consulta instala la plantilla local una sola vez.
             assert nombre == complemento._ARCHIVO_BASE
-            assert json.loads(contenido)["datos"]["materiales"] == []
+            assert len(json.loads(contenido)["datos"]["materiales"]) == 8
 
         def pedir_datos(self, titulo, campos, *, texto=""):
             return {"operacion": "Consultar", "categoria": "todas", "buscar": "hormigón"}
@@ -1054,3 +1054,29 @@ def test_base_ecuador_migra_instalaciones_anteriores_sin_perder_datos_usuario():
     assert base["datos"]["materiales"][0]["codigo"] == "MAT-LOCAL"
     assert ctx.guardado is not None
     assert ctx.guardado["datos"]["materiales"][0]["valor"] == 2.5
+
+
+def test_biblioteca_y_catalogo_laboral_migran_si_ya_existia_un_catalogo_vacio():
+    class ContextoDatos:
+        def __init__(self):
+            self.datos = {
+                "biblioteca_rubros.json": json.dumps({"pais_iso": "EC", "esquema": 1, "rubros": []}),
+                "mano_obra_ecuador.json": json.dumps({"pais_iso": "EC", "esquema": 1, "trabajadores": []}),
+            }
+
+        def leer_datos(self, nombre):
+            return self.datos.get(nombre)
+
+        def guardar_datos(self, nombre, contenido):
+            self.datos[nombre] = contenido
+
+        def recurso(self, nombre):
+            return (RAIZ / "complementos" / "pais-ecuador" / nombre).read_bytes()
+
+    ctx = ContextoDatos()
+    rubros = complemento._biblioteca_actual(ctx, complemento._modulo_biblioteca(ctx))
+    laboral = complemento._catalogo_laboral_actual(ctx, complemento._modulo_mano_obra(ctx))
+    assert len(rubros["rubros"]) == 7
+    assert len(laboral["trabajadores"]) == 15
+    assert len(json.loads(ctx.datos["biblioteca_rubros.json"])["rubros"]) == 7
+    assert len(json.loads(ctx.datos["mano_obra_ecuador.json"])["trabajadores"]) == 15
