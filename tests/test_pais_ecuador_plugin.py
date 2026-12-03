@@ -253,7 +253,7 @@ def test_base_ecuador_carga_salarios_y_rubros_sin_inventar_precios():
     assert len(base["datos"]["equipos"]) == 4
     assert len(base["datos"]["rendimientos"]) == 7
     assert len(base["datos"]["indices"]) == 454
-    assert base["actualizado_en"] == "2026-12-02"
+    assert base["actualizado_en"] == "2026-12-03"
 
 
 def test_valor_csv_acepta_decimal_coma_y_punto_y_rechaza_ambiguos():
@@ -1074,4 +1074,4 @@ def test_base_ecuador_migra_tambien_series_ipco_mensuales():
             self.guardado = json.loads(contenido)
 
     base = complemento._base_ecuador(ContextoDatos())
-    assert len(base["datos"]["indices"]) == 154
+    assert len(base["datos"]["indices"]) == 454
