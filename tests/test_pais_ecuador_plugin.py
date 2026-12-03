@@ -252,7 +252,7 @@ def test_base_ecuador_carga_salarios_y_rubros_sin_inventar_precios():
     assert len(base["datos"]["materiales"]) == 8
     assert len(base["datos"]["equipos"]) == 4
     assert len(base["datos"]["rendimientos"]) == 7
-    assert base["datos"]["indices"] == []
+    assert len(base["datos"]["indices"]) == 154
     assert base["actualizado_en"] == "2026-12-02"
 
 
@@ -1083,3 +1083,56 @@ def test_biblioteca_y_catalogo_laboral_migran_si_ya_existia_un_catalogo_vacio():
     assert len(laboral["trabajadores"]) == 15
     assert len(json.loads(ctx.datos["biblioteca_rubros.json"])["rubros"]) == 7
     assert len(json.loads(ctx.datos["mano_obra_ecuador.json"])["trabajadores"]) == 15
+
+
+def test_indices_ipco_oficiales_se_siembran_hasta_ultimo_periodo_definitivo():
+    class ContextoDatos:
+        def __init__(self):
+            self.datos = {}
+
+        def leer_datos(self, nombre):
+            return self.datos.get(nombre)
+
+        def guardar_datos(self, nombre, contenido):
+            self.datos[nombre] = contenido
+
+        def recurso(self, nombre):
+            return (RAIZ / "complementos" / "pais-ecuador" / nombre).read_bytes()
+
+    ctx = ContextoDatos()
+    base = complemento._indices_ipco_actuales(ctx)
+    assert len(base["indices"]) == 154
+    acero = sorted(
+        (x for x in base["indices"] if x["codigo"] == "IPCO-ACERO-BARRAS"),
+        key=lambda x: x["periodo"],
+    )
+    assert len(acero) == 11
+    assert acero[0]["periodo"] == "2025-10"
+    assert acero[-1]["periodo"] == "2026-08"
+    assert acero[-1]["valor"] == 339.12
+    assert all(x["ambito"] == "NACIONAL" and x["clasificacion"] == "oficial" for x in acero)
+    assert not any(x["periodo"] == "2026-09" for x in base["indices"])
+    assert json.loads(ctx.datos["indices_ipco_ecuador.json"])["indices"]
+
+
+def test_base_ecuador_migra_tambien_series_ipco_mensuales():
+    class ContextoDatos:
+        def __init__(self):
+            self.base_anterior = {
+                "pais_iso": "EC", "esquema": 1, "moneda": "USD",
+                "datos": {k: [] for k in complemento._CATEGORIAS_BASE},
+                "actualizado_en": None,
+            }
+            self.guardado = None
+
+        def leer_datos(self, nombre):
+            return json.dumps(self.base_anterior)
+
+        def recurso(self, nombre):
+            return (RAIZ / "complementos" / "pais-ecuador" / nombre).read_bytes()
+
+        def guardar_datos(self, nombre, contenido):
+            self.guardado = json.loads(contenido)
+
+    base = complemento._base_ecuador(ContextoDatos())
+    assert len(base["datos"]["indices"]) == 154
