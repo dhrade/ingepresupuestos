@@ -2,10 +2,10 @@
   "esquema": 1,
   "id": "pais-ecuador",
   "nombre": "Ecuador — Construcción y Presupuestos",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "autor": "IngePresupuestos — adaptación comunitaria Ecuador",
   "licencia": "GPL-3.0-or-later",
-  "descripcion": "Complemento Ecuador con biblioteca inicial de siete plantillas APU, salarios sectoriales CAMICON 2026, catálogos trazables y reajuste contractual por fórmula polinómica con índices IPCO/IPC del INEC.",
+  "descripcion": "Complemento Ecuador con biblioteca inicial de siete plantillas APU, salarios CAMICON 2026, 154 índices IPCO nacionales oficiales y catálogos trazables.",
   "api_version": 6,
   "codigo": "complemento.py",
   "categorias": [
