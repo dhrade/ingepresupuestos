@@ -115,7 +115,7 @@ def gestionar_biblioteca_rubros(ctx):
                 f"Rendimiento de plantilla: {rubro['rendimiento']:g} "
                 f"unidades/jornada | {len(rubro['componentes'])} componentes"
             )
-        ctx.avisar("\\n".join(lineas))
+        ctx.avisar("\n".join(lineas))
         return
     try:
         with open(ruta, "rb") as archivo:
