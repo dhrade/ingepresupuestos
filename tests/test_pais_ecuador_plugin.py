@@ -342,8 +342,8 @@ def test_gestion_base_importa_csv_y_persiste_trazabilidad(tmp_path):
     complemento.gestionar_base_ecuador(ctx)
     nombre, base = ctx.guardado
     assert nombre == complemento._ARCHIVO_BASE
-    assert len(base["datos"]["materiales"]) == 1
-    registro = base["datos"]["materiales"][0]
+    assert len(base["datos"]["materiales"]) == 9
+    registro = next(x for x in base["datos"]["materiales"] if x["codigo"] == "CEM-001")
     assert registro["codigo"] == "CEM-001"
     assert registro["valor"] == 8.75
     assert registro["fuente"] == "Proveedor local"
