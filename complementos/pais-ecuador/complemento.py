@@ -84,17 +84,22 @@ def _modulo_biblioteca(ctx):
 
 
 def _biblioteca_actual(ctx, modulo):
-    """Carga la biblioteca del usuario o siembra las plantillas incluidas al activar Ecuador."""
+    """Carga las plantillas iniciales y conserva cualquier personalización del usuario."""
+    semilla = ctx.recurso("datos/biblioteca_rubros_inicial.json")
+    if isinstance(semilla, bytes):
+        semilla = semilla.decode("utf-8")
+    inicial = modulo.leer_json(semilla)
     contenido = ctx.leer_datos("biblioteca_rubros.json")
     if not contenido:
-        contenido = ctx.recurso("datos/biblioteca_rubros_inicial.json")
-        if isinstance(contenido, bytes):
-            contenido = contenido.decode("utf-8")
-        biblioteca = modulo.leer_json(contenido)
-        serializado = json.dumps(biblioteca, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        combinada = inicial
+    else:
+        actual = modulo.leer_json(contenido)
+        # Los códigos del usuario prevalecen; solo se añaden plantillas que falten.
+        combinada = modulo.combinar_biblioteca(inicial, actual)
+    serializado = json.dumps(combinada, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    if not contenido or json.dumps(modulo.leer_json(contenido), ensure_ascii=False, separators=(",", ":"), allow_nan=False) != serializado:
         ctx.guardar_datos("biblioteca_rubros.json", serializado)
-        return biblioteca
-    return modulo.leer_json(contenido)
+    return combinada
 
 
 def gestionar_biblioteca_rubros(ctx):
@@ -255,19 +260,21 @@ def _modulo_mano_obra(ctx):
 
 
 def _catalogo_laboral_actual(ctx, modulo):
-    """Carga categorías laborales iniciales documentadas y conserva cambios del usuario."""
+    """Carga salarios CAMICON iniciales y conserva cambios del usuario."""
+    semilla = ctx.recurso("datos/mano_obra_ecuador_inicial.json")
+    if isinstance(semilla, bytes):
+        semilla = semilla.decode("utf-8")
+    inicial = modulo.validar_catalogo(json.loads(semilla))
     crudo = ctx.leer_datos("mano_obra_ecuador.json")
-    if not crudo:
-        crudo = ctx.recurso("datos/mano_obra_ecuador_inicial.json")
-        if isinstance(crudo, bytes):
-            crudo = crudo.decode("utf-8")
-        catalogo = modulo.validar_catalogo(json.loads(crudo))
-        ctx.guardar_datos(
-            "mano_obra_ecuador.json",
-            json.dumps(catalogo, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
-        )
-        return catalogo
-    return modulo.validar_catalogo(json.loads(crudo))
+    if crudo:
+        actual = modulo.validar_catalogo(json.loads(crudo))
+        combinada = modulo.combinar(inicial, actual)
+    else:
+        combinada = inicial
+    serializado = json.dumps(combinada, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    if not crudo or json.dumps(modulo.validar_catalogo(json.loads(crudo)), ensure_ascii=False, separators=(",", ":"), allow_nan=False) != serializado:
+        ctx.guardar_datos("mano_obra_ecuador.json", serializado)
+    return combinada
 
 
 def gestionar_catalogo_mano_obra(ctx):
