@@ -249,7 +249,7 @@ def test_base_ecuador_carga_salarios_y_rubros_sin_inventar_precios():
     assert set(base["datos"]) == set(complemento._CATEGORIAS_BASE)
     assert len(base["datos"]["salarios"]) == 15
     assert len(base["datos"]["rubros"]) == 7
-    assert all(base["datos"][k] == [] for k in ("materiales", "equipos", "rendimientos", "indices"))
+    assert len(base["datos"]["materiales"]) == 8\n    assert len(base["datos"]["equipos"]) == 4\n    assert len(base["datos"]["rendimientos"]) == 7\n    assert base["datos"]["indices"] == []
     assert base["actualizado_en"] == "2026-12-02"
 
 
