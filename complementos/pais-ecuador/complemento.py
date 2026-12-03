@@ -670,9 +670,9 @@ def gestionar_reajuste_precios_ecuador(ctx):
             por_codigo.setdefault(fila["codigo"], []).append(fila)
         lineas = [
             f"Biblioteca IPCO Ecuador: {len(base['indices'])} índices oficiales.",
-            "Fuente: Boletín INEC-IPCO No. 318, septiembre 2026.",
-            "Incluye octubre 2025 a agosto 2026; agosto es definitivo.",
-            "Septiembre 2026 se excluyó porque el boletín lo marca provisional.",
+            "Fuente: archivo oficial INEC IPCO Nivel Nacional, octubre 2026.",
+            "Incluye 103 series con datos de octubre 2025, septiembre 2026 y octubre 2026; conserva históricos mensuales de series seleccionadas.",
+            "El archivo oficial de octubre 2026 incorpora septiembre ya revisado y el dato de octubre.",
             "Los índices no sustituyen los coeficientes de la fórmula contractual.",
             "",
         ]
