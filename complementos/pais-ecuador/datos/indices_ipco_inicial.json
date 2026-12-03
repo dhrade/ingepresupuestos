@@ -1,0 +1,1394 @@
+{
+  "pais_iso": "EC",
+  "esquema": 1,
+  "boletin": "IPCO No. 318 — Septiembre 2026",
+  "nota": "Incluye series nacionales de octubre 2025 a agosto 2026. Agosto 2026 es el último mes definitivo publicado en este boletín. Septiembre 2026 se excluye por ser provisional. Los índices son referencias estadísticas oficiales, no precios unitarios de mercado ni coeficientes de fórmula contractual.",
+  "indices": [
+    {
+      "codigo": "IPCO-ACEITES-LUBRICANTES",
+      "nombre": "Aceites, lubricantes, hidráulicos y afines",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 401.21,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACEITES-LUBRICANTES",
+      "nombre": "Aceites, lubricantes, hidráulicos y afines",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 401.21,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACEITES-LUBRICANTES",
+      "nombre": "Aceites, lubricantes, hidráulicos y afines",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 401.21,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACEITES-LUBRICANTES",
+      "nombre": "Aceites, lubricantes, hidráulicos y afines",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 400.78,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACEITES-LUBRICANTES",
+      "nombre": "Aceites, lubricantes, hidráulicos y afines",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 400.78,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACEITES-LUBRICANTES",
+      "nombre": "Aceites, lubricantes, hidráulicos y afines",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 400.78,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACEITES-LUBRICANTES",
+      "nombre": "Aceites, lubricantes, hidráulicos y afines",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 400.78,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACEITES-LUBRICANTES",
+      "nombre": "Aceites, lubricantes, hidráulicos y afines",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 403.83,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACEITES-LUBRICANTES",
+      "nombre": "Aceites, lubricantes, hidráulicos y afines",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 441.42,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACEITES-LUBRICANTES",
+      "nombre": "Aceites, lubricantes, hidráulicos y afines",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 452.36,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACEITES-LUBRICANTES",
+      "nombre": "Aceites, lubricantes, hidráulicos y afines",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 464.08,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-BARRAS",
+      "nombre": "Acero en barras",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 347.85,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-BARRAS",
+      "nombre": "Acero en barras",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 347.85,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-BARRAS",
+      "nombre": "Acero en barras",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 347.85,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-BARRAS",
+      "nombre": "Acero en barras",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 347.85,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-BARRAS",
+      "nombre": "Acero en barras",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 347.85,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-BARRAS",
+      "nombre": "Acero en barras",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 347.85,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-BARRAS",
+      "nombre": "Acero en barras",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 347.85,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-BARRAS",
+      "nombre": "Acero en barras",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 347.85,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-BARRAS",
+      "nombre": "Acero en barras",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 347.85,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-BARRAS",
+      "nombre": "Acero en barras",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 347.85,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-BARRAS",
+      "nombre": "Acero en barras",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 339.12,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-ESTRUCTURAL-PUENTES",
+      "nombre": "Acero estructural para puentes",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 396.42,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-ESTRUCTURAL-PUENTES",
+      "nombre": "Acero estructural para puentes",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 398.85,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-ESTRUCTURAL-PUENTES",
+      "nombre": "Acero estructural para puentes",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 398.56,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-ESTRUCTURAL-PUENTES",
+      "nombre": "Acero estructural para puentes",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 393.74,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-ESTRUCTURAL-PUENTES",
+      "nombre": "Acero estructural para puentes",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 393.78,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-ESTRUCTURAL-PUENTES",
+      "nombre": "Acero estructural para puentes",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 395.05,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-ESTRUCTURAL-PUENTES",
+      "nombre": "Acero estructural para puentes",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 393.2,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-ESTRUCTURAL-PUENTES",
+      "nombre": "Acero estructural para puentes",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 394.07,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-ESTRUCTURAL-PUENTES",
+      "nombre": "Acero estructural para puentes",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 396.42,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-ESTRUCTURAL-PUENTES",
+      "nombre": "Acero estructural para puentes",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 398.2,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACERO-ESTRUCTURAL-PUENTES",
+      "nombre": "Acero estructural para puentes",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 403.46,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACETILENO",
+      "nombre": "Acetileno",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 275.03,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACETILENO",
+      "nombre": "Acetileno",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 279.09,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACETILENO",
+      "nombre": "Acetileno",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 271.93,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACETILENO",
+      "nombre": "Acetileno",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 292.05,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACETILENO",
+      "nombre": "Acetileno",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 287.21,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACETILENO",
+      "nombre": "Acetileno",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 275.41,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACETILENO",
+      "nombre": "Acetileno",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 279.09,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACETILENO",
+      "nombre": "Acetileno",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 257.81,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACETILENO",
+      "nombre": "Acetileno",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 269.61,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACETILENO",
+      "nombre": "Acetileno",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 263.03,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ACETILENO",
+      "nombre": "Acetileno",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 265.74,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ADITIVOS-HORMIGON-ASFALTICO",
+      "nombre": "Aditivos para hormigones asfálticos",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 254.34,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ADITIVOS-HORMIGON-ASFALTICO",
+      "nombre": "Aditivos para hormigones asfálticos",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 249.96,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ADITIVOS-HORMIGON-ASFALTICO",
+      "nombre": "Aditivos para hormigones asfálticos",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 247.38,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ADITIVOS-HORMIGON-ASFALTICO",
+      "nombre": "Aditivos para hormigones asfálticos",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 251.37,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ADITIVOS-HORMIGON-ASFALTICO",
+      "nombre": "Aditivos para hormigones asfálticos",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 259.95,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ADITIVOS-HORMIGON-ASFALTICO",
+      "nombre": "Aditivos para hormigones asfálticos",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 261.87,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ADITIVOS-HORMIGON-ASFALTICO",
+      "nombre": "Aditivos para hormigones asfálticos",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 293.66,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ADITIVOS-HORMIGON-ASFALTICO",
+      "nombre": "Aditivos para hormigones asfálticos",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 307.54,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ADITIVOS-HORMIGON-ASFALTICO",
+      "nombre": "Aditivos para hormigones asfálticos",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 303.58,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ADITIVOS-HORMIGON-ASFALTICO",
+      "nombre": "Aditivos para hormigones asfálticos",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 281.86,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ADITIVOS-HORMIGON-ASFALTICO",
+      "nombre": "Aditivos para hormigones asfálticos",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 277.04,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ALAMBRES-METAL",
+      "nombre": "Alambres de metal",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 338.58,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ALAMBRES-METAL",
+      "nombre": "Alambres de metal",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 338.58,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ALAMBRES-METAL",
+      "nombre": "Alambres de metal",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 338.58,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ALAMBRES-METAL",
+      "nombre": "Alambres de metal",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 338.58,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ALAMBRES-METAL",
+      "nombre": "Alambres de metal",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 338.58,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ALAMBRES-METAL",
+      "nombre": "Alambres de metal",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 338.58,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ALAMBRES-METAL",
+      "nombre": "Alambres de metal",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 338.58,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ALAMBRES-METAL",
+      "nombre": "Alambres de metal",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 338.58,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ALAMBRES-METAL",
+      "nombre": "Alambres de metal",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 338.58,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ALAMBRES-METAL",
+      "nombre": "Alambres de metal",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 338.58,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-ALAMBRES-METAL",
+      "nombre": "Alambres de metal",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 336.88,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-SOLDADURA",
+      "nombre": "Artículos de soldadura",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 416.23,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-SOLDADURA",
+      "nombre": "Artículos de soldadura",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 421.43,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-SOLDADURA",
+      "nombre": "Artículos de soldadura",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 413.19,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-SOLDADURA",
+      "nombre": "Artículos de soldadura",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 417.97,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-SOLDADURA",
+      "nombre": "Artículos de soldadura",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 419.14,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-SOLDADURA",
+      "nombre": "Artículos de soldadura",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 418.88,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-SOLDADURA",
+      "nombre": "Artículos de soldadura",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 422.53,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-SOLDADURA",
+      "nombre": "Artículos de soldadura",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 422.19,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-SOLDADURA",
+      "nombre": "Artículos de soldadura",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 424.11,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-SOLDADURA",
+      "nombre": "Artículos de soldadura",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 431.36,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-SOLDADURA",
+      "nombre": "Artículos de soldadura",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 426.88,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-GRANEL",
+      "nombre": "Cemento Portland — granel",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 196.54,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-GRANEL",
+      "nombre": "Cemento Portland — granel",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 196.74,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-GRANEL",
+      "nombre": "Cemento Portland — granel",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 196.76,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-GRANEL",
+      "nombre": "Cemento Portland — granel",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 196.76,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-GRANEL",
+      "nombre": "Cemento Portland — granel",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 196.76,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-GRANEL",
+      "nombre": "Cemento Portland — granel",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 196.76,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-GRANEL",
+      "nombre": "Cemento Portland — granel",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 197.85,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-GRANEL",
+      "nombre": "Cemento Portland — granel",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 197.77,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-GRANEL",
+      "nombre": "Cemento Portland — granel",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 197.77,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-GRANEL",
+      "nombre": "Cemento Portland — granel",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 197.79,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-GRANEL",
+      "nombre": "Cemento Portland — granel",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 198,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-SACOS",
+      "nombre": "Cemento Portland — sacos",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 198.27,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-SACOS",
+      "nombre": "Cemento Portland — sacos",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 198.71,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-SACOS",
+      "nombre": "Cemento Portland — sacos",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 198.42,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-SACOS",
+      "nombre": "Cemento Portland — sacos",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 198.42,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-SACOS",
+      "nombre": "Cemento Portland — sacos",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 197.93,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-SACOS",
+      "nombre": "Cemento Portland — sacos",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 197.93,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-SACOS",
+      "nombre": "Cemento Portland — sacos",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 199.52,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-SACOS",
+      "nombre": "Cemento Portland — sacos",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 199.93,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-SACOS",
+      "nombre": "Cemento Portland — sacos",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 199.93,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-SACOS",
+      "nombre": "Cemento Portland — sacos",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 199.93,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-CEMENTO-PORTLAND-SACOS",
+      "nombre": "Cemento Portland — sacos",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 200.77,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-EQUIPO-MAQUINARIA",
+      "nombre": "Equipo y maquinaria",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 210.67,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-EQUIPO-MAQUINARIA",
+      "nombre": "Equipo y maquinaria",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 211.1,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-EQUIPO-MAQUINARIA",
+      "nombre": "Equipo y maquinaria",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 212.31,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-EQUIPO-MAQUINARIA",
+      "nombre": "Equipo y maquinaria",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 213.33,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-EQUIPO-MAQUINARIA",
+      "nombre": "Equipo y maquinaria",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 214.46,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-EQUIPO-MAQUINARIA",
+      "nombre": "Equipo y maquinaria",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 214.53,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-EQUIPO-MAQUINARIA",
+      "nombre": "Equipo y maquinaria",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 214.81,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-EQUIPO-MAQUINARIA",
+      "nombre": "Equipo y maquinaria",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 214.85,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-EQUIPO-MAQUINARIA",
+      "nombre": "Equipo y maquinaria",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 213.96,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-EQUIPO-MAQUINARIA",
+      "nombre": "Equipo y maquinaria",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 216.26,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-EQUIPO-MAQUINARIA",
+      "nombre": "Equipo y maquinaria",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 216.24,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-GENERAL-CONSTRUCCION",
+      "nombre": "Índice General de la Construcción",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 306.99,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-GENERAL-CONSTRUCCION",
+      "nombre": "Índice General de la Construcción",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 307.15,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-GENERAL-CONSTRUCCION",
+      "nombre": "Índice General de la Construcción",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 306.92,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-GENERAL-CONSTRUCCION",
+      "nombre": "Índice General de la Construcción",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 306.9,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-GENERAL-CONSTRUCCION",
+      "nombre": "Índice General de la Construcción",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 307.33,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-GENERAL-CONSTRUCCION",
+      "nombre": "Índice General de la Construcción",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 308.82,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-GENERAL-CONSTRUCCION",
+      "nombre": "Índice General de la Construcción",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 311.53,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-GENERAL-CONSTRUCCION",
+      "nombre": "Índice General de la Construcción",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 313.89,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-GENERAL-CONSTRUCCION",
+      "nombre": "Índice General de la Construcción",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 315.58,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-GENERAL-CONSTRUCCION",
+      "nombre": "Índice General de la Construcción",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 316.9,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-GENERAL-CONSTRUCCION",
+      "nombre": "Índice General de la Construcción",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 316.65,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-ARMADO",
+      "nombre": "Productos de hormigón armado",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 303.79,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-ARMADO",
+      "nombre": "Productos de hormigón armado",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 303.79,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-ARMADO",
+      "nombre": "Productos de hormigón armado",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 303.79,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-ARMADO",
+      "nombre": "Productos de hormigón armado",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 302.36,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-ARMADO",
+      "nombre": "Productos de hormigón armado",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 302.36,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-ARMADO",
+      "nombre": "Productos de hormigón armado",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 302.36,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-ARMADO",
+      "nombre": "Productos de hormigón armado",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 302.36,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-ARMADO",
+      "nombre": "Productos de hormigón armado",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 302.36,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-ARMADO",
+      "nombre": "Productos de hormigón armado",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 303.11,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-ARMADO",
+      "nombre": "Productos de hormigón armado",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 305.75,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-ARMADO",
+      "nombre": "Productos de hormigón armado",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 306.51,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-SIMPLE",
+      "nombre": "Productos de hormigón simple",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 374.56,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-SIMPLE",
+      "nombre": "Productos de hormigón simple",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 375.67,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-SIMPLE",
+      "nombre": "Productos de hormigón simple",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 375.93,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-SIMPLE",
+      "nombre": "Productos de hormigón simple",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 376.17,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-SIMPLE",
+      "nombre": "Productos de hormigón simple",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 376.75,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-SIMPLE",
+      "nombre": "Productos de hormigón simple",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 377.54,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-SIMPLE",
+      "nombre": "Productos de hormigón simple",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 378.31,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-SIMPLE",
+      "nombre": "Productos de hormigón simple",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 380.54,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-SIMPLE",
+      "nombre": "Productos de hormigón simple",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 382.44,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-SIMPLE",
+      "nombre": "Productos de hormigón simple",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 383.26,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-HORMIGON-SIMPLE",
+      "nombre": "Productos de hormigón simple",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 384.12,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-PRODUCTOS-METALICOS",
+      "nombre": "Productos metálicos",
+      "periodo": "2025-10",
+      "ambito": "NACIONAL",
+      "valor": 285.18,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-PRODUCTOS-METALICOS",
+      "nombre": "Productos metálicos",
+      "periodo": "2025-11",
+      "ambito": "NACIONAL",
+      "valor": 285.14,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-PRODUCTOS-METALICOS",
+      "nombre": "Productos metálicos",
+      "periodo": "2025-12",
+      "ambito": "NACIONAL",
+      "valor": 285.32,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-PRODUCTOS-METALICOS",
+      "nombre": "Productos metálicos",
+      "periodo": "2026-01",
+      "ambito": "NACIONAL",
+      "valor": 284.56,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-PRODUCTOS-METALICOS",
+      "nombre": "Productos metálicos",
+      "periodo": "2026-02",
+      "ambito": "NACIONAL",
+      "valor": 285.01,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-PRODUCTOS-METALICOS",
+      "nombre": "Productos metálicos",
+      "periodo": "2026-03",
+      "ambito": "NACIONAL",
+      "valor": 284.41,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-PRODUCTOS-METALICOS",
+      "nombre": "Productos metálicos",
+      "periodo": "2026-04",
+      "ambito": "NACIONAL",
+      "valor": 285.31,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-PRODUCTOS-METALICOS",
+      "nombre": "Productos metálicos",
+      "periodo": "2026-05",
+      "ambito": "NACIONAL",
+      "valor": 285.53,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-PRODUCTOS-METALICOS",
+      "nombre": "Productos metálicos",
+      "periodo": "2026-06",
+      "ambito": "NACIONAL",
+      "valor": 286.19,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-PRODUCTOS-METALICOS",
+      "nombre": "Productos metálicos",
+      "periodo": "2026-07",
+      "ambito": "NACIONAL",
+      "valor": 286.03,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    },
+    {
+      "codigo": "IPCO-PRODUCTOS-METALICOS",
+      "nombre": "Productos metálicos",
+      "periodo": "2026-08",
+      "ambito": "NACIONAL",
+      "valor": 281.96,
+      "fuente": "INEC (2026), Boletín técnico IPCO No. 318, septiembre 2026; series nacionales. Agosto 2026 consta como índice definitivo; se excluye septiembre provisional. https://www.ecuadorencifras.gob.ec/documentos/web-inec/Estadisticas_Economicas/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf",
+      "clasificacion": "oficial"
+    }
+  ]
+}
