@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - "complementos/pais-ecuador/**"
+      - "complementos/pais-ecuador/**"\n      - "scripts/inspect_ipco_october_2026.py"
       - "tests/test_pais_ecuador_plugin.py"
       - "tests/test_biblioteca_rubros_ecuador.py"
       - "tests/test_mano_obra_ecuador.py"
